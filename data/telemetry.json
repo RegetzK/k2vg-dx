@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-30T01:37:34Z",
+  "timestamp": "2026-11-30T10:33:17Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,19 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "YO3YX",
+        "grid": "KN34",
+        "band": null,
+        "freq": 7.074379,
+        "db": -10,
+        "dxcc": "Romania",
+        "dxcc_code": "YO",
+        "timestamp": 1796033128000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       }
     ]
   }
