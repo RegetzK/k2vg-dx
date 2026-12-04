@@ -893,7 +893,6 @@ initColResize();
 
 <!-- ===== GHOST IN THE MACHINE — refined geometry + responsive scaling ===== -->
 <div id="ghostHost"></div>
-<div id="ghRain"></div>
 <script>
 (function(){
 'use strict';
@@ -993,7 +992,7 @@ var brightnessGrid = [];
 var columns = [];
 var ghostColumns = [];
 var ghostCharCache = {};
-var canvas, ctx;
+var matrixCanvas, matrixCtx;   
 var colWidth, rowHeight;
 var gridWidth, gridHeight;
 var activeColCount = 0;
@@ -1192,13 +1191,13 @@ function drawGhostLayer() {
       rgb = dimColor(rgb, 0.5 + t * 0.5);
       rgb = dimColor(rgb, _GHOST_DIM_FACTOR);
 
-      ctx.fillStyle = rgbStr(rgb);
+      matrixCtx.fillStyle = rgbStr(rgb);
       var fontSize = col.x % 3 === 0 ? CONFIG.largeFontSize : CONFIG.baseFontSize;
-      ctx.font = fontSize + 'px monospace';
-      ctx.fillText(char, col.x * colWidth, y * rowHeight);
+      matrixCtx.font = fontSize + 'px monospace';
+      matrixCtx.fillText(char, col.x * colWidth, y * rowHeight);
     }
   }
-}
+}   
 
 function drawMainRain() {
   for (var y = 0; y < gridHeight; y++) {
@@ -1211,58 +1210,70 @@ function drawMainRain() {
       if (char === ' ') continue;
 
       var rgb = getShade(brightness);
-      ctx.fillStyle = rgbStr(rgb);
+      matrixCtx.fillStyle = rgbStr(rgb);
 
       var fontSize = ((x * 7 + y * 13) % 10) < CONFIG.largeFontPct * 10
         ? CONFIG.largeFontSize
         : CONFIG.baseFontSize;
-      ctx.font = fontSize + 'px monospace';
+      matrixCtx.font = fontSize + 'px monospace';
 
-      ctx.fillText(char, x * colWidth, y * rowHeight);
+      matrixCtx.fillText(char, x * colWidth, y * rowHeight);
     }
   }
-}
+}   
 
-function resize() {
-  var container = document.getElementById('ghRain');
-  if (!container) return;
+function initMatrixIn(container) {
+  var vv = window.visualViewport;
+  var w = vv ? vv.width : window.innerWidth;
+  var h = vv ? vv.height : window.innerHeight;
 
-  canvas.width = container.clientWidth;
-  canvas.height = container.clientHeight;
-
-  if (!canvas.width || !canvas.height) return;
+  matrixCanvas = document.createElement('canvas');
+  matrixCanvas.style.width = '100%';
+  matrixCanvas.style.height = '100%';
+  matrixCanvas.style.display = 'block';
+  matrixCanvas.width = w;
+  matrixCanvas.height = h;
+  matrixCtx = matrixCanvas.getContext('2d');
+  matrixCtx.imageSmoothingEnabled = false;
+  container.appendChild(matrixCanvas);
 
   colWidth = CONFIG.baseFontSize * 0.6;
   rowHeight = CONFIG.baseFontSize + CONFIG.lineSpacing;
 
-  gridWidth = Math.ceil(canvas.width / colWidth);
-  gridHeight = Math.ceil(canvas.height / rowHeight);
+  gridWidth = Math.ceil(matrixCanvas.width / colWidth);
+  gridHeight = Math.ceil(matrixCanvas.height / rowHeight);
 
   initGrids(gridWidth, gridHeight);
   initColumns();
-}
+}   
 
 // ===== MATRIX RAIN BURST CONTROLLER =====
 function triggerMatrixBurst() {
   if (matrixActive) return;
   matrixActive = true;
 
-  var rainEl = document.getElementById('ghRain');
-  if (!rainEl) return;
-
-  rainEl.classList.add('vis');
+  var rainEl = document.getElementById('ghRain-overlay');
+  if (rainEl) rainEl.classList.add('vis');
   matrixVisible = true;
+
+  lastFrameTime = 0;
+  animationId = requestAnimationFrame(render);
 
   clearTimeout(matrixTimeout);
   matrixTimeout = setTimeout(function() {
-    rainEl.classList.remove('vis');
+    if (rainEl) rainEl.classList.remove('vis');
     matrixVisible = false;
     matrixActive = false;
+    if (animationId) {
+      cancelAnimationFrame(animationId);
+      animationId = null;
+    }
   }, 3000);
-}
+}   
 
 function render(timestamp) {
-  if (!canvas || !ctx) return;
+  if (!matrixActive) return;
+  if (!matrixCanvas || !matrixCtx) return;
 
   if (timestamp - lastFrameTime < CONFIG.frameInterval) {
     animationId = requestAnimationFrame(render);
@@ -1270,7 +1281,7 @@ function render(timestamp) {
   }
   lastFrameTime = timestamp;
 
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  matrixCtx.clearRect(0, 0, matrixCanvas.width, matrixCanvas.height);
 
   updateGhostColumns();
   drawGhostLayer();
@@ -1282,44 +1293,9 @@ function render(timestamp) {
   drawMainRain();
 
   animationId = requestAnimationFrame(render);
-}
+}   
 
-function init() {
-  var container = document.getElementById('ghRain');
-  if (!container) return;
-
-  canvas = document.createElement('canvas');
-  canvas.style.width = '100%';
-  canvas.style.height = '100%';
-  canvas.style.display = 'block';
-  ctx = canvas.getContext('2d');
-  ctx.imageSmoothingEnabled = false;
-  container.innerHTML = '';
-  container.appendChild(canvas);
-
-  resize();
-
-  lastFrameTime = 0;
-  animationId = requestAnimationFrame(render);
-
-  var resizeTimeout;
-  function handleResize() {
-    clearTimeout(resizeTimeout);
-    resizeTimeout = setTimeout(function() {
-      resize();
-    }, 200);
-  }
-  window.addEventListener('resize', handleResize);
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', handleResize);
-  }
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', init);
-} else {
-  init();
-}
+// (init removed — matrix rain is now initialized per-ghost-session via initMatrixIn)   
 
 // ============================================================
 // GHOST IN THE MACHINE — Digital Clock Overlay
@@ -1509,11 +1485,11 @@ function showGhost(done) {
 
   digits.forEach(function(d) { group.appendChild(d); });
 
-  // === CHANGED: id='ghRain-overlay' instead of 'ghRain' ===
   var rain = document.createElement('div');
   rain.id = 'ghRain-overlay';
   ov.appendChild(rain);
-  ov.appendChild(group);
+  initMatrixIn(rain);
+  ov.appendChild(group);   
   document.body.appendChild(ov);
 
   fitOverlay(ov, group);
