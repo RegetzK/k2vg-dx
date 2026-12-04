@@ -1001,10 +1001,9 @@ var lastFrameTime = 0;
 var animationId = null;
 
 // ===== MATRIX RAIN VISIBILITY STATE =====
-var matrixVisible = false;       // is rain currently shown?
-var matrixActive = false;        // has rain been triggered?
-var matrixTimeout = null;        // 3s clearTimeout handle
-var matrixStartTime = 0;         // when last burst started
+var matrixVisible = false;
+var matrixActive = false;
+var matrixTimeout = null;
 
 function randomSpeed(baseSpeed) {
   return baseSpeed * (0.2 + Math.random() * 1.8);
@@ -1245,18 +1244,15 @@ function resize() {
 
 // ===== MATRIX RAIN BURST CONTROLLER =====
 function triggerMatrixBurst() {
-  // Prevent overlapping bursts
   if (matrixActive) return;
   matrixActive = true;
 
   var rainEl = document.getElementById('ghRain');
   if (!rainEl) return;
 
-  // Show the rain canvas
   rainEl.classList.add('vis');
   matrixVisible = true;
 
-  // Fire for exactly 3 seconds, then hide
   clearTimeout(matrixTimeout);
   matrixTimeout = setTimeout(function() {
     rainEl.classList.remove('vis');
@@ -1397,9 +1393,9 @@ var css = [
   '.ghD i.flicker{animation:ghFlick .12s steps(1) infinite}',
   '@keyframes ghFlick{0%,100%{opacity:1}50%{opacity:.2}}',
 
-  '#ghRain{position:fixed;inset:0;z-index:998;opacity:0;pointer-events:none;transition:opacity .15s}',
-  '#ghRain canvas{width:100%;height:100%;display:block}',
-  '#ghRain.vis{opacity:1}'
+  '#ghRain-overlay{position:absolute;inset:0;z-index:1;opacity:0;pointer-events:none;transition:opacity .15s}',
+  '#ghRain-overlay canvas{width:100%;height:100%;display:block}',
+  '#ghRain-overlay.vis{opacity:1}'
 ].join('\n');
 
 var st = document.createElement('style');
@@ -1513,8 +1509,9 @@ function showGhost(done) {
 
   digits.forEach(function(d) { group.appendChild(d); });
 
+  // === CHANGED: id='ghRain-overlay' instead of 'ghRain' ===
   var rain = document.createElement('div');
-  rain.id = 'ghRain';
+  rain.id = 'ghRain-overlay';
   ov.appendChild(rain);
   ov.appendChild(group);
   document.body.appendChild(ov);
@@ -1532,7 +1529,7 @@ function showGhost(done) {
     if (busy) return;
     busy = true;
 
-    // === MATRIX RAIN BURST: fire on click ===
+    // === MATRIX RAIN BURST ON CLICK ===
     triggerMatrixBurst();
 
     var rainTimer = setInterval(function() {}, 90);
@@ -1587,7 +1584,6 @@ function showGhost(done) {
     function step() {
       if (i >= beats.length) {
         clearInterval(rainTimer);
-        // Ghost sequence complete — rain already faded after 3s
         window.removeEventListener('resize', resizeHandler);
         if (window.visualViewport) {
           window.visualViewport.removeEventListener('resize', resizeHandler);
@@ -1634,6 +1630,7 @@ bind('testAlert', 'ALERT SYSTEM LOCKED // ADMIN CLEARANCE REQUIRED // STARFLEET 
 
 })();
 </script>
+
 <!-- ===== END GHOST IN THE MACHINE ===== -->
  
 
@@ -1663,7 +1660,35 @@ setInterval(function(){
   ligo=walk(ligo,0.1,9.9,1.2);setVal('valLIGO',ligo.toFixed(1)+'e-21');setBar('barLIGO',(ligo/10)*100,ligo>8?'critical':ligo>6?'high':'');cellState('cellLIGO',ligo>8?'alert':ligo>6?'scanning':'');
   commsPct=walk(commsPct,5,95,8);var bl=commsPct>70?'70CM–2M':commsPct>40?'HF BANDS':'160M–80M';setVal('valCOMMS',bl);setBar('barCOMMS',commsPct,'');
 },1400);
-var EVENTS=[['SUBSPACE HARMONIC DETECTED // SOURCE BEARING 047 MARK 2',''],['IONOSPHERIC DUCT CONFIRMED // 20M DX PATH OPEN',''],['PHOTON COUNT SPIKE // LYMAN-ALPHA TRANSIENT','warn'],['ORBITAL CONJUNCTION WARNING // TCA +00:42:11','warn'],['InSAR PHASE UNWRAP COMPLETE // GRID FM05 STABLE',''],['VLBI CORRELATION LOCK // FRINGE PEAK 98.4%',''],['MICROLENSING ANOMALY // MAGNIFICATION 1.003','warn'],['DILITIUM RESONANCE NOMINAL // RELAY HANDSHAKE OK',''],['GRAVITATIONAL WAVE CANDIDATE // SNR 8.2 // VERIFYING','crit'],['SOLAR PROTON FLUX ELEVATED // HF ABSORPTION LIKELY','warn'],['SUBSPACE RELAY #7 REACQUIRED // LATENCY 0.4 ms',''],['COSMIC RAY MUON BURST // SHIELDING NOMINAL',''],['QUANTUM DECODER CACHE FLUSH // INTEGRATION RESET',''],['TERRESTRIAL NOISE FLOOR -174 dBm/Hz // TEXTBOOK',''],['SPECTRAL LINE AT 21cm HYDROGEN // NATURAL ORIGIN','']];
+var EVENTS=[
+['SUBSPACE HARMONIC DETECTED // SOURCE BEARING 047 MARK 2',''],
+['IONOSPHERIC DUCT CONFIRMED // 20M DX PATH OPEN',''],
+['PHOTON COUNT SPIKE // LYMAN-ALPHA TRANSIENT','warn'],
+['ORBITAL CONJUNCTION WARNING // TCA +00:42:11','warn'],
+['InSAR PHASE UNWRAP COMPLETE // GRID FM05 STABLE',''],
+['VLBI CORRELATION LOCK // FRINGE PEAK 98.4%',''],
+['MICROLENSING ANOMALY // MAGNIFICATION 1.003','warn'],
+['DILITIUM RESONANCE NOMINAL // RELAY HANDSHAKE OK',''],
+['GRAVITATIONAL WAVE CANDIDATE // SNR 8.2 // VERIFYING','crit'],
+['SOLAR PROTON FLUX ELEVATED // HF ABSORPTION LIKELY','warn'],
+['SUBSPACE RELAY #7 REACQUIRED // LATENCY 0.4 ms',''],
+['COSMIC RAY MUON BURST // SHIELDING NOMINAL',''],
+['QUANTUM DECODER CACHE FLUSH // INTEGRATION RESET',''],
+['TERRESTRIAL NOISE FLOOR -174 dBm/Hz // TEXTBOOK',''],
+['SPECTRAL LINE AT 21cm HYDROGEN // NATURAL ORIGIN',''],
+['ODD RADIO CIRCLE DETECTED // DIAMETER 1.2 MLY // NO OPTICAL COUNTERPART','warn'],
+['TABBY STAR ANOMALY // DIMMING EVENT 22% // CYGNUS SECTOR','warn'],
+['BOOTES VOID ANOMALY // 60 GALAXIES IN 330MLY DEAD ZONE','crit'],
+['FAST RADIO BURST DETECTED // DURATION 0.3MS // MAGNETAR ORIGIN','crit'],
+['PERYTON EVENT // TERRESTRIAL INTERFERENCE CLASSIFIED','warn'],
+['CHIME OUTRIGGER ARRAY // FRB FLOAT LOCALIZED 130MLY','crit'],
+['KILONOVA EVENT // STRONTIUM SIGNATURE CONFIRMED // NEUTRON STAR MERGER','crit'],
+['BLAZAR JET TORQUE SPIKE // M87* BEARING 18H 44M // GAMMA BURST','warn'],
+['SLOW TRANSIENT PERIODIC // 20-MIN CYCLE • ULTRA-LONG PERIOD MAGNETAR','crit'],
+['ROGUE PLANET LENSING EVENT // NO HOST STAR // 5 MAG BLENDING','warn'],
+['DARK MATTER ANISOTROPY // CORE SPAN 78KLY // DRACO DWARF GALAXY','warn'],
+['WASP-76B METEORIC RAIN // IRON CONDENSING ON NIGHT SIDE • 2400°C','warn']
+];
 function fireEvent(){var e=EVENTS[Math.floor(Math.random()*EVENTS.length)];addEvent(e[0],e[1]);setTimeout(fireEvent,6000+Math.random()*8000);}
 setTimeout(fireEvent,2500);
 addEvent('SUBSPACE ARRAY POWER-ON // SELF-TEST INITIATED');
