@@ -903,37 +903,30 @@ initColResize();
 // Ported from Serg-Ale/matrix-rain terminal engine to browser Canvas
 // ============================================================
 
-// CONFIG — Hard-wired cinematic defaults (no adjustable features)
 var CONFIG = {
   theme: 'green',
-  speed: 5,           // base speed (1-10 scale)
-  density: 7,         // active column percentage (1-10 scale)
-  frameInterval: 250, // ms between frames (~4fps cinematic)
-  baseFontSize: 14,   // base font size for rain
-  largeFontPct: 0.3,  // 30% of columns use larger font
+  speed: 5,
+  density: 7,
+  frameInterval: 250,
+  baseFontSize: 14,
+  largeFontPct: 0.3,
   largeFontSize: 18,
-  lineSpacing: 1      // line height = fontSize + lineSpacing
+  lineSpacing: 1
 };
 
-// ============================================================
-// PALETTE — Classic green from COLOR_PALETTE['green']
-// Indices: [15,48,41,40,34,28,22,236]
-// Mapped to RGB via xterm 256-color cube conversion
-// ============================================================
 var GREEN_PALETTE = [
-  {r:255, g:255, b:255},  // 0: Bright white (head)
-  {r:135, g:255, b:135},  // 1: #87ff87 (bright glow)
-  {r:0,   g:215, b:95},   // 2: #00d75f (bright green glow)
-  {r:0,   g:215, b:0},    // 3: #00d700 (bright green)
-  {r:0,   g:175, b:0},    // 4: #00af00 (medium-bright green)
-  {r:0,   g:135, b:0},    // 5: #008700 (medium green)
-  {r:0,   g:95,  b:0},    // 6: #005f00 (dark green)
-  {r:48,  g:48,  b:48}    // 7: #303030 (very dark)
+  {r:255, g:255, b:255},
+  {r:135, g:255, b:135},
+  {r:0,   g:215, b:95},
+  {r:0,   g:215, b:0},
+  {r:0,   g:175, b:0},
+  {r:0,   g:135, b:0},
+  {r:0,   g:95,  b:0},
+  {r:48,  g:48,  b:48}
 ];
 var NUM_SHADES = 8;
 
 function getShade(brightness) {
-  // Clamp brightness to valid range
   var b = Math.max(0, Math.min(NUM_SHADES - 1, Math.floor(brightness)));
   return GREEN_PALETTE[b];
 }
@@ -942,16 +935,11 @@ function rgbStr(rgb) {
   return 'rgb(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ')';
 }
 
-// ============================================================
-// CHARSET — MATRIX_CHARS from core/charset.py
-// Half-width Katakana (3x) + Full-width Katakana (2x) + Numerals + Symbols
-// ============================================================
 var HALF_WIDTH_KATAKANA = "ｦｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ";
 var FULL_WIDTH_KATAKANA = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン";
 var NUMBERS = "0123456789";
 var SYMBOLS = ":<>*+=-@#$%&";
 
-// Build weighted character pool
 var _charPool = [];
 for (var _i = 0; _i < 3; _i++) {
   for (var _j = 0; _j < HALF_WIDTH_KATAKANA.length; _j++) {
@@ -974,9 +962,6 @@ function randomChar() {
   return _charPool[Math.floor(Math.random() * _charPool.length)];
 }
 
-// ============================================================
-// COLUMN DATA CLASS — Ported from core/rain.py Column dataclass
-// ============================================================
 function Column(x, headY, speed, trailLength, spawnDelay, active) {
   this.x = x;
   this.headY = headY !== undefined ? headY : -1.0;
@@ -987,9 +972,6 @@ function Column(x, headY, speed, trailLength, spawnDelay, active) {
   this.lastHeadY = -1;
 }
 
-// ============================================================
-// GHOST LAYER CONSTANTS — from modes/rain.py module docstring
-// ============================================================
 var _GHOST_DENSITY = 0.3;
 var _GHOST_SPEED_MIN = 0.08;
 var _GHOST_SPEED_MAX = 0.22;
@@ -1006,9 +988,6 @@ function dimColor(rgb, factor) {
   };
 }
 
-// ============================================================
-// RAIN MODE — Ported from modes/rain.py RainMode
-// ============================================================
 var charGrid = [];
 var brightnessGrid = [];
 var columns = [];
@@ -1021,8 +1000,14 @@ var activeColCount = 0;
 var lastFrameTime = 0;
 var animationId = null;
 
+// ===== MATRIX RAIN VISIBILITY STATE =====
+var matrixVisible = false;       // is rain currently shown?
+var matrixActive = false;        // has rain been triggered?
+var matrixTimeout = null;        // 3s clearTimeout handle
+var matrixStartTime = 0;         // when last burst started
+
 function randomSpeed(baseSpeed) {
-  return baseSpeed * (0.2 + Math.random() * 1.8); // 0.2x to 2.0x
+  return baseSpeed * (0.2 + Math.random() * 1.8);
 }
 
 function randomTrailLength(screenHeight) {
@@ -1047,7 +1032,7 @@ function initGrids(width, height) {
     brightnessGrid[y] = [];
     for (var x = 0; x < width; x++) {
       charGrid[y][x] = ' ';
-      brightnessGrid[y][x] = NUM_SHADES + 1; // invisible
+      brightnessGrid[y][x] = NUM_SHADES + 1;
     }
   }
   gridWidth = width;
@@ -1060,9 +1045,8 @@ function createColumn(x, startY, speed, trailLen, spawnDelay, active) {
 
 function initColumns() {
   columns = [];
-  var baseSpeed = 0.3 + (CONFIG.speed / 10.0) * 0.7; // map 1-10 to ~0.3-1.0 cells/frame
+  var baseSpeed = 0.3 + (CONFIG.speed / 10.0) * 0.7;
 
-  // Create a column for every grid position
   for (var x = 0; x < gridWidth; x++) {
     var startY = -(1 + Math.floor(Math.random() * Math.max(2, Math.floor(gridHeight / 2))));
     var speed = randomSpeed(baseSpeed);
@@ -1071,7 +1055,6 @@ function initColumns() {
     columns.push(createColumn(x, startY, speed, trailLen, spawnDelay, true));
   }
 
-  // Apply density: activate ~density/10 of columns
   var activeCount = Math.max(1, Math.round(columns.length * CONFIG.density / 10.0));
   var activeIndices = new Set();
   while (activeIndices.size < activeCount) {
@@ -1082,7 +1065,6 @@ function initColumns() {
   }
   activeColCount = activeIndices.size;
 
-  // Initialize ghost layer
   initGhostColumns(baseSpeed);
 }
 
@@ -1109,54 +1091,46 @@ function clearColumn(x) {
 function updateColumn(col) {
   if (!col.active) return;
 
-  // Handle spawn delay
   if (col.spawnDelay > 0) {
     col.spawnDelay--;
     return;
   }
 
-  // Move head
   col.headY += col.speed;
   var currentHeadY = Math.floor(col.headY);
 
-  // Head moved to new cell
   if (currentHeadY !== col.lastHeadY && currentHeadY >= 0) {
     if (currentHeadY < gridHeight) {
       charGrid[currentHeadY][col.x] = randomChar();
-      brightnessGrid[currentHeadY][col.x] = 0; // brightest (head)
+      brightnessGrid[currentHeadY][col.x] = 0;
     }
     col.lastHeadY = currentHeadY;
   }
 
-  // Update brightness for trail
   for (var y = 0; y < gridHeight; y++) {
     if (col.x >= gridWidth) continue;
 
     var distanceFromHead = currentHeadY - y;
 
-    if (distanceFromHead < 0) continue; // above head
+    if (distanceFromHead < 0) continue;
     else if (distanceFromHead === 0) {
-      brightnessGrid[y][col.x] = 0; // head
+      brightnessGrid[y][col.x] = 0;
     }
     else if (distanceFromHead <= 3) {
-      // Glow effect — extended 3-cell bright glow
       brightnessGrid[y][col.x] = Math.min(distanceFromHead, 2);
     }
     else if (distanceFromHead < col.trailLength) {
-      // Main trail — gradient from bright to dim
       var progress = (distanceFromHead - 3) / Math.max(1, (col.trailLength - 3));
-      var brightness = 3 + Math.floor(progress * 4); // 3 to 7
+      var brightness = 3 + Math.floor(progress * 4);
       brightnessGrid[y][col.x] = Math.min(brightness, NUM_SHADES - 1);
     }
     else {
-      // Beyond trail — fading
       var fadeDistance = distanceFromHead - col.trailLength;
       var fadeBrightness = NUM_SHADES + Math.floor(fadeDistance / 2);
       brightnessGrid[y][col.x] = Math.min(fadeBrightness, NUM_SHADES + 10);
     }
   }
 
-  // Respawn when fully off screen
   if (col.headY - col.trailLength > gridHeight + 5) {
     respawnColumn(col);
   }
@@ -1215,10 +1189,9 @@ function drawGhostLayer() {
         ghostCharCache[key] = char;
       }
 
-      // Ghost uses background color wash (dimmed)
-      var rgb = getShade(7); // very dark base
-      rgb = dimColor(rgb, 0.5 + t * 0.5); // gradient toward head
-      rgb = dimColor(rgb, _GHOST_DIM_FACTOR); // further dim for depth
+      var rgb = getShade(7);
+      rgb = dimColor(rgb, 0.5 + t * 0.5);
+      rgb = dimColor(rgb, _GHOST_DIM_FACTOR);
 
       ctx.fillStyle = rgbStr(rgb);
       var fontSize = col.x % 3 === 0 ? CONFIG.largeFontSize : CONFIG.baseFontSize;
@@ -1233,7 +1206,6 @@ function drawMainRain() {
     for (var x = 0; x < gridWidth; x++) {
       var brightness = brightnessGrid[y][x];
 
-      // Skip invisible cells
       if (brightness > NUM_SHADES) continue;
 
       var char = charGrid[y][x];
@@ -1242,7 +1214,6 @@ function drawMainRain() {
       var rgb = getShade(brightness);
       ctx.fillStyle = rgbStr(rgb);
 
-      // Multi-size: ~30% of columns use larger font
       var fontSize = ((x * 7 + y * 13) % 10) < CONFIG.largeFontPct * 10
         ? CONFIG.largeFontSize
         : CONFIG.baseFontSize;
@@ -1262,71 +1233,79 @@ function resize() {
 
   if (!canvas.width || !canvas.height) return;
 
-  // Calculate grid dimensions based on font sizes
-  colWidth = CONFIG.baseFontSize * 0.6; // monospace character width
+  colWidth = CONFIG.baseFontSize * 0.6;
   rowHeight = CONFIG.baseFontSize + CONFIG.lineSpacing;
 
   gridWidth = Math.ceil(canvas.width / colWidth);
   gridHeight = Math.ceil(canvas.height / rowHeight);
 
-  // Reinitialize grids and columns on resize
   initGrids(gridWidth, gridHeight);
   initColumns();
+}
+
+// ===== MATRIX RAIN BURST CONTROLLER =====
+function triggerMatrixBurst() {
+  // Prevent overlapping bursts
+  if (matrixActive) return;
+  matrixActive = true;
+
+  var rainEl = document.getElementById('ghRain');
+  if (!rainEl) return;
+
+  // Show the rain canvas
+  rainEl.classList.add('vis');
+  matrixVisible = true;
+
+  // Fire for exactly 3 seconds, then hide
+  clearTimeout(matrixTimeout);
+  matrixTimeout = setTimeout(function() {
+    rainEl.classList.remove('vis');
+    matrixVisible = false;
+    matrixActive = false;
+  }, 3000);
 }
 
 function render(timestamp) {
   if (!canvas || !ctx) return;
 
-  // Frame rate control
   if (timestamp - lastFrameTime < CONFIG.frameInterval) {
     animationId = requestAnimationFrame(render);
     return;
   }
   lastFrameTime = timestamp;
 
-  // Clear canvas
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  // Update and draw ghost layer first (depth)
   updateGhostColumns();
   drawGhostLayer();
 
-  // Update main columns
   for (var i = 0; i < columns.length; i++) {
     updateColumn(columns[i]);
   }
 
-  // Draw main rain
   drawMainRain();
 
   animationId = requestAnimationFrame(render);
 }
 
-// ============================================================
-// INITIALIZATION — Bootstrap the Canvas rain engine
-// ============================================================
 function init() {
   var container = document.getElementById('ghRain');
   if (!container) return;
 
-  // Create canvas element
   canvas = document.createElement('canvas');
   canvas.style.width = '100%';
   canvas.style.height = '100%';
   canvas.style.display = 'block';
   ctx = canvas.getContext('2d');
-  ctx.imageSmoothingEnabled = false; // crisp pixel rendering
+  ctx.imageSmoothingEnabled = false;
   container.innerHTML = '';
   container.appendChild(canvas);
 
-  // Initial sizing
   resize();
 
-  // Start render loop
   lastFrameTime = 0;
   animationId = requestAnimationFrame(render);
 
-  // Handle resize
   var resizeTimeout;
   function handleResize() {
     clearTimeout(resizeTimeout);
@@ -1340,7 +1319,6 @@ function init() {
   }
 }
 
-// Boot on DOM ready
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', init);
 } else {
@@ -1349,12 +1327,11 @@ if (document.readyState === 'loading') {
 
 // ============================================================
 // GHOST IN THE MACHINE — Digital Clock Overlay
-// Preserved: click-to-reveal sequence with ztMsg security overlay
 // ============================================================
+
 var ghostCount = 0, permanentDrift = false;
 
 var DIGITS = [
-  /* E1 — compact body, isolated slash at upper-left */
   {segs:[
     ['top',    24,  4, 52,16,  0],
     ['ul',     13, 22, 14,52, 16],
@@ -1363,28 +1340,21 @@ var DIGITS = [
     ['ll',     16,108, 14,48, 16],
     ['lr',     72,106, 14,52,-16],
     ['bot',    20,164, 60,16,  0],
-    ['shard',   0, 24, 12,22, 16]
+    ['shard',   0,  24, 12,22, 16]
   ]},
-
-  /* E2 — 3 crown bars, 3 bars beneath, 1 lower bar,
-     and 4 distinct lower-half pieces */
   {segs:[
     ['crownL', 38, 10, 14,28,-28],
     ['crownC', 74,  2, 14,34,  0],
     ['crownR',110, 10, 14,28, 28],
-
     ['barL',   31, 45, 14,30,-16],
     ['barC',   74, 45, 14,30,  0],
     ['barR',  117, 45, 14,30, 16],
     ['barLow', 74,124, 14,32,  0],
-
     ['mid',    38, 88, 74,15,  0],
     ['ll',     36,116, 14,38, 16],
     ['lr',    100,116, 14,38,-16],
     ['bot',    38,170, 74,15,  0]
   ]},
-
-  /* E3 — tighter upper bowl; detached upright pip at lower-right */
   {segs:[
     ['top',    24,  4, 54,16,  0],
     ['ul',     12, 22, 14,50, 16],
@@ -1562,11 +1532,10 @@ function showGhost(done) {
     if (busy) return;
     busy = true;
 
-    // Show rain overlay briefly
-    rain.classList.add('vis');
-    var rainTimer = setInterval(function() {
-      // Rain stays visible while clock animates
-    }, 90);
+    // === MATRIX RAIN BURST: fire on click ===
+    triggerMatrixBurst();
+
+    var rainTimer = setInterval(function() {}, 90);
 
     function T() {
       var n = new Date();
@@ -1618,7 +1587,7 @@ function showGhost(done) {
     function step() {
       if (i >= beats.length) {
         clearInterval(rainTimer);
-        rain.classList.remove('vis');
+        // Ghost sequence complete — rain already faded after 3s
         window.removeEventListener('resize', resizeHandler);
         if (window.visualViewport) {
           window.visualViewport.removeEventListener('resize', resizeHandler);
