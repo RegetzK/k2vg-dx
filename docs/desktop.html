@@ -1397,7 +1397,7 @@ var css = [
   '.ghD i.flicker{animation:ghFlick .12s steps(1) infinite}',
   '@keyframes ghFlick{0%,100%{opacity:1}50%{opacity:.2}}',
 
-  '#ghRain{position:absolute;inset:0;z-index:1;opacity:0;pointer-events:none;transition:opacity .15s}',
+  '#ghRain{position:fixed;inset:0;z-index:998;opacity:0;pointer-events:none;transition:opacity .15s}',
   '#ghRain canvas{width:100%;height:100%;display:block}',
   '#ghRain.vis{opacity:1}'
 ].join('\n');
