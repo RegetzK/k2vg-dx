@@ -1684,5 +1684,14 @@ setTimeout(function(){addEvent('SENSORS ONLINE // MULTI-SPECTRUM LOCK ACQUIRED')
 setTimeout(function(){addEvent('ANSI-TLY CALIBRATION VERIFIED // BETA FIVE LINK UP');},2400);
 })();
 </script>
+<script>
+fetch('https://api.countapi.xyz/get/k2vg-desktop').then(r=>r.json()).then(d=>{
+  fetch('https://api.countapi.xyz/incr/k2vg-desktop');
+  const el=document.createElement('div');
+  el.style.cssText='position:fixed;bottom:8px;right:12px;font-family:monospace;font-size:9px;color:#333;z-index:9999;pointer-events:none';
+  el.textContent='GUEST USERS (NON-ADMIN): '+d.value;
+  document.body.appendChild(el);
+});
+</script>   
 </body>
 </html>
