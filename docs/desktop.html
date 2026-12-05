@@ -1684,13 +1684,5 @@ setTimeout(function(){addEvent('SENSORS ONLINE // MULTI-SPECTRUM LOCK ACQUIRED')
 setTimeout(function(){addEvent('ANSI-TLY CALIBRATION VERIFIED // BETA FIVE LINK UP');},2400);
 })();
 </script>
-<script>
-fetch('https://abacus.jasoncameron.dev/hits/k2vg-desktop').then(r=>r.json()).then(d=>{
-  const el=document.createElement('div');
-  el.style.cssText='position:fixed;bottom:8px;right:12px;font-family:monospace;font-size:9px;color:#333;z-index:9999;pointer-events:none';
-  el.textContent='GUEST USERS (NON-ADMIN): '+d.hits;
-  document.body.appendChild(el);
-});
-</script>   
 </body>
 </html>
