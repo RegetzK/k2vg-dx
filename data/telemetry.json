@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-05T23:43:13Z",
+  "timestamp": "2026-12-05T23:53:13Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,14 +56,14 @@
         "lore": true
       },
       {
-        "call": "HK3X",
-        "grid": "FJ24",
+        "call": "EA8UP",
+        "grid": "IL18",
         "band": null,
-        "freq": 7.075356,
-        "db": -19,
-        "dxcc": "Colombia",
-        "dxcc_code": "HK",
-        "timestamp": 1796511118000,
+        "freq": 7.076004,
+        "db": -18,
+        "dxcc": "Canary Islands",
+        "dxcc_code": "EA8",
+        "timestamp": 1796514318000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
