@@ -897,413 +897,10 @@ initColResize();
 (function(){
 'use strict';
 
-// ============================================================
-// BETA FIVE // MATRIX RAIN ENGINE — Classic Green (Film-Accurate)
-// Ported from Serg-Ale/matrix-rain terminal engine to browser Canvas
-// ============================================================
+var ghostCount=0, permanentDrift=false;
 
-var CONFIG = {
-  theme: 'green',
-  speed: 5,
-  density: 7,
-  frameInterval: 250,
-  baseFontSize: 14,
-  largeFontPct: 0.3,
-  largeFontSize: 18,
-  lineSpacing: 1
-};
-
-var GREEN_PALETTE = [
-  {r:255, g:255, b:255},
-  {r:135, g:255, b:135},
-  {r:0,   g:215, b:95},
-  {r:0,   g:215, b:0},
-  {r:0,   g:175, b:0},
-  {r:0,   g:135, b:0},
-  {r:0,   g:95,  b:0},
-  {r:48,  g:48,  b:48}
-];
-var NUM_SHADES = 8;
-
-function getShade(brightness) {
-  var b = Math.max(0, Math.min(NUM_SHADES - 1, Math.floor(brightness)));
-  return GREEN_PALETTE[b];
-}
-
-function rgbStr(rgb) {
-  return 'rgb(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ')';
-}
-
-var HALF_WIDTH_KATAKANA = "ｦｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ";
-var FULL_WIDTH_KATAKANA = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン";
-var NUMBERS = "0123456789";
-var SYMBOLS = ":<>*+=-@#$%&";
-
-var _charPool = [];
-for (var _i = 0; _i < 3; _i++) {
-  for (var _j = 0; _j < HALF_WIDTH_KATAKANA.length; _j++) {
-    _charPool.push(HALF_WIDTH_KATAKANA[_j]);
-  }
-}
-for (var _k = 0; _k < 2; _k++) {
-  for (var _l = 0; _l < FULL_WIDTH_KATAKANA.length; _l++) {
-    _charPool.push(FULL_WIDTH_KATAKANA[_l]);
-  }
-}
-for (var _m = 0; _m < NUMBERS.length; _m++) {
-  _charPool.push(NUMBERS[_m]);
-}
-for (var _n = 0; _n < SYMBOLS.length; _n++) {
-  _charPool.push(SYMBOLS[_n]);
-}
-
-function randomChar() {
-  return _charPool[Math.floor(Math.random() * _charPool.length)];
-}
-
-function Column(x, headY, speed, trailLength, spawnDelay, active) {
-  this.x = x;
-  this.headY = headY !== undefined ? headY : -1.0;
-  this.speed = speed !== undefined ? speed : 0.5;
-  this.trailLength = trailLength !== undefined ? trailLength : 20;
-  this.spawnDelay = spawnDelay !== undefined ? spawnDelay : 0;
-  this.active = active !== undefined ? active : true;
-  this.lastHeadY = -1;
-}
-
-var _GHOST_DENSITY = 0.3;
-var _GHOST_SPEED_MIN = 0.08;
-var _GHOST_SPEED_MAX = 0.22;
-var _GHOST_TRAIL_MIN = 4;
-var _GHOST_TRAIL_MAX = 9;
-var _GHOST_DIM_FACTOR = 0.4;
-
-function dimColor(rgb, factor) {
-  factor = Math.max(0, Math.min(1, factor));
-  return {
-    r: Math.max(0, Math.min(255, Math.round(rgb.r * factor))),
-    g: Math.max(0, Math.min(255, Math.round(rgb.g * factor))),
-    b: Math.max(0, Math.min(255, Math.round(rgb.b * factor)))
-  };
-}
-
-var charGrid = [];
-var brightnessGrid = [];
-var columns = [];
-var ghostColumns = [];
-var ghostCharCache = {};
-var matrixCanvas, matrixCtx;   
-var colWidth, rowHeight;
-var gridWidth, gridHeight;
-var activeColCount = 0;
-var lastFrameTime = 0;
-var animationId = null;
-
-// ===== MATRIX RAIN VISIBILITY STATE =====
-var matrixVisible = false;
-var matrixActive = false;
-var matrixTimeout = null;
-
-function randomSpeed(baseSpeed) {
-  return baseSpeed * (0.2 + Math.random() * 1.8);
-}
-
-function randomTrailLength(screenHeight) {
-  var minLen = Math.max(10, Math.floor(screenHeight / 3));
-  var maxLen = Math.max(minLen + 10, Math.floor(screenHeight * 2 / 3));
-  return minLen + Math.floor(Math.random() * (maxLen - minLen + 1));
-}
-
-function randomGhostSpeed(baseSpeed) {
-  return baseSpeed * (_GHOST_SPEED_MIN + Math.random() * (_GHOST_SPEED_MAX - _GHOST_SPEED_MIN));
-}
-
-function randomGhostTrail() {
-  return _GHOST_TRAIL_MIN + Math.floor(Math.random() * (_GHOST_TRAIL_MAX - _GHOST_TRAIL_MIN + 1));
-}
-
-function initGrids(width, height) {
-  charGrid = [];
-  brightnessGrid = [];
-  for (var y = 0; y < height; y++) {
-    charGrid[y] = [];
-    brightnessGrid[y] = [];
-    for (var x = 0; x < width; x++) {
-      charGrid[y][x] = ' ';
-      brightnessGrid[y][x] = NUM_SHADES + 1;
-    }
-  }
-  gridWidth = width;
-  gridHeight = height;
-}
-
-function createColumn(x, startY, speed, trailLen, spawnDelay, active) {
-  return new Column(x, startY, speed, trailLen, spawnDelay, active);
-}
-
-function initColumns() {
-  columns = [];
-  var baseSpeed = 0.3 + (CONFIG.speed / 10.0) * 0.7;
-
-  for (var x = 0; x < gridWidth; x++) {
-    var startY = -(1 + Math.floor(Math.random() * Math.max(2, Math.floor(gridHeight / 2))));
-    var speed = randomSpeed(baseSpeed);
-    var trailLen = randomTrailLength(gridHeight);
-    var spawnDelay = Math.floor(Math.random() * 10);
-    columns.push(createColumn(x, startY, speed, trailLen, spawnDelay, true));
-  }
-
-  var activeCount = Math.max(1, Math.round(columns.length * CONFIG.density / 10.0));
-  var activeIndices = new Set();
-  while (activeIndices.size < activeCount) {
-    activeIndices.add(Math.floor(Math.random() * columns.length));
-  }
-  for (var i = 0; i < columns.length; i++) {
-    columns[i].active = activeIndices.has(i);
-  }
-  activeColCount = activeIndices.size;
-
-  initGhostColumns(baseSpeed);
-}
-
-function initGhostColumns(baseSpeed) {
-  ghostColumns = [];
-  ghostCharCache = {};
-  for (var x = 0; x < gridWidth; x++) {
-    if (Math.random() >= _GHOST_DENSITY) continue;
-    var startY = -(1 + Math.floor(Math.random() * Math.max(2, Math.floor(gridHeight / 2))));
-    var speed = randomGhostSpeed(baseSpeed);
-    var trailLen = randomGhostTrail();
-    var spawnDelay = Math.floor(Math.random() * 20);
-    ghostColumns.push(createColumn(x, startY, speed, trailLen, spawnDelay, true));
-  }
-}
-
-function clearColumn(x) {
-  for (var y = 0; y < gridHeight; y++) {
-    charGrid[y][x] = ' ';
-    brightnessGrid[y][x] = NUM_SHADES + 1;
-  }
-}
-
-function updateColumn(col) {
-  if (!col.active) return;
-
-  if (col.spawnDelay > 0) {
-    col.spawnDelay--;
-    return;
-  }
-
-  col.headY += col.speed;
-  var currentHeadY = Math.floor(col.headY);
-
-  if (currentHeadY !== col.lastHeadY && currentHeadY >= 0) {
-    if (currentHeadY < gridHeight) {
-      charGrid[currentHeadY][col.x] = randomChar();
-      brightnessGrid[currentHeadY][col.x] = 0;
-    }
-    col.lastHeadY = currentHeadY;
-  }
-
-  for (var y = 0; y < gridHeight; y++) {
-    if (col.x >= gridWidth) continue;
-
-    var distanceFromHead = currentHeadY - y;
-
-    if (distanceFromHead < 0) continue;
-    else if (distanceFromHead === 0) {
-      brightnessGrid[y][col.x] = 0;
-    }
-    else if (distanceFromHead <= 3) {
-      brightnessGrid[y][col.x] = Math.min(distanceFromHead, 2);
-    }
-    else if (distanceFromHead < col.trailLength) {
-      var progress = (distanceFromHead - 3) / Math.max(1, (col.trailLength - 3));
-      var brightness = 3 + Math.floor(progress * 4);
-      brightnessGrid[y][col.x] = Math.min(brightness, NUM_SHADES - 1);
-    }
-    else {
-      var fadeDistance = distanceFromHead - col.trailLength;
-      var fadeBrightness = NUM_SHADES + Math.floor(fadeDistance / 2);
-      brightnessGrid[y][col.x] = Math.min(fadeBrightness, NUM_SHADES + 10);
-    }
-  }
-
-  if (col.headY - col.trailLength > gridHeight + 5) {
-    respawnColumn(col);
-  }
-}
-
-function respawnColumn(col) {
-  var maxDelay = Math.max(1, 20 - (CONFIG.density * 2));
-  if (Math.random() < (CONFIG.density / 10.0)) {
-    col.spawnDelay = Math.floor(Math.random() * (maxDelay / 2));
-  } else {
-    col.spawnDelay = Math.floor(Math.random() * maxDelay);
-  }
-  col.headY = -(1 + Math.floor(Math.random() * 8));
-  col.lastHeadY = -1;
-  var baseSpeed = 0.3 + (CONFIG.speed / 10.0) * 0.7;
-  col.speed = randomSpeed(baseSpeed);
-  col.trailLength = randomTrailLength(gridHeight);
-}
-
-function updateGhostColumns() {
-  var baseSpeed = 0.3 + (CONFIG.speed / 10.0) * 0.7;
-  for (var i = 0; i < ghostColumns.length; i++) {
-    var col = ghostColumns[i];
-    if (col.spawnDelay > 0) {
-      col.spawnDelay--;
-      continue;
-    }
-    col.headY += col.speed;
-    if (col.headY - col.trailLength > gridHeight + 5) {
-      col.headY = -(1 + Math.floor(Math.random() * 20));
-      col.speed = randomGhostSpeed(baseSpeed);
-      col.trailLength = randomGhostTrail();
-    }
-  }
-}
-
-function drawGhostLayer() {
-  for (var i = 0; i < ghostColumns.length; i++) {
-    var col = ghostColumns[i];
-    if (col.spawnDelay > 0) continue;
-
-    var head = col.headY;
-    var trail = col.trailLength;
-    var startY = Math.max(0, Math.floor(head - trail));
-    var endY = Math.min(gridHeight, Math.floor(head) + 1);
-
-    for (var y = startY; y < endY; y++) {
-      var distance = head - y;
-      if (distance < 0 || distance > trail) continue;
-
-      var t = trail > 0 ? distance / trail : 0;
-      var key = col.x + ',' + y;
-      var char = ghostCharCache[key];
-      if (char === undefined) {
-        char = randomChar();
-        ghostCharCache[key] = char;
-      }
-
-      var rgb = getShade(7);
-      rgb = dimColor(rgb, 0.5 + t * 0.5);
-      rgb = dimColor(rgb, _GHOST_DIM_FACTOR);
-
-      matrixCtx.fillStyle = rgbStr(rgb);
-      var fontSize = col.x % 3 === 0 ? CONFIG.largeFontSize : CONFIG.baseFontSize;
-      matrixCtx.font = fontSize + 'px monospace';
-      matrixCtx.fillText(char, col.x * colWidth, y * rowHeight);
-    }
-  }
-}   
-
-function drawMainRain() {
-  for (var y = 0; y < gridHeight; y++) {
-    for (var x = 0; x < gridWidth; x++) {
-      var brightness = brightnessGrid[y][x];
-
-      if (brightness > NUM_SHADES) continue;
-
-      var char = charGrid[y][x];
-      if (char === ' ') continue;
-
-      var rgb = getShade(brightness);
-      matrixCtx.fillStyle = rgbStr(rgb);
-
-      var fontSize = ((x * 7 + y * 13) % 10) < CONFIG.largeFontPct * 10
-        ? CONFIG.largeFontSize
-        : CONFIG.baseFontSize;
-      matrixCtx.font = fontSize + 'px monospace';
-
-      matrixCtx.fillText(char, x * colWidth, y * rowHeight);
-    }
-  }
-}   
-
-function initMatrixIn(container) {
-  var vv = window.visualViewport;
-  var w = vv ? vv.width : window.innerWidth;
-  var h = vv ? vv.height : window.innerHeight;
-
-  matrixCanvas = document.createElement('canvas');
-  matrixCanvas.style.width = '100%';
-  matrixCanvas.style.height = '100%';
-  matrixCanvas.style.display = 'block';
-  matrixCanvas.width = w;
-  matrixCanvas.height = h;
-  matrixCtx = matrixCanvas.getContext('2d');
-  matrixCtx.imageSmoothingEnabled = false;
-  container.appendChild(matrixCanvas);
-
-  colWidth = CONFIG.baseFontSize * 0.6;
-  rowHeight = CONFIG.baseFontSize + CONFIG.lineSpacing;
-
-  gridWidth = Math.ceil(matrixCanvas.width / colWidth);
-  gridHeight = Math.ceil(matrixCanvas.height / rowHeight);
-
-  initGrids(gridWidth, gridHeight);
-  initColumns();
-}   
-
-// ===== MATRIX RAIN BURST CONTROLLER =====
-function triggerMatrixBurst() {
-  if (matrixActive) return;
-  matrixActive = true;
-
-  var rainEl = document.getElementById('ghRain-overlay');
-  if (rainEl) rainEl.classList.add('vis');
-  matrixVisible = true;
-
-  lastFrameTime = 0;
-  animationId = requestAnimationFrame(render);
-
-  clearTimeout(matrixTimeout);
-  matrixTimeout = setTimeout(function() {
-    if (rainEl) rainEl.classList.remove('vis');
-    matrixVisible = false;
-    matrixActive = false;
-    if (animationId) {
-      cancelAnimationFrame(animationId);
-      animationId = null;
-    }
-  }, 3000);
-}   
-
-function render(timestamp) {
-  if (!matrixActive) return;
-  if (!matrixCanvas || !matrixCtx) return;
-
-  if (timestamp - lastFrameTime < CONFIG.frameInterval) {
-    animationId = requestAnimationFrame(render);
-    return;
-  }
-  lastFrameTime = timestamp;
-
-  matrixCtx.clearRect(0, 0, matrixCanvas.width, matrixCanvas.height);
-
-  updateGhostColumns();
-  drawGhostLayer();
-
-  for (var i = 0; i < columns.length; i++) {
-    updateColumn(columns[i]);
-  }
-
-  drawMainRain();
-
-  animationId = requestAnimationFrame(render);
-}   
-
-// (init removed — matrix rain is now initialized per-ghost-session via initMatrixIn)   
-
-// ============================================================
-// GHOST IN THE MACHINE — Digital Clock Overlay
-// ============================================================
-
-var ghostCount = 0, permanentDrift = false;
-
-var DIGITS = [
+var DIGITS=[
+  /* E1 — compact body, isolated slash at upper-left */
   {segs:[
     ['top',    24,  4, 52,16,  0],
     ['ul',     13, 22, 14,52, 16],
@@ -1312,21 +909,28 @@ var DIGITS = [
     ['ll',     16,108, 14,48, 16],
     ['lr',     72,106, 14,52,-16],
     ['bot',    20,164, 60,16,  0],
-    ['shard',   0,  24, 12,22, 16]
+    ['shard',   0, 24, 12,22, 16]
   ]},
+
+  /* E2 — 3 crown bars, 3 bars beneath, 1 lower bar,
+     and 4 distinct lower-half pieces */
   {segs:[
     ['crownL', 38, 10, 14,28,-28],
     ['crownC', 74,  2, 14,34,  0],
     ['crownR',110, 10, 14,28, 28],
+
     ['barL',   31, 45, 14,30,-16],
     ['barC',   74, 45, 14,30,  0],
     ['barR',  117, 45, 14,30, 16],
     ['barLow', 74,124, 14,32,  0],
+
     ['mid',    38, 88, 74,15,  0],
     ['ll',     36,116, 14,38, 16],
     ['lr',    100,116, 14,38,-16],
     ['bot',    38,170, 74,15,  0]
   ]},
+
+  /* E3 — tighter upper bowl; detached upright pip at lower-right */
   {segs:[
     ['top',    24,  4, 54,16,  0],
     ['ul',     12, 22, 14,50, 16],
@@ -1341,7 +945,7 @@ var DIGITS = [
   ]}
 ];
 
-var css = [
+var css=[
   '#ghOv{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;',
   ' z-index:99998;display:flex;align-items:center;justify-content:center;',
   ' overflow:hidden;box-sizing:border-box;',
@@ -1369,242 +973,278 @@ var css = [
   '.ghD i.flicker{animation:ghFlick .12s steps(1) infinite}',
   '@keyframes ghFlick{0%,100%{opacity:1}50%{opacity:.2}}',
 
-  '#ghRain-overlay{position:absolute;inset:0;z-index:1;opacity:0;pointer-events:none;transition:opacity .15s}',
-  '#ghRain-overlay canvas{width:100%;height:100%;display:block}',
-  '#ghRain-overlay.vis{opacity:1}'
+  '#ghRain{position:absolute;inset:0;z-index:1;opacity:0;',
+  ' font:15px/1.1 monospace;color:rgba(0,255,70,.55);white-space:pre;',
+  ' pointer-events:none;transition:opacity .15s;text-shadow:0 0 6px rgba(0,255,70,.6);',
+  ' display:flex;align-items:center;justify-content:center}',
+  '#ghRain.vis{opacity:1}'
 ].join('\n');
 
-var st = document.createElement('style');
-st.textContent = css;
+var st=document.createElement('style');
+st.textContent=css;
 document.head.appendChild(st);
 
-function fitOverlay(ov, group) {
-  var vv = window.visualViewport;
-  var w = vv ? vv.width : document.documentElement.clientWidth;
-  var h = vv ? vv.height : document.documentElement.clientHeight;
-  var baseW = group.offsetWidth;
-  var scale = Math.min(1, (w - 32) / baseW, (h - 32) / 248);
-  ov.style.setProperty('--ghScale', String(Math.max(0.1, scale)));
+function fitOverlay(ov,group){
+  var vv=window.visualViewport;
+  var w=vv?vv.width:document.documentElement.clientWidth;
+  var h=vv?vv.height:document.documentElement.clientHeight;
+  var baseW=group.offsetWidth;
+  var scale=Math.min(1,(w-32)/baseW,(h-32)/248);
+  ov.style.setProperty('--ghScale',String(Math.max(.1,scale)));
 }
 
-function mkDigit(def) {
-  var d = document.createElement('div');
-  d.className = 'ghD';
+function mkDigit(def){
+  var d=document.createElement('div');
+  d.className='ghD';
 
-  var minX = Infinity, maxX = -Infinity;
+  var minX=Infinity,maxX=-Infinity;
 
-  def.segs.forEach(function(s) {
-    var angle = (s[5] || 0) * Math.PI / 180;
-    var halfW = s[3] / 2, halfH = s[4] / 2;
-    var extentX = Math.abs(Math.cos(angle)) * halfW +
-                  Math.abs(Math.sin(angle)) * halfH;
-    minX = Math.min(minX, s[1] + halfW - extentX);
-    maxX = Math.max(maxX, s[1] + halfW + extentX);
+  def.segs.forEach(function(s){
+    var angle=(s[5]||0)*Math.PI/180;
+    var halfW=s[3]/2,halfH=s[4]/2;
+    var extentX=Math.abs(Math.cos(angle))*halfW+
+                Math.abs(Math.sin(angle))*halfH;
+    minX=Math.min(minX,s[1]+halfW-extentX);
+    maxX=Math.max(maxX,s[1]+halfW+extentX);
   });
 
-  def.segs.forEach(function(s, idx) {
-    var i = document.createElement('i');
-    var orientation = s[3] >= s[4] ? 'h' : 'v';
+  def.segs.forEach(function(s,idx){
+    var i=document.createElement('i');
+    var orientation=s[3]>=s[4]?'h':'v';
 
-    i.className = orientation;
-    i.setAttribute('data-s', 's' + idx);
-    i.style.left = (s[1] - minX) + 'px';
-    i.style.top = s[2] + 'px';
-    i.style.width = s[3] + 'px';
-    i.style.height = s[4] + 'px';
-    i.style.transform = 'rotate(' + (s[5] || 0) + 'deg)';
-    i._idx = idx;
+    i.className=orientation;
+    i.setAttribute('data-s','s'+idx);
+    i.style.left=(s[1]-minX)+'px';
+    i.style.top=s[2]+'px';
+    i.style.width=s[3]+'px';
+    i.style.height=s[4]+'px';
+    i.style.transform='rotate('+(s[5]||0)+'deg)';
+    i._idx=idx;
     d.appendChild(i);
   });
 
-  d.style.width = (maxX - minX) + 'px';
+  d.style.width=(maxX-minX)+'px';
   return d;
 }
 
-function setDig(d, litIdx, mode) {
-  Array.prototype.forEach.call(d.children, function(i) {
-    i.className = i.className.replace(/\s?(on|ember|flicker)/g, '');
-    if (litIdx.indexOf(i._idx) > -1) {
-      i.classList.add(mode === 'ember' ? 'ember' : 'on');
+function setDig(d,litIdx,mode){
+  Array.prototype.forEach.call(d.children,function(i){
+    i.className=i.className.replace(/\s?(on|ember|flicker)/g,'');
+    if(litIdx.indexOf(i._idx)>-1){
+      i.classList.add(mode==='ember'?'ember':'on');
     }
   });
 }
 
-function chaosPaint(digits, p, mode) {
-  digits.forEach(function(d) {
-    Array.prototype.forEach.call(d.children, function(i) {
-      i.className = i.className.replace(/\s?(on|ember|flicker)/g, '');
-      if (Math.random() < p) i.classList.add(mode === 'ember' ? 'ember' : 'on');
+function chaosPaint(digits,p,mode){
+  digits.forEach(function(d){
+    Array.prototype.forEach.call(d.children,function(i){
+      i.className=i.className.replace(/\s?(on|ember|flicker)/g,'');
+      if(Math.random()<p)i.classList.add(mode==='ember'?'ember':'on');
     });
   });
 }
 
-function garbleDigit(d) {
-  Array.prototype.forEach.call(d.children, function(i) {
-    i.className = i.className.replace(/\s?(on|ember|flicker)/g, '');
-    if (Math.random() < 0.5) i.classList.add('on');
+function garbleDigit(d){
+  Array.prototype.forEach.call(d.children,function(i){
+    i.className=i.className.replace(/\s?(on|ember|flicker)/g,'');
+    if(Math.random()<.5)i.classList.add('on');
   });
 }
 
-function flickerDigit(d) {
-  Array.prototype.forEach.call(d.children, function(i) {
+function flickerDigit(d){
+  Array.prototype.forEach.call(d.children,function(i){
     i.classList.add('flicker');
   });
 }
 
-function powerSag() {
-  try {
-    var c = new (window.AudioContext || window.webkitAudioContext)();
-    var o = c.createOscillator(), g = c.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(55, c.currentTime);
-    o.frequency.exponentialRampToValueAtTime(28, c.currentTime + 2.5);
-    g.gain.setValueAtTime(0.0001, c.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.22, c.currentTime + 0.12);
-    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 2.8);
+function powerSag(){
+  try{
+    var c=new (window.AudioContext||window.webkitAudioContext)();
+    var o=c.createOscillator(),g=c.createGain();
+    o.type='sine';
+    o.frequency.setValueAtTime(55,c.currentTime);
+    o.frequency.exponentialRampToValueAtTime(28,c.currentTime+2.5);
+    g.gain.setValueAtTime(.0001,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(.22,c.currentTime+.12);
+    g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+2.8);
     o.connect(g);
     g.connect(c.destination);
     o.start();
-    o.stop(c.currentTime + 2.9);
-  } catch (e) {}
+    o.stop(c.currentTime+2.9);
+  }catch(e){}
 }
 
-function showGhost(done) {
+var _rainGrid=null,_rainCols=40,_rainRows=40;
+var _rainGl='ｦｱｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜｦﾝ';
+
+function initRain(){
+  _rainGrid=[];
+  for(var r=0;r<_rainRows;r++){
+    _rainGrid.push([]);
+    for(var c=0;c<_rainCols;c++){
+      _rainGrid[r].push(Math.random()<.3
+        ?_rainGl[Math.floor(Math.random()*_rainGl.length)]
+        :' ');
+    }
+  }
+}
+
+function stepRain(){
+  _rainGrid.pop();
+  var top=[];
+  for(var c=0;c<_rainCols;c++){
+    top.push(Math.random()<.3
+      ?_rainGl[Math.floor(Math.random()*_rainGl.length)]
+      :' ');
+  }
+  _rainGrid.unshift(top);
+  return _rainGrid.map(function(row){return row.join(' ');}).join('\n');
+}
+
+function glyphRain(){
+  if(!_rainGrid)initRain();
+  return stepRain();
+}
+
+function showGhost(done){
   ghostCount++;
 
-  var ov = document.createElement('div');
-  ov.id = 'ghOv';
+  var ov=document.createElement('div');
+  ov.id='ghOv';
 
-  var group = document.createElement('div');
-  group.id = 'ghGroup';
+  var group=document.createElement('div');
+  group.id='ghGroup';
 
-  var d1 = mkDigit(DIGITS[0]);
-  var d2 = mkDigit(DIGITS[1]);
-  var d3 = mkDigit(DIGITS[2]);
-  var digits = [d1, d2, d3];
+  var d1=mkDigit(DIGITS[0]);
+  var d2=mkDigit(DIGITS[1]);
+  var d3=mkDigit(DIGITS[2]);
+  var digits=[d1,d2,d3];
 
-  digits.forEach(function(d) { group.appendChild(d); });
+  digits.forEach(function(d){group.appendChild(d);});
 
-  var rain = document.createElement('div');
-  rain.id = 'ghRain-overlay';
+  var rain=document.createElement('div');
+  rain.id='ghRain';
   ov.appendChild(rain);
-  initMatrixIn(rain);
-  ov.appendChild(group);   
+  ov.appendChild(group);
   document.body.appendChild(ov);
 
-  fitOverlay(ov, group);
-  var resizeHandler = function() { fitOverlay(ov, group); };
-  window.addEventListener('resize', resizeHandler);
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', resizeHandler);
+  fitOverlay(ov,group);
+  var resizeHandler=function(){fitOverlay(ov,group);};
+  window.addEventListener('resize',resizeHandler);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize',resizeHandler);
   }
 
-  var busy = false;
+  var busy=false,rainTimer=null;
 
-  function feedback() {
-    if (busy) return;
-    busy = true;
+  function startRain(){
+    if(rainTimer)return;
+    rain.classList.add('vis');
+    rainTimer=setInterval(function(){rain.textContent=glyphRain();},90);
+  }
 
-    // === MATRIX RAIN BURST ON CLICK ===
-    triggerMatrixBurst();
+  function stopRain(){
+    if(rainTimer){clearInterval(rainTimer);rainTimer=null;}
+    rain.classList.remove('vis');
+  }
 
-    var rainTimer = setInterval(function() {}, 90);
+  function feedback(){
+    if(busy)return;
+    busy=true;
+    startRain();
+    setTimeout(function(){stopRain();busy=false;},1400);
+  }
 
-    function T() {
-      var n = new Date();
-      if (permanentDrift) n = new Date(n.getTime() - 90000);
-      return [
-        String(n.getHours() % 12 || 12),
-        String(n.getMinutes()),
-        String(n.getSeconds())
-      ];
-    }
+  ov.addEventListener('click',feedback);
+  ov.addEventListener('touchstart',feedback,{passive:true});
 
-    function paint(mode) {
-      var t = T();
-      var h = String(+t[0] % 10);
-      setDig(d1, [+h % DIGITS[0].segs.length], mode);
-      setDig(d2, [+t[1] % DIGITS[1].segs.length], mode);
-      setDig(d3, [+t[2] % DIGITS[2].segs.length], mode);
-    }
-
-    function paintAll() {
-      digits.forEach(function(d) {
-        Array.prototype.forEach.call(d.children, function(i) {
-          i.classList.remove('ember', 'flicker');
-          i.classList.add('on');
-        });
-      });
-    }
-
-    var beats = [
-      {ms: 1000, f: function() { paintAll(); }},
-      {ms: 200,  f: function() { paint(); chaosPaint([d1], 0.2); }},
-      {ms: 240,  f: function() { paint(); chaosPaint([d2], 0.25); }},
-      {ms: 320,  f: function() { paint(); chaosPaint([d3], 0.35); }},
-      {ms: 400,  f: function() { paint(); chaosPaint([d2, d3], 0.4); }},
-      {ms: 520,  f: function() { paint('ember'); flickerDigit(d3); }},
-      {ms: 640,  f: function() { paint('ember'); flickerDigit(d2); chaosPaint([d1, d2, d3], 0.45, 'ember'); }},
-      {ms: 800,  f: function() { garbleDigit(d3); chaosPaint([d1, d2], 0.5, 'ember'); }},
-      {ms: 960,  f: function() { garbleDigit(d2); chaosPaint([d1], 0.55, 'ember'); }},
-      {ms: 1120, f: function() { garbleDigit(d1); chaosPaint([d1, d2, d3], 0.6); }},
-      {ms: 1280, f: function() { chaosPaint([d1, d2, d3], 0.45); }},
-      {ms: 1440, f: function() { chaosPaint([d1, d2, d3], 0.3); }},
-      {ms: 1600, f: function() { chaosPaint([d1, d2, d3], 0.15, 'ember'); }},
-      {ms: 1760, f: function() { chaosPaint([d1, d2, d3], 0); }},
-      {ms: 1920, f: function() {}},
-      {ms: 1000, f: function() {}}
+  function T(){
+    var n=new Date();
+    if(permanentDrift)n=new Date(n.getTime()-90000);
+    return [
+      String(n.getHours()%12||12),
+      String(n.getMinutes()),
+      String(n.getSeconds())
     ];
-
-    var i = 0;
-    function step() {
-      if (i >= beats.length) {
-        clearInterval(rainTimer);
-        window.removeEventListener('resize', resizeHandler);
-        if (window.visualViewport) {
-          window.visualViewport.removeEventListener('resize', resizeHandler);
-        }
-        ov.remove();
-        if (ghostCount >= 3) permanentDrift = true;
-        if (done) done();
-        return;
-      }
-      beats[i].f();
-      setTimeout(step, beats[i].ms);
-      i++;
-    }
-
-    powerSag();
-    step();
-
-    setTimeout(function() {
-      busy = false;
-    }, 3000);
   }
 
-  ov.addEventListener('click', feedback);
-  ov.addEventListener('touchstart', feedback, {passive: true});
+  function paint(mode){
+    var t=T();
+    var h=String(+t[0]%10);
+    setDig(d1,[+h%DIGITS[0].segs.length],mode);
+    setDig(d2,[+t[1]%DIGITS[1].segs.length],mode);
+    setDig(d3,[+t[2]%DIGITS[2].segs.length],mode);
+  }
+
+  function paintAll(){
+    digits.forEach(function(d){
+      Array.prototype.forEach.call(d.children,function(i){
+        i.classList.remove('ember','flicker');
+        i.classList.add('on');
+      });
+    });
+  }
+
+  var beats=[
+    {ms:1000,f:function(){paintAll();}},
+    {ms:200,f:function(){paint();chaosPaint([d1],.2);}},
+    {ms:240,f:function(){paint();chaosPaint([d2],.25);}},
+    {ms:320,f:function(){paint();chaosPaint([d3],.35);}},
+    {ms:400,f:function(){paint();chaosPaint([d2,d3],.4);}},
+    {ms:520,f:function(){paint('ember');flickerDigit(d3);}},
+    {ms:640,f:function(){paint('ember');flickerDigit(d2);chaosPaint([d1,d2,d3],.45,'ember');}},
+    {ms:800,f:function(){garbleDigit(d3);chaosPaint([d1,d2],.5,'ember');}},
+    {ms:960,f:function(){garbleDigit(d2);chaosPaint([d1],.55,'ember');}},
+    {ms:1120,f:function(){garbleDigit(d1);chaosPaint([d1,d2,d3],.6);}},
+    {ms:1280,f:function(){chaosPaint([d1,d2,d3],.45);}},
+    {ms:1440,f:function(){chaosPaint([d1,d2,d3],.3);}},
+    {ms:1600,f:function(){chaosPaint([d1,d2,d3],.15,'ember');}},
+    {ms:1760,f:function(){chaosPaint([d1,d2,d3],0);}},
+    {ms:1920,f:function(){}},
+    {ms:1000,f:function(){}}
+  ];
+
+  var i=0;
+  function step(){
+    if(i>=beats.length){
+      stopRain();
+      window.removeEventListener('resize',resizeHandler);
+      if(window.visualViewport){
+        window.visualViewport.removeEventListener('resize',resizeHandler);
+      }
+      ov.remove();
+      if(ghostCount>=3)permanentDrift=true;
+      if(done)done();
+      return;
+    }
+    beats[i].f();
+    setTimeout(step,beats[i].ms);
+    i++;
+  }
+
+  powerSag();
+  step();
 }
 
-function ghostLock(msg) {
-  showGhost(function() { ztMsg(msg); });
+function ghostLock(msg){
+  showGhost(function(){ztMsg(msg);});
 }
 
-function bind(id, msg) {
-  var b = document.getElementById(id);
-  if (!b) return;
-  b.addEventListener('click', function(e) {
+function bind(id,msg){
+  var b=document.getElementById(id);
+  if(!b)return;
+  b.addEventListener('click',function(e){
     e.preventDefault();
     e.stopImmediatePropagation();
     ghostLock(msg);
-  }, true);
+  },true);
 }
 
-bind('pollNow', 'ADMIN FUNCTION ONLY // INCIDENT LOGGED // GARY SEVEN NOTIFIED');
-bind('armAudio', 'AUDIO SYSTEM LOCKED // ADMIN CLEARANCE REQUIRED // INCIDENT LOGGED');
-bind('testAlert', 'ALERT SYSTEM LOCKED // ADMIN CLEARANCE REQUIRED // STARFLEET SECURITY NOTIFIED');
-
-})();
+bind('pollNow','ADMIN FUNCTION ONLY // INCIDENT LOGGED // GARY SEVEN NOTIFIED');
+bind('armAudio','AUDIO SYSTEM LOCKED // ADMIN CLEARANCE REQUIRED // INCIDENT LOGGED');
+bind('testAlert','ALERT SYSTEM LOCKED // ADMIN CLEARANCE REQUIRED // STARFLEET SECURITY NOTIFIED');
+})();   
 </script>
 
 <!-- ===== END GHOST IN THE MACHINE ===== -->
@@ -1644,7 +1284,7 @@ var EVENTS=[
 ['InSAR PHASE UNWRAP COMPLETE // GRID FM05 STABLE',''],
 ['VLBI CORRELATION LOCK // FRINGE PEAK 98.4%',''],
 ['MICROLENSING ANOMALY // MAGNIFICATION 1.003','warn'],
-['DILITIUM RESONANCE NOMINAL // RELAY HANDSHAKE OK',''],
+['DILITHIUM RESONANCE NOMINAL // RELAY HANDSHAKE OK',''],
 ['GRAVITATIONAL WAVE CANDIDATE // SNR 8.2 // VERIFYING','crit'],
 ['SOLAR PROTON FLUX ELEVATED // HF ABSORPTION LIKELY','warn'],
 ['SUBSPACE RELAY #7 REACQUIRED // LATENCY 0.4 ms',''],
@@ -1653,7 +1293,7 @@ var EVENTS=[
 ['TERRESTRIAL NOISE FLOOR -174 dBm/Hz // TEXTBOOK',''],
 ['SPECTRAL LINE AT 21cm HYDROGEN // NATURAL ORIGIN',''],
 ['ODD RADIO CIRCLE DETECTED // DIAMETER 1.2 MLY // NO OPTICAL COUNTERPART','warn'],
-['TABBY STAR ANOMALY // DIMMING EVENT 22% // CYGNUS SECTOR','warn'],
+['BOYAJIAN STAR ANOMALY // DIMMING EVENT 22% // CYGNUS SECTOR','warn'],
 ['BOOTES VOID ANOMALY // 60 GALAXIES IN 330MLY DEAD ZONE','crit'],
 ['FAST RADIO BURST DETECTED // DURATION 0.3MS // MAGNETAR ORIGIN','crit'],
 ['PERYTON EVENT // TERRESTRIAL INTERFERENCE CLASSIFIED','warn'],
