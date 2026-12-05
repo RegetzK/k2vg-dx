@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-05T14:05:03Z",
+  "timestamp": "2026-12-05T14:15:04Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,19 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "EI4KF",
+        "grid": "IO54",
+        "band": null,
+        "freq": 10.136878,
+        "db": -19,
+        "dxcc": "Ireland",
+        "dxcc_code": "EI",
+        "timestamp": 1796479527000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       }
     ]
   }
