@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-05T13:51:23Z",
+  "timestamp": "2026-12-05T13:54:50Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,19 +54,6 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
-      },
-      {
-        "call": "S58N",
-        "grid": "JN76",
-        "band": null,
-        "freq": 10.13768,
-        "db": -14,
-        "dxcc": "Slovenia",
-        "dxcc_code": "S5",
-        "timestamp": 1796475132000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
       }
     ]
   }
