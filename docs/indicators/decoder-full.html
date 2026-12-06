@@ -692,6 +692,8 @@ function initParticle(p, idx, total) {
   var startDist = maxR * (1.5 + Math.random() * 1.5);
   p.x = cx + Math.cos(startAngle) * startDist;
   p.y = cy + Math.sin(startAngle) * startDist;
+  p.spawnX = p.x;
+  p.spawnY = p.y;
 
   var trace = traceTarget(theta, shapeParams);
   var radialSpread = (Math.random() - 0.5) * trace.width * 0.8;
@@ -866,17 +868,37 @@ function updateParticles(elapsed, progress) {
     if (progress < p.delay) continue;
     var localProgress = Math.min(1, (progress - p.delay) / (1 - p.delay));
     if (localProgress <= 0) continue;
+    
+    /* ---- Use physics for subtle wobble, but position is driven by progress ---- */
     var forces = calculateForces(p, i, elapsed);
     updateParticle(p, forces, dt);
     updateTrail(p);
-    if (!p.arrived && checkArrival(p)) {
+    
+    /* ---- Position interpolation: from spawn to target, driven by eased progress ---- */
+    var startAngle = Math.atan2(p.y - cy, p.x - cx); // approximate start
+    var spawnDist = maxR * (1.5 + Math.random() * 1.5); // needs to be stored per-particle
+    
+    /* Better: store start position per particle */
+    var spawnX = p.spawnX || cx; // fallback
+    var spawnY = p.spawnY || cy;
+    
+    var easedProgress = easeOutExpo(localProgress);
+    p.x = spawnX + (p.tx - spawnX) * easedProgress;
+    p.y = spawnY + (p.ty - spawnY) * easedProgress;
+    
+    /* Add physics-based wobble on top */
+    p.x += p.vx * 0.1;
+    p.y += p.vy * 0.1;
+    
+    if (!p.arrived && localProgress >= 0.95) {
       p.arrived = true;
       p.x = p.tx;
       p.y = p.ty;
       p.vx = 0;
       p.vy = 0;
     }
-
+    
+    /* ... rest of alpha/color logic unchanged ... */
     /* ---- COLOR INTERPOLATION: mist → dark ink ---- */
     /* Parse mist and dark colors once, interpolate per frame */
     var mistParsed = parseInt(p.mistColor.slice(1), 16);
