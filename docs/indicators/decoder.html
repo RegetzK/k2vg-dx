@@ -6,7 +6,7 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{
-  background:transparent;   
+  background:transparent;
   width:100%;height:100vh;
   overflow:hidden;
   font-family:'Century Gothic','AppleGothic','Futura',sans-serif;
@@ -14,257 +14,88 @@ body{
   user-select:none;
   -webkit-user-select:none;
   -webkit-tap-highlight-color:transparent;
-}
-.indicator{
   display:flex;flex-direction:column;justify-content:center;align-items:center;
-  width:100%;height:100vh;padding:9px 5px;text-align:center;
+  pointer-events:auto;
 }
 .ind-label{
   font-size:8px;font-weight:bold;letter-spacing:1px;line-height:1;
   margin-bottom:2px;text-transform:uppercase;color:#fff;
+  text-shadow:none;
 }
 .ind-value{
   font-family:monospace;font-size:14px;font-weight:bold;letter-spacing:1px;
-  line-height:1;color:#fff;
-  overflow:hidden;width:100%;position:relative;height:1.2em;
+  line-height:1;color:#fff;text-shadow:none;
+  overflow:hidden;width:100%;text-align:center;position:relative;height:1.2em;
 }
 .ind-marquee{
   display:inline-block;white-space:nowrap;
-  animation:indScroll 8s linear infinite;
+}
+.ind-marquee.scroll{
+  animation:indScroll 6s linear infinite;
 }
 @keyframes indScroll{
   0%{transform:translateX(100%)}
   100%{transform:translateX(-100%)}
 }
 .ind-marquee.reverse{
-  animation:indScrollR 8s linear infinite;
+  animation:indScrollR 6s linear infinite;
 }
 @keyframes indScrollR{
   0%{transform:translateX(-100%)}
   100%{transform:translateX(100%)}
 }
 .ind-marquee.bounce{
-  animation:indBounce 3s ease-in-out infinite alternate;
+  animation:indBounce 2s ease-in-out infinite alternate;
 }
 @keyframes indBounce{
-  0%{transform:translateX(100%)}
-  100%{transform:translateX(-100%)}
+  0%{transform:translateX(80%)}
+  100%{transform:translateX(-80%)}
 }
 .ind-marquee.pulse{
-  animation:indPulse 0.6s ease-in-out infinite alternate;
+  animation:indPulse 0.5s ease-in-out infinite alternate;
 }
 @keyframes indPulse{
   0%{opacity:1}
   100%{opacity:0.3}
 }
-/* === LOGOGRAM OVERLAY === */
-.logo-overlay{
-  position:fixed;inset:0;z-index:9999;
-  background:#000;
-  display:flex;align-items:center;justify-content:center;
-  opacity:0;transition:opacity 0.3s;
-  pointer-events:none;
-}
-.logo-overlay.show{opacity:1}
-.logo-svg{width:120px;height:120px}
-.logo-circle{
-  fill:none;stroke:#fff;stroke-width:3;
-  stroke-dasharray:377;stroke-dashoffset:377;
-}
-.logo-line{
-  fill:none;stroke:#fff;stroke-width:3;
-  stroke-dasharray:160;stroke-dashoffset:160;
-}
-.logo-tick{
-  fill:none;stroke:#fff;stroke-width:3;
-  stroke-dasharray:30;stroke-dashoffset:30;
-}
-/* Time-stop: freeze all animations on body */
-body.frozen *{animation-play-state:paused !important}
 </style>
 </head>
 <body>
-<div class="indicator" id="ind">
-  <div class="ind-label">QUANTUM DECODER</div>
-  <div class="ind-value">
-    <span class="ind-marquee" id="mq">Dif-tor heh smusma! &bull; NuqneH! &bull; Aloha! &bull; Willkommen! &bull; Merhaba! &bull; Witamy! &bull; &iexcl;Bienvenidos!</span>
-  </div>
+<div class="ind-label">QUANTUM DECODER</div>
+<div class="ind-value">
+  <span class="ind-marquee" id="mq">MONITORING...</span>
 </div>
-
-<div class="logo-overlay" id="logoOv">
-  <svg class="logo-svg" viewBox="0 0 120 120">
-    <circle class="logo-circle" id="lgC" cx="60" cy="60" r="50"/>
-    <line class="logo-line" id="lgL" x1="0" y1="60" x2="120" y2="60"/>
-    <line class="logo-tick" id="lgT" x1="60" y1="20" x2="60" y2="42"/>
-  </svg>
-</div>   
 <script>
 (function(){
 'use strict';
+var mq=document.getElementById('mq');
+var count=0;
+var marqueeText='Dif-tor heh smusma! \u2022 NuqneH! \u2022 Aloha! \u2022 Willkommen! \u2022 Merhaba! \u2022 Witamy! \u2022 \u00a1Bienvenidos!';
+var busy=false;
 
-var mq = document.getElementById('mq');
-var ind = document.getElementById('ind');
-var clickCount = 0;
-
-// Click 1: reverse direction
-function doReverse(){
-  mq.classList.remove('bounce','pulse');
-  mq.classList.add('reverse');
-}
-
-// Click 2: bounce + speed up + pulse
-function doBounce(){
-  mq.classList.remove('reverse');
-  mq.classList.add('bounce','pulse');
-}
-
-// Expose for chunk 4
-window._decoderState = {
-  get count(){ return clickCount; },
-  doReverse: doReverse,
-  doBounce: doBounce,
-  mq: mq
-};
-
-})();
-</script>
-<script>
-(function(){
-'use strict';
-
-var logoOv = document.getElementById('logoOv');
-var lgC = document.getElementById('lgC');
-var lgL = document.getElementById('lgL');
-var lgT = document.getElementById('lgT');
-
-function animateStroke(el, duration, delay){
-  return new Promise(function(resolve){
-    setTimeout(function(){
-      el.style.transition = 'stroke-dashoffset ' + duration + 'ms ease-in-out';
-      el.style.strokeDashoffset = '0';
-      setTimeout(resolve, duration);
-    }, delay);
-  });
-}
-
-function resetStrokes(){
-  [lgC, lgL, lgT].forEach(function(el){
-    el.style.transition = 'none';
-    el.style.strokeDashoffset = el === lgC ? '377' : (el === lgL ? '160' : '30');
-  });
-}
-
-function eraseStrokes(){
-  return new Promise(function(resolve){
-    // Erase in reverse order: tick, line, circle
-    lgT.style.transition = 'stroke-dashoffset 300ms ease-in-out';
-    lgT.style.strokeDashoffset = '30';
-    setTimeout(function(){
-      lgL.style.transition = 'stroke-dashoffset 400ms ease-in-out';
-      lgL.style.strokeDashoffset = '160';
-      setTimeout(function(){
-        lgC.style.transition = 'stroke-dashoffset 800ms ease-in-out';
-        lgC.style.strokeDashoffset = '377';
-        setTimeout(resolve, 800);
-      }, 400);
-    }, 300);
-  });
-}
-
-function playLogogram(){
-  return new Promise(function(resolve){
-    // Freeze everything
-    document.body.classList.add('frozen');
-
-    // Show overlay
-    logoOv.classList.add('show');
-
-    // Optional: 40Hz sub-bass "pressure" thump
+function handleClick(){
+  if(busy)return;
+  count++;
+  if(count===1){
+    mq.textContent=marqueeText;
+    mq.classList.add('scroll');
+  }else if(count===2){
+    mq.classList.remove('scroll');
+    mq.classList.add('bounce','pulse');
+  }else if(count>=3){
+    busy=true;
     try{
-      var ctx = new (window.AudioContext || window.webkitAudioContext)();
-      var osc = ctx.createOscillator();
-      var gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = 40;
-      gain.gain.setValueAtTime(0.08, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ctx.currentTime);
-      osc.stop(ctx.currentTime + 0.4);
-    }catch(e){}
-
-    // Draw: circle (1200ms) → line (400ms) → tick (300ms)
-    setTimeout(function(){
-      animateStroke(lgC, 1200, 0).then(function(){
-        animateStroke(lgL, 400, 0).then(function(){
-          animateStroke(lgT, 300, 0).then(function(){
-            // Hold for 500ms
-            setTimeout(function(){
-              // Erase
-              eraseStrokes().then(function(){
-                // Fade out overlay
-                logoOv.classList.remove('show');
-                document.body.classList.remove('frozen');
-                setTimeout(resolve, 400);
-              });
-            }, 500);
-          });
-        });
-      });
-    }, 300); // 300ms before draw starts (overlay fade-in)
-  });
+      window.top.location.href='https://regetzk.github.io/k2vg-dx/docs/indicators/decoder-full.html';
+    }catch(e){
+      window.location.href='https://regetzk.github.io/k2vg-dx/docs/indicators/decoder-full.html';
+    }
+  }
 }
 
-window._decoderState.playLogogram = playLogogram;
-window._decoderState.resetStrokes = resetStrokes;
-
-})();
-</script>
-<script>
-(function(){
-'use strict';
-
-var state = window._decoderState;
-var busy = false;
-
-document.body.addEventListener('click', function(){
-  if (busy) return;
-  state.count++;
-
-  if (state.count === 1){
-    state.doReverse();
-
-  } else if (state.count === 2){
-    state.doBounce();
-
-  } else if (state.count >= 3){
-    busy = true;
-    state.playLogogram().then(function(){
-      // Reset marquee to initial state
-      state.mq.classList.remove('reverse','bounce','pulse');
-      state.resetStrokes();
-      state.count = 0;
-      busy = false;
-
-      // Return to QRZ page
-      // Cross-origin: try window.top, fall back to self-reset
-      try {
-        window.top.location.href = 'https://www.qrz.com/db/K2VG';
-      } catch(e) {
-        // Cross-origin blocked — just reset in place (user is already on QRZ)
-        // No action needed; indicator returns to normal
-      }
-    });
-  }
-});
-
-// Touch support (mobile)
-document.body.addEventListener('touchstart', function(e){
-  // Let the click handler do the work (touchstart fires before click)
-  // No duplicate logic needed
-}, {passive: true});
-
+document.body.addEventListener('click',handleClick);
+document.body.addEventListener('touchstart',function(e){
+  handleClick();
+},{passive:true});
 })();
 </script>
 </body>
