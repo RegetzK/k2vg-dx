@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-06T15:13:03Z",
+  "timestamp": "2026-12-06T15:23:03Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,32 @@
         "lore": true
       },
       {
+        "call": "TA2WTA",
+        "grid": "KN41",
+        "band": null,
+        "freq": 14.074559,
+        "db": -1,
+        "dxcc": "Asiatic Turkey",
+        "dxcc_code": "TA",
+        "timestamp": 1796570098000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "YL3IW",
+        "grid": "KO06",
+        "band": null,
+        "freq": 14.075084,
+        "db": -20,
+        "dxcc": "Latvia",
+        "dxcc_code": "YL",
+        "timestamp": 1796570053000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "MM0GTU",
         "grid": "IO85",
         "band": null,
@@ -103,19 +129,6 @@
         "dxcc": "Italy",
         "dxcc_code": "I",
         "timestamp": 1796568591000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "YL3IW",
-        "grid": "KO06",
-        "band": null,
-        "freq": 14.075178,
-        "db": -21,
-        "dxcc": "Latvia",
-        "dxcc_code": "YL",
-        "timestamp": 1796568411000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
@@ -194,19 +207,6 @@
         "dxcc": "Poland",
         "dxcc_code": "SP",
         "timestamp": 1796567046000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "OH1LXF",
-        "grid": "KP20",
-        "band": null,
-        "freq": 14.075692,
-        "db": -25,
-        "dxcc": "Finland",
-        "dxcc_code": "OH",
-        "timestamp": 1796566552000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
