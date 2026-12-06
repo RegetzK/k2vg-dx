@@ -861,6 +861,10 @@ function checkArrival(p) {
   return dist < 2.0 && Math.abs(p.vx) < 0.06 && Math.abs(p.vy) < 0.06;
 }
 
+function easeOutExpo(t) {
+  return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+}
+
 function updateParticles(elapsed, progress) {
   var dt = 1.0;
   for (var i = 0; i < particles.length; i++) {
