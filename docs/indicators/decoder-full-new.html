@@ -884,12 +884,9 @@ function updateParticles(elapsed, progress) {
     var spawnDist = maxR * (1.5 + Math.random() * 1.5); // needs to be stored per-particle
     
     /* Better: store start position per particle */
-    var spawnX = p.spawnX || cx; // fallback
-    var spawnY = p.spawnY || cy;
-    
     var easedProgress = easeOutExpo(localProgress);
-    p.x = spawnX + (p.tx - spawnX) * easedProgress;
-    p.y = spawnY + (p.ty - spawnY) * easedProgress;
+    p.x = p.spawnX + (p.tx - p.spawnX) * easedProgress;
+    p.y = p.spawnY + (p.ty - p.spawnY) * easedProgress;
     
     /* Add physics-based wobble on top */
     p.x += p.vx * 0.1;
@@ -947,6 +944,8 @@ function updateParticles(elapsed, progress) {
 
 function renderParticles() {
   ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#A2AEAE';
+  ctx.fillRect(0, 0, W, H);
   
   ctx.save();
   ctx.lineCap = 'round';
@@ -1115,8 +1114,11 @@ var done = false;
 function mainLoop(timestamp) {
   if (!done) {
     updateAnimationState(timestamp);
-    requestAnimationFrame(mainLoop);
-  }
+  console.log('[K2VG] Canvas:', W, 'x', H, 'DPR:', DPR);
+  console.log('[K2VG] Particles:', PARTICLE_COUNT);
+  console.log('[K2VG] Shape:', familyType);
+  requestAnimationFrame(mainLoop);
+}
 }   
 /* ==========================================================================
    NAVIGATION AND COUNTDOWN SYSTEM
