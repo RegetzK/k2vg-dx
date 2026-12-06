@@ -98,3 +98,174 @@ body.frozen *{animation-play-state:paused !important}
     <line class="logo-tick" id="lgT" x1="60" y1="20" x2="60" y2="42"/>
   </svg>
 </div>   
+<script>
+(function(){
+'use strict';
+
+var mq = document.getElementById('mq');
+var ind = document.getElementById('ind');
+var clickCount = 0;
+
+// Click 1: reverse direction
+function doReverse(){
+  mq.classList.remove('bounce','pulse');
+  mq.classList.add('reverse');
+}
+
+// Click 2: bounce + speed up + pulse
+function doBounce(){
+  mq.classList.remove('reverse');
+  mq.classList.add('bounce','pulse');
+}
+
+// Expose for chunk 4
+window._decoderState = {
+  get count(){ return clickCount; },
+  doReverse: doReverse,
+  doBounce: doBounce,
+  mq: mq
+};
+
+})();
+</script>
+<script>
+(function(){
+'use strict';
+
+var logoOv = document.getElementById('logoOv');
+var lgC = document.getElementById('lgC');
+var lgL = document.getElementById('lgL');
+var lgT = document.getElementById('lgT');
+
+function animateStroke(el, duration, delay){
+  return new Promise(function(resolve){
+    setTimeout(function(){
+      el.style.transition = 'stroke-dashoffset ' + duration + 'ms ease-in-out';
+      el.style.strokeDashoffset = '0';
+      setTimeout(resolve, duration);
+    }, delay);
+  });
+}
+
+function resetStrokes(){
+  [lgC, lgL, lgT].forEach(function(el){
+    el.style.transition = 'none';
+    el.style.strokeDashoffset = el === lgC ? '377' : (el === lgL ? '160' : '30');
+  });
+}
+
+function eraseStrokes(){
+  return new Promise(function(resolve){
+    // Erase in reverse order: tick, line, circle
+    lgT.style.transition = 'stroke-dashoffset 300ms ease-in-out';
+    lgT.style.strokeDashoffset = '30';
+    setTimeout(function(){
+      lgL.style.transition = 'stroke-dashoffset 400ms ease-in-out';
+      lgL.style.strokeDashoffset = '160';
+      setTimeout(function(){
+        lgC.style.transition = 'stroke-dashoffset 800ms ease-in-out';
+        lgC.style.strokeDashoffset = '377';
+        setTimeout(resolve, 800);
+      }, 400);
+    }, 300);
+  });
+}
+
+function playLogogram(){
+  return new Promise(function(resolve){
+    // Freeze everything
+    document.body.classList.add('frozen');
+
+    // Show overlay
+    logoOv.classList.add('show');
+
+    // Optional: 40Hz sub-bass "pressure" thump
+    try{
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 40;
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.4);
+    }catch(e){}
+
+    // Draw: circle (1200ms) → line (400ms) → tick (300ms)
+    setTimeout(function(){
+      animateStroke(lgC, 1200, 0).then(function(){
+        animateStroke(lgL, 400, 0).then(function(){
+          animateStroke(lgT, 300, 0).then(function(){
+            // Hold for 500ms
+            setTimeout(function(){
+              // Erase
+              eraseStrokes().then(function(){
+                // Fade out overlay
+                logoOv.classList.remove('show');
+                document.body.classList.remove('frozen');
+                setTimeout(resolve, 400);
+              });
+            }, 500);
+          });
+        });
+      });
+    }, 300); // 300ms before draw starts (overlay fade-in)
+  });
+}
+
+window._decoderState.playLogogram = playLogogram;
+window._decoderState.resetStrokes = resetStrokes;
+
+})();
+</script>
+<script>
+(function(){
+'use strict';
+
+var state = window._decoderState;
+var busy = false;
+
+document.body.addEventListener('click', function(){
+  if (busy) return;
+  state.count++;
+
+  if (state.count === 1){
+    state.doReverse();
+
+  } else if (state.count === 2){
+    state.doBounce();
+
+  } else if (state.count >= 3){
+    busy = true;
+    state.playLogogram().then(function(){
+      // Reset marquee to initial state
+      state.mq.classList.remove('reverse','bounce','pulse');
+      state.resetStrokes();
+      state.count = 0;
+      busy = false;
+
+      // Return to QRZ page
+      // Cross-origin: try window.top, fall back to self-reset
+      try {
+        window.top.location.href = 'https://www.qrz.com/db/K2VG';
+      } catch(e) {
+        // Cross-origin blocked — just reset in place (user is already on QRZ)
+        // No action needed; indicator returns to normal
+      }
+    });
+  }
+});
+
+// Touch support (mobile)
+document.body.addEventListener('touchstart', function(e){
+  // Let the click handler do the work (touchstart fires before click)
+  // No duplicate logic needed
+}, {passive: true});
+
+})();
+</script>
+</body>
+</html>   
