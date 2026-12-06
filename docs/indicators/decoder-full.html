@@ -999,10 +999,19 @@ function updateAnimationState(timestamp) {
     var progress = Math.min(1, Math.max(0, elapsed / formationDuration));
     updateParticles(elapsed, progress);
     renderParticles();
-
-    /* Force-transition after the formation duration elapses, regardless
-       of individual particle arrival. This prevents the stall. */
+    
     if (progress >= 1.0) {
+      /* Force all particles to their targets so the hold phase looks clean */
+      for (var i = 0; i < particles.length; i++) {
+        var p = particles[i];
+        if (p.delay < 1.0) {
+          p.x = p.tx;
+          p.y = p.ty;
+          p.vx = 0;
+          p.vy = 0;
+          p.arrived = true;
+        }
+      }
       animPhase = 2;
       animStart = timestamp;
     }
