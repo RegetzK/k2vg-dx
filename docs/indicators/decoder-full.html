@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:#000;
+  width:100vw;height:100vh;height:100dvh;
+  overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:monospace;
+  cursor:pointer;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+.logo-container{
+  width:140px;height:140px;position:relative;
+}
+.logo-svg{width:100%;height:100%}
+.logo-circle{
+  fill:none;stroke:#fff;stroke-width:3;
+  stroke-dasharray:377;stroke-dashoffset:377;
+}
+.logo-line{
+  fill:none;stroke:#fff;stroke-width:3;
+  stroke-dasharray:160;stroke-dashoffset:160;
+}
+.logo-tick{
+  fill:none;stroke:#fff;stroke-width:3;
+  stroke-dashoffset:30;stroke-dasharray:30;
+}
+.prompt{
+  color:#fff;font-size:12px;letter-spacing:3px;
+  text-transform:uppercase;margin-top:40px;
+  opacity:0;transition:opacity 0.5s;
+}
+.prompt.show{opacity:1}
+.countdown{
+  color:#333;font-size:10px;letter-spacing:1px;
+  margin-top:12px;opacity:0;transition:opacity 0.5s;
+}
+.countdown.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="logo-container">
+  <svg class="logo-svg" viewBox="0 0 120 120">
+    <circle class="logo-circle" id="lgC" cx="60" cy="60" r="50"/>
+    <line class="logo-line" id="lgL" x1="0" y1="60" x2="120" y2="60"/>
+    <line class="logo-tick" id="lgT" x1="60" y1="20" x2="60" y2="42"/>
+  </svg>
+</div>
+<div class="prompt" id="prompt">TAP TO CONTINUE</div>
+<div class="countdown" id="countdown"></div>
+<script>
+(function(){
+'use strict';
+
+var lgC=document.getElementById('lgC');
+var lgL=document.getElementById('lgL');
+var lgT=document.getElementById('lgT');
+var prompt=document.getElementById('prompt');
+var countdown=document.getElementById('countdown');
+var done=false;
+var redirectTimer=null;
+var countInterval=null;
+var remaining=10;
+
+function goHome(){
+  if(done)return;
+  done=true;
+  clearTimeout(redirectTimer);
+  clearInterval(countInterval);
+  window.location.href='https://www.qrz.com/db/K2VG';
+}
+
+function animateStroke(el,duration){
+  return new Promise(function(resolve){
+    el.style.transition='stroke-dashoffset '+duration+'ms ease-in-out';
+    el.style.strokeDashoffset='0';
+    setTimeout(resolve,duration);
+  });
+}
+
+function startCountdown(){
+  prompt.classList.add('show');
+  countdown.classList.add('show');
+  countdown.textContent=remaining;
+  countInterval=setInterval(function(){
+    remaining--;
+    countdown.textContent=remaining;
+    if(remaining<=0){
+      goHome();
+    }
+  },1000);
+  redirectTimer=setTimeout(goHome,10000);
+}
+
+function playSequence(){
+  // 40Hz sub-bass thump
+  try{
+    var ctx=new(window.AudioContext||window.webkitAudioContext)();
+    var osc=ctx.createOscillator();
+    var gain=ctx.createGain();
+    osc.type='sine';
+    osc.frequency.value=40;
+    gain.gain.setValueAtTime(0.08,ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.5);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime+0.5);
+  }catch(e){}
+
+  // Draw: circle (1200ms) -> line (400ms) -> tick (300ms)
+  setTimeout(function(){
+    animateStroke(lgC,1200).then(function(){
+      animateStroke(lgL,400).then(function(){
+        animateStroke(lgT,300).then(function(){
+          // Hold 800ms, then start countdown
+          setTimeout(startCountdown,800);
+        });
+      });
+    });
+  },500);
+}
+
+document.body.addEventListener('click',function(){
+  if(done)return;
+  goHome();
+});
+document.body.addEventListener('touchstart',function(){
+  if(done)return;
+  goHome();
+},{passive:true});
+
+playSequence();
+})();
+</script>
+</body>
+</html>   
