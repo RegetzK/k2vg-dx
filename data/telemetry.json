@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-06T14:53:03Z",
+  "timestamp": "2026-12-06T15:03:03Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,19 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "PA1GUZ",
+        "grid": "JO22",
+        "band": null,
+        "freq": 14.075279,
+        "db": -20,
+        "dxcc": "Netherlands",
+        "dxcc_code": "PA",
+        "timestamp": 1796569031000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "IK3ORD",
@@ -160,19 +173,6 @@
         "lore": false
       },
       {
-        "call": "PA1GUZ",
-        "grid": "JO22",
-        "band": null,
-        "freq": 14.075281,
-        "db": -20,
-        "dxcc": "Netherlands",
-        "dxcc_code": "PA",
-        "timestamp": 1796566806000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "OH1LXF",
         "grid": "KP20",
         "band": null,
@@ -207,45 +207,6 @@
         "dxcc": "Ecuador",
         "dxcc_code": "HC",
         "timestamp": 1796565906000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "G3CWA",
-        "grid": "IO80",
-        "band": null,
-        "freq": 14.074999,
-        "db": -19,
-        "dxcc": "England",
-        "dxcc_code": "G",
-        "timestamp": 1796565703000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "SP6M",
-        "grid": "JO80",
-        "band": null,
-        "freq": 14.074248,
-        "db": -20,
-        "dxcc": "Poland",
-        "dxcc_code": "SP",
-        "timestamp": 1796565343000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "RU3FM",
-        "grid": "KO85",
-        "band": null,
-        "freq": 14.07511,
-        "db": -21,
-        "dxcc": "European Russia",
-        "dxcc_code": "UA",
-        "timestamp": 1796565276000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
