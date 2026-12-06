@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-06T16:13:03Z",
+  "timestamp": "2026-12-06T16:23:04Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,84 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "GW4RDW",
+        "grid": "IO81",
+        "band": null,
+        "freq": 14.075322,
+        "db": -10,
+        "dxcc": "Wales",
+        "dxcc_code": "GW",
+        "timestamp": 1796574035000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "SP8DJY",
+        "grid": "KO11",
+        "band": null,
+        "freq": 14.0764,
+        "db": -19,
+        "dxcc": "Poland",
+        "dxcc_code": "SP",
+        "timestamp": 1796573796000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "OM3DX",
+        "grid": "KN08",
+        "band": null,
+        "freq": 14.075093,
+        "db": -20,
+        "dxcc": "Slovak Republic",
+        "dxcc_code": "OM",
+        "timestamp": 1796573750000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "IK3ORD",
+        "grid": "JN55",
+        "band": null,
+        "freq": 14.075891,
+        "db": -23,
+        "dxcc": "Italy",
+        "dxcc_code": "I",
+        "timestamp": 1796573750000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "OZ1KZX",
+        "grid": "JO57",
+        "band": null,
+        "freq": 14.074224,
+        "db": -20,
+        "dxcc": "Denmark",
+        "dxcc_code": "OZ",
+        "timestamp": 1796573631000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "HC7AE",
+        "grid": "FI08",
+        "band": null,
+        "freq": 14.075129,
+        "db": -21,
+        "dxcc": "Ecuador",
+        "dxcc_code": "HC",
+        "timestamp": 1796573561000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "PA1T",
@@ -173,19 +251,6 @@
         "lore": false
       },
       {
-        "call": "OZ1KZX",
-        "grid": "JO57",
-        "band": null,
-        "freq": 14.074226,
-        "db": -18,
-        "dxcc": "Denmark",
-        "dxcc_code": "OZ",
-        "timestamp": 1796572168000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "OH1LXF",
         "grid": "KP20",
         "band": null,
@@ -238,19 +303,6 @@
         "lore": false
       },
       {
-        "call": "HC7AE",
-        "grid": "FI08",
-        "band": null,
-        "freq": 14.075125,
-        "db": -19,
-        "dxcc": "Ecuador",
-        "dxcc_code": "HC",
-        "timestamp": 1796571701000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "HK4LGH",
         "grid": "FJ26",
         "band": null,
@@ -259,58 +311,6 @@
         "dxcc": "Colombia",
         "dxcc_code": "HK",
         "timestamp": 1796571636000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "IK3ORD",
-        "grid": "JN55",
-        "band": null,
-        "freq": 14.075891,
-        "db": -16,
-        "dxcc": "Italy",
-        "dxcc_code": "I",
-        "timestamp": 1796571077000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "MM0GTU",
-        "grid": "IO85",
-        "band": null,
-        "freq": 14.075586,
-        "db": -17,
-        "dxcc": "Scotland",
-        "dxcc_code": "GM",
-        "timestamp": 1796570501000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "TA2WTA",
-        "grid": "KN41",
-        "band": null,
-        "freq": 14.074559,
-        "db": -1,
-        "dxcc": "Asiatic Turkey",
-        "dxcc_code": "TA",
-        "timestamp": 1796570098000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "YL3IW",
-        "grid": "KO06",
-        "band": null,
-        "freq": 14.075084,
-        "db": -20,
-        "dxcc": "Latvia",
-        "dxcc_code": "YL",
-        "timestamp": 1796570053000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
