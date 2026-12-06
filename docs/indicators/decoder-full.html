@@ -996,22 +996,25 @@ function updateAnimationState(timestamp) {
 
   /* Phase 1: Formation — particles flow in, wispy grey → dark black */
   if (animPhase === 1) {
-    var progress = Math.min(1, Math.max(0, (elapsed) / formationDuration));
+    var progress = Math.min(1, Math.max(0, elapsed / formationDuration));
     updateParticles(elapsed, progress);
     renderParticles();
 
-    /* Check if formation is essentially complete */
+    /* Reliable arrival check: use a broader sample and lower threshold */
     var allArrived = true;
+    var sampleCount = Math.max(1, Math.floor(particles.length / 20));
     var checked = 0;
-    var checkInterval = Math.max(1, Math.floor(particles.length / 50));
-    for (var i = 0; i < particles.length; i += checkInterval) {
-      if (!particles[i].arrived && particles[i].delay < 0.15) {
-        allArrived = false;
-        break;
+    for (var i = 0; i < particles.length && checked < sampleCount; i++) {
+      var p = particles[i];
+      if (p.delay < progress + 0.1) {
+        checked++;
+        if (!p.arrived && p.type !== 'trail') {
+          allArrived = false;
+          break;
+        }
       }
-      checked++;
     }
-    if (allArrived || (checked > 0 && progress >= 0.92)) {
+    if (allArrived && checked >= Math.min(10, sampleCount)) {
       animPhase = 2;
       animStart = timestamp;
     }
