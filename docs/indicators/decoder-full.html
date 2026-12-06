@@ -141,6 +141,20 @@ canvas#logogramCanvas {
 (function(){
 'use strict';
 
+var LOGOGRAM_PALETTE = ['#080B0C', '#171D1F', '#2B3436', '#465154', '#606B6D'];
+
+function randomLogogramColor() {
+  return LOGOGRAM_PALETTE[Math.floor(Math.random() * LOGOGRAM_PALETTE.length)];
+}
+
+function hexToRgba(hex, alpha) {
+  var value = parseInt(hex.slice(1), 16);
+  var r = (value >> 16) & 255;
+  var g = (value >> 8) & 255;
+  var b = value & 255;
+  return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + alpha + ')';
+}
+
 /* ==========================================================================
    BETA FIVE // GENERATIVE FLUID DYNAMICS LOGOGRAM ENGINE v2.0
    K2VG — SUBSPACE TRANSMISSION PROTOCOL
@@ -514,6 +528,7 @@ function initParticle(p, idx, total) {
   var startDist = maxR * (1.8 + Math.random() * 1.2);
   p.x = cx + Math.cos(startAngle) * startDist;
   p.y = cy + Math.sin(startAngle) * startDist;
+  p.color = randomLogogramColor();
   
   /* Target position: on or near the logogram shape */
   var theta = Math.random() * Math.PI * 2;
@@ -800,8 +815,8 @@ function renderParticles() {
       if (trailAlpha < 0.01) continue;
       
       var trailSize = p.size * (0.5 + 0.5 * (t / p.trail.length));
-      
-      ctx.fillStyle = 'rgba(255, 255, 255, ' + trailAlpha + ')';
+
+      ctx.fillStyle = hexToRgba(p.color, trailAlpha);
       ctx.fillRect(tr.x, tr.y, trailSize, trailSize);
     }
   }
@@ -815,7 +830,7 @@ function renderParticles() {
     if (p.type !== 'core') continue;
     
     /* Core particles are drawn as solid dots */
-    ctx.fillStyle = 'rgba(255, 255, 255, ' + p.alpha + ')';
+    ctx.fillStyle = hexToRgba(p.color, p.alpha);
     ctx.fillRect(p.x, p.y, p.size, p.size);
   }
   
@@ -829,13 +844,13 @@ function renderParticles() {
     
     /* Edge particles get a subtle glow effect */
     if (p.size > 1.5) {
-      ctx.fillStyle = 'rgba(255, 255, 255, ' + (p.alpha * 0.12) + ')';
+      ctx.fillStyle = hexToRgba(p.color, p.alpha * 0.12);
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.size * 2.5, 0, Math.PI * 2);
       ctx.fill();
     }
     
-    ctx.fillStyle = 'rgba(255, 255, 255, ' + p.alpha + ')';
+    ctx.fillStyle = hexToRgba(p.color, p.alpha);
     ctx.fillRect(p.x, p.y, p.size, p.size);
   }
   
@@ -847,7 +862,7 @@ function renderParticles() {
     if (p.alpha < 0.05) continue;
     if (p.type !== 'trail') continue;
     
-    ctx.fillStyle = 'rgba(255, 255, 255, ' + (p.alpha * 0.6) + ')';
+    ctx.fillStyle = hexToRgba(p.color, p.alpha * 0.6);
     ctx.fillRect(p.x, p.y, p.size * 0.8, p.size * 0.8);
   }
   
@@ -1627,7 +1642,7 @@ function renderEnhanced() {
       
       var trailSize = p.size * (0.5 + 0.5 * (t / p.trail.length));
       
-      ctx.fillStyle = 'rgba(255, 255, 255, ' + trailAlpha + ')';
+      ctx.fillStyle = hexToRgba(p.color, trailAlpha);
       ctx.fillRect(tr.x, tr.y, trailSize, trailSize);
     }
   }
@@ -1639,7 +1654,7 @@ function renderEnhanced() {
     if (p.alpha < 0.05) continue;
     if (p.type !== 'core') continue;
     
-    ctx.fillStyle = 'rgba(255, 255, 255, ' + p.alpha + ')';
+    ctx.fillStyle = hexToRgba(p.color, p.alpha);
     ctx.fillRect(p.x, p.y, p.size, p.size);
   }
   
@@ -1651,13 +1666,13 @@ function renderEnhanced() {
     if (p.type !== 'edge') continue;
     
     if (p.size > 1.5) {
-      ctx.fillStyle = 'rgba(255, 255, 255, ' + (p.alpha * 0.1) + ')';
+      ctx.fillStyle = hexToRgba(p.color, p.alpha * 0.1);
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.size * 2.5, 0, Math.PI * 2);
       ctx.fill();
     }
     
-    ctx.fillStyle = 'rgba(255, 255, 255, ' + p.alpha + ')';
+    ctx.fillStyle = hexToRgba(p.color, p.alpha);
     ctx.fillRect(p.x, p.y, p.size, p.size);
   }
   
@@ -1668,7 +1683,7 @@ function renderEnhanced() {
     if (p.alpha < 0.05) continue;
     if (p.type !== 'trail') continue;
     
-    ctx.fillStyle = 'rgba(255, 255, 255, ' + (p.alpha * 0.5) + ')';
+    ctx.fillStyle = hexToRgba(p.color, p.alpha * 0.5);
     ctx.fillRect(p.x, p.y, p.size * 0.8, p.size * 0.8);
   }
   
