@@ -291,7 +291,7 @@ var DPR = Math.min(window.devicePixelRatio || 1, 2);
 
 function resizeCanvas() {
   var size = Math.min(window.innerWidth, window.innerHeight);
-  if (size < 100) return;
+  if (size < 100) size = 100;
   W = size * 0.88;
   H = W;
   canvas.width = W * DPR;
@@ -303,7 +303,6 @@ function resizeCanvas() {
   cy = H / 2;
   maxR = W * 0.40;
   
-  /* Recreate bloom canvas on resize */
   if (bloomCanvas) {
     bloomCanvas.width = Math.floor(W * CONFIG.visual.bloomScale);
     bloomCanvas.height = Math.floor(H * CONFIG.visual.bloomScale);
@@ -922,10 +921,6 @@ function updateParticles(elapsed, progress) {
 function renderParticles() {
   ctx.clearRect(0, 0, W, H);
   
-  /* DEBUG: uncomment to verify rendering is happening */
-  // ctx.fillStyle = 'rgba(255,0,0,0.1)';
-  // ctx.fillRect(0, 0, W, H);
-  
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -934,28 +929,30 @@ function renderParticles() {
   for (var i = 0; i < particles.length; i++) {
     var p = particles[i];
     if (!p.trail || p.trail.length < 2 || p.alpha < 0.03) continue;
+    if (isNaN(p.x) || isNaN(p.y)) continue;
 
     for (var t = 1; t < p.trail.length; t++) {
       var a = p.trail[t - 1];
       var b = p.trail[t];
+      if (isNaN(b.x) || isNaN(b.y)) continue;
       var fade = t / p.trail.length;
       var trailAlpha = Math.min(0.18, b.alpha * fade * 0.3);
       if (trailAlpha < 0.005) continue;
 
-      /* Use interpolated color for trails too, but blend toward dark */
-      var trailColorFactor = Math.min(1, p._colorFactor + 0.2);
-      var tr = Math.round(p._r + (p._r - p._r) * 0); // already interpolated
-      var tg = Math.round(p._g + (p._g - p._g) * 0);
-      var tb = Math.round(p._b + (p._b - p._b) * 0);
+      var tr = p._r || 108;
+      var tg = p._g || 112;
+      var tb = p._b || 112;
       ctx.fillStyle = 'rgba(' + tr + ', ' + tg + ', ' + tb + ', ' + trailAlpha + ')';
       ctx.fillRect(b.x, b.y, Math.max(0.35, p.size * (0.25 + 0.45 * fade)), Math.max(0.35, p.size * (0.25 + 0.45 * fade)));
     }
   }
 
   /* Main trace */
+  var rendered = 0;
   for (var i = 0; i < particles.length; i++) {
     var p = particles[i];
     if (p.alpha < 0.03) continue;
+    if (isNaN(p.x) || isNaN(p.y)) continue;
 
     var theta = typeof p.theta === 'number'
       ? p.theta
@@ -971,9 +968,12 @@ function renderParticles() {
     var alpha = Math.min(1, p.alpha * depth);
     var width = Math.max(0.35, p.size * (p.type === 'edge' ? 0.65 : 0.5));
 
-    /* Use pre-computed interpolated color */
-    ctx.fillStyle = 'rgba(' + p._r + ', ' + p._g + ', ' + p._b + ', ' + alpha + ')';
+    var r = p._r || 108;
+    var g = p._g || 112;
+    var b = p._b || 112;
+    ctx.fillStyle = 'rgba(' + r + ', ' + g + ', ' + b + ', ' + alpha + ')';
     ctx.fillRect(p.x - halfLength, p.y - halfLength / 2, halfLength * 2, width);
+    rendered++;
   }
 
   ctx.restore();
