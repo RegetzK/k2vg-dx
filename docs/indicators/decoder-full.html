@@ -131,7 +131,7 @@ canvas#logogramCanvas {
 (function(){
 'use strict';
 
-var LOGOGRAM_PALETTE = ['#080B0C', '#171D1F', '#2B3436', '#465154', '#606B6D'];
+var LOGOGRAM_PALETTE = ['#d0d4d4', '#a8b0b0', '#6e7878', '#3a4244', '#0c1011'];
 
 function randomLogogramColor() {
   return LOGOGRAM_PALETTE[Math.floor(Math.random() * LOGOGRAM_PALETTE.length)];
@@ -169,13 +169,13 @@ var CONFIG = {
     velocityDamping: 0.96,
     forceCalcSampleInterval: 3
   },
-  visual: {
-    bloomStrength: 0.12,
-    bloomRadius: 5,
-    bloomScale: 0.25,
-    noiseIntensity: 0.04,
-    noiseScale: 1.0
-  },
+visual: {
+  bloomStrength: 0.06,
+  bloomRadius: 5,
+  bloomScale: 0.25,
+  noiseIntensity: 0.04,
+  noiseScale: 1.0
+},
   particles: {
     countMultiplier: 0.7,
     maxCount: 7000,
@@ -664,7 +664,6 @@ function Particle() {
 }
 
 function initParticle(p, idx, total) {
-  /* ---- PICK A THETA IN THE TRACE AREA (not in a gap) ---- */
   var theta;
   var attempts = 0;
   do {
@@ -673,7 +672,6 @@ function initParticle(p, idx, total) {
   } while (traceTarget(theta, shapeParams).inGap && attempts < 50);
   
   if (traceTarget(theta, shapeParams).inGap) {
-    /* Fallback: force a theta in the trace area */
     var gap = shapeParams.gaps[0];
     if (gap) {
       theta = (gap.angle + gap.width + 0.05) % (Math.PI * 2);
@@ -683,28 +681,21 @@ function initParticle(p, idx, total) {
   }
   p.theta = theta;
 
-  /* ---- START POSITION: scattered outside the logogram ---- */
   var startAngle = Math.random() * Math.PI * 2;
   var startDist = maxR * (1.5 + Math.random() * 1.5);
   p.x = cx + Math.cos(startAngle) * startDist;
   p.y = cy + Math.sin(startAngle) * startDist;
 
-  /* ---- TARGET POSITION ON TRACE ---- */   
   var trace = traceTarget(theta, shapeParams);
-  
-  /* Radial offset: particles cluster along the trace width */
   var radialSpread = (Math.random() - 0.5) * trace.width * 0.8;
   p.tx = cx + Math.cos(theta) * (trace.radius + radialSpread);
   p.ty = cy + Math.sin(theta) * (trace.radius + radialSpread);
 
-  /* ---- TENDRIL / FRAY PARTICLES ----
-     Particles near gap edges have chance to become tendrils. */
   var nearGapEdge = trace.gapEdgeDist < shapeParams.frayRadius * maxR * 3;
   var isTendril = nearGapEdge && Math.random() < shapeParams.frayIntensity * 5;
   
   if (isTendril) {
     p.isTendril = true;
-    /* Tendrils scatter outward and slightly angularly */
     var scatterAngle = (Math.random() - 0.5) * shapeParams.frayAngleSpread;
     var scatterRadius = shapeParams.frayRadius * maxR * (0.5 + Math.random());
     p.tx += Math.cos(theta + scatterAngle) * scatterRadius;
@@ -716,7 +707,6 @@ function initParticle(p, idx, total) {
     p.maxTrail = Math.floor(Math.random() * 10) + 3;
   }
 
-  /* ---- PARTICLE TYPE & SIZE — scales with trace width ---- */
   var widthFactor = trace.width / (shapeParams.baseWidth * maxR);
   var typeRoll = Math.random();
   var coreWeight, edgeWeight;
@@ -740,19 +730,21 @@ function initParticle(p, idx, total) {
     p.targetAlpha = CONFIG.particles.trailAlphaMin + Math.random() * (CONFIG.particles.trailAlphaMax - CONFIG.particles.trailAlphaMin);
   }
 
-  /* Wispy alpha: what the particle looks like during early phase */
-  p.wispyAlpha = CONFIG.particles.wispyAlphaMin + Math.random() * 
-    (CONFIG.particles.wispyAlphaMax - CONFIG.particles.wispyAlphaMin);
+  /* Pick a final ink color from the grey gradient */
+  var colorIdx = Math.floor(Math.random() * LOGOGRAM_PALETTE.length);
+  p.color = LOGOGRAM_PALETTE[colorIdx];
 
-  /* Color */
-  p.color = randomLogogramColor();
+  /* Mist color: always a random light grey (the "fog" color) */
+  var mistIdx = Math.floor(Math.random() * 2); // #d0d4d4 or #a8b0b0
+  p.mistColor = LOGOGRAM_PALETTE[mistIdx];
 
-  /* Phase for settling oscillation */
+  /* Wispy alpha: high opacity but light color = looks like mist */
+  p.wispyAlpha = 0.35 + Math.random() * 0.35;
+
   p.phase = Math.random() * Math.PI * 2;
   p.phaseSpeed = CONFIG.animation.settleOscillationSpeedMin + Math.random() *
     (CONFIG.animation.settleOscillationSpeedMax - CONFIG.animation.settleOscillationSpeedMin);
 
-  /* Delay: tendrils arrive later, core particles arrive first */
   if (p.isTendril) {
     p.delay = 0.5 + Math.random() * 0.35;
   } else if (p.type === 'core') {
@@ -877,18 +869,42 @@ function updateParticles(elapsed, progress) {
       p.vx = 0;
       p.vy = 0;
     }
-    /* Alpha: wispy early, darkening to target over formation */
-    if (localProgress < 0.3) {
-      /* Wispy phase: very faint */
-      p.alpha = p.wispyAlpha * (localProgress / 0.3);
-    } else if (localProgress < 0.8) {
-      /* Condensing: alpha ramps from wispy to target */
-      var ramp = (localProgress - 0.3) / 0.5;
+
+    /* ---- COLOR INTERPOLATION: mist → dark ink ---- */
+    /* Parse mist and dark colors once, interpolate per frame */
+    var mistParsed = parseInt(p.mistColor.slice(1), 16);
+    var darkParsed = parseInt(p.color.slice(1), 16);
+    
+    /* Interpolation factor: 0 = full mist, 1 = full dark */
+    var colorFactor;
+    if (localProgress < 0.25) {
+      /* Phase 1: pure mist, just fading in */
+      colorFactor = 0;
+      p.alpha = p.wispyAlpha * (localProgress / 0.25);
+    } else if (localProgress < 0.75) {
+      /* Phase 2: transitioning from mist to ink */
+      var ramp = (localProgress - 0.25) / 0.5;
+      colorFactor = ramp;
       p.alpha = p.wispyAlpha + (p.targetAlpha - p.wispyAlpha) * ramp;
     } else {
-      /* Dark: at or near target alpha */
-      p.alpha = p.targetAlpha * (0.85 + 0.15 * ((localProgress - 0.8) / 0.2));
+      /* Phase 3: full dark ink */
+      colorFactor = 1.0;
+      p.alpha = p.targetAlpha * (0.9 + 0.1 * ((localProgress - 0.75) / 0.25));
     }
+    
+    p._colorFactor = colorFactor;
+
+    /* Pre-compute the interpolated RGBA for rendering */
+    var mistR = (mistParsed >> 16) & 255;
+    var mistG = (mistParsed >> 8) & 255;
+    var mistB = mistParsed & 255;
+    var darkR = (darkParsed >> 16) & 255;
+    var darkG = (darkParsed >> 8) & 255;
+    var darkB = darkParsed & 255;
+    
+    p._r = Math.round(mistR + (darkR - mistR) * colorFactor);
+    p._g = Math.round(mistG + (darkG - mistG) * colorFactor);
+    p._b = Math.round(mistB + (darkB - mistB) * colorFactor);
   }
 }
 /* ==========================================================================
@@ -901,7 +917,7 @@ function renderParticles() {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  /* Trail history: faint, tapering marks behind moving particles. */
+  /* Trail history */
   for (var i = 0; i < particles.length; i++) {
     var p = particles[i];
     if (!p.trail || p.trail.length < 2 || p.alpha < 0.03) continue;
@@ -910,19 +926,20 @@ function renderParticles() {
       var a = p.trail[t - 1];
       var b = p.trail[t];
       var fade = t / p.trail.length;
-      var trailAlpha = Math.min(0.22, b.alpha * fade * 0.35);
+      var trailAlpha = Math.min(0.18, b.alpha * fade * 0.3);
       if (trailAlpha < 0.005) continue;
 
-      ctx.strokeStyle = hexToRgba(p.color, trailAlpha);
-      ctx.lineWidth = Math.max(0.35, p.size * (0.25 + 0.45 * fade));
-      ctx.beginPath();
-      ctx.moveTo(a.x + p.size * 0.5, a.y + p.size * 0.5);
-      ctx.lineTo(b.x + p.size * 0.5, b.y + p.size * 0.5);
-      ctx.stroke();
+      /* Use interpolated color for trails too, but blend toward dark */
+      var trailColorFactor = Math.min(1, p._colorFactor + 0.2);
+      var tr = Math.round(p._r + (p._r - p._r) * 0); // already interpolated
+      var tg = Math.round(p._g + (p._g - p._g) * 0);
+      var tb = Math.round(p._b + (p._b - p._b) * 0);
+      ctx.fillStyle = 'rgba(' + tr + ', ' + tg + ', ' + tb + ', ' + trailAlpha + ')';
+      ctx.fillRect(b.x, b.y, Math.max(0.35, p.size * (0.25 + 0.45 * fade)), Math.max(0.35, p.size * (0.25 + 0.45 * fade)));
     }
   }
 
-  /* Main trace: short tangential strokes create a fine, irregular ink line. */
+  /* Main trace */
   for (var i = 0; i < particles.length; i++) {
     var p = particles[i];
     if (p.alpha < 0.03) continue;
@@ -931,7 +948,6 @@ function renderParticles() {
       ? p.theta
       : Math.atan2(p.y - cy, p.x - cx);
 
-    /* Tangent direction, with slight deterministic variation for a hand-drawn feel. */
     var wobble = Math.sin(theta * 7 + i * 0.37) * 0.16;
     var angle = theta + Math.PI / 2 + wobble;
     var halfLength = Math.max(0.35, p.size * (p.type === 'edge' ? 0.7 : 0.45));
@@ -942,15 +958,11 @@ function renderParticles() {
     var alpha = Math.min(1, p.alpha * depth);
     var width = Math.max(0.35, p.size * (p.type === 'edge' ? 0.65 : 0.5));
 
-    ctx.strokeStyle = hexToRgba(p.color, alpha);
-    ctx.lineWidth = width;
-    ctx.beginPath();
-    ctx.moveTo(p.x - dx, p.y - dy);
-    ctx.lineTo(p.x + dx, p.y + dy);
-    ctx.stroke();
+    /* Use pre-computed interpolated color */
+    ctx.fillStyle = 'rgba(' + p._r + ', ' + p._g + ', ' + p._b + ', ' + alpha + ')';
+    ctx.fillRect(p.x - halfLength, p.y - halfLength / 2, halfLength * 2, width);
   }
 
-  /* Bloom and grain are applied after the marks are drawn. */
   ctx.restore();
   applyBloom();
   applyNoiseOverlay();
