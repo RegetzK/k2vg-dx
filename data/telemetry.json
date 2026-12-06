@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-06T15:43:03Z",
+  "timestamp": "2026-12-06T15:53:03Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,84 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "OZ1KZX",
+        "grid": "JO57",
+        "band": null,
+        "freq": 14.074226,
+        "db": -18,
+        "dxcc": "Denmark",
+        "dxcc_code": "OZ",
+        "timestamp": 1796572168000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "OH1LXF",
+        "grid": "KP20",
+        "band": null,
+        "freq": 14.075689,
+        "db": -21,
+        "dxcc": "Finland",
+        "dxcc_code": "OH",
+        "timestamp": 1796572161000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "F5RMK",
+        "grid": "IN98",
+        "band": null,
+        "freq": 14.075563,
+        "db": -20,
+        "dxcc": "France",
+        "dxcc_code": "F",
+        "timestamp": 1796572031000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "ON4CBK",
+        "grid": "JO11",
+        "band": null,
+        "freq": 14.076443,
+        "db": -17,
+        "dxcc": "Belgium",
+        "dxcc_code": "ON",
+        "timestamp": 1796572021000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "EG2026PC",
+        "grid": "IN73",
+        "band": null,
+        "freq": 14.075563,
+        "db": -20,
+        "dxcc": "Spain",
+        "dxcc_code": "EA",
+        "timestamp": 1796571996000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "HC7AE",
+        "grid": "FI08",
+        "band": null,
+        "freq": 14.075125,
+        "db": -19,
+        "dxcc": "Ecuador",
+        "dxcc_code": "HC",
+        "timestamp": 1796571701000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "HK4LGH",
