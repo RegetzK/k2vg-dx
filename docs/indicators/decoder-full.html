@@ -854,7 +854,7 @@ function renderSettling(elapsed) {
 
 var animStart = 0;
 var animPhase = 0; // 0=idle, 1=emerging, 2=settling, 3=complete
-var animDuration = 3200; // Total emergence duration in ms
+var animDuration = 5000; // Total emergence duration in ms
 var settlingDuration = 1000; // Settling phase duration in ms
 
 /**
@@ -962,7 +962,7 @@ function mainLoop(timestamp) {
 var done = false;
 var redirectTimer = null;
 var countInterval = null;
-var remaining = 10;
+var remaining = 5;
 var countdownStarted = false;
 
 /**
