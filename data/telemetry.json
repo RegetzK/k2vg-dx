@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-06T12:13:17Z",
+  "timestamp": "2026-12-06T12:23:11Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,19 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "CT2KNA",
+        "grid": "IM58",
+        "band": null,
+        "freq": 7.075735,
+        "db": -3,
+        "dxcc": "Portugal",
+        "dxcc_code": "CT",
+        "timestamp": 1796559328000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "M0UTD",
@@ -472,19 +485,6 @@
         "lore": false
       },
       {
-        "call": "K1RA-4",
-        "grid": "FM18",
-        "band": null,
-        "freq": 10.137697,
-        "db": -17,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1796557157000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "MM0ZBH",
         "grid": "IO86",
         "band": null,
@@ -492,6 +492,19 @@
         "db": -16,
         "dxcc": "Scotland",
         "dxcc_code": "GM",
+        "timestamp": 1796557157000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "K1RA-4",
+        "grid": "FM18",
+        "band": null,
+        "freq": 10.137697,
+        "db": -17,
+        "dxcc": "United States",
+        "dxcc_code": "K",
         "timestamp": 1796557157000,
         "direction": "tx",
         "status": "SPOTTED",
