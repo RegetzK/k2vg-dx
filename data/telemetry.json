@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-06T20:43:02Z",
+  "timestamp": "2026-12-06T20:53:02Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -337,19 +337,6 @@
         "dxcc": "Switzerland",
         "dxcc_code": "HB",
         "timestamp": 1796587326000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "RU3FM",
-        "grid": "KO85",
-        "band": null,
-        "freq": 0.0,
-        "db": -23,
-        "dxcc": "European Russia",
-        "dxcc_code": "UA",
-        "timestamp": 1796586186000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
