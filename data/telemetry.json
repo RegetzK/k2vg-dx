@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-06T13:13:16Z",
+  "timestamp": "2026-12-06T13:23:08Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,19 +54,6 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
-      },
-      {
-        "call": "CT2KNA",
-        "grid": "IM58",
-        "band": null,
-        "freq": 7.075735,
-        "db": -3,
-        "dxcc": "Portugal",
-        "dxcc_code": "CT",
-        "timestamp": 1796559328000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
       }
     ]
   }
