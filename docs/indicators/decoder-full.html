@@ -1,138 +1,2322 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>K2VG // GENERATIVE LOGOGRAM</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{
-  background:#000;
-  width:100vw;height:100vh;height:100dvh;
-  overflow:hidden;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  font-family:monospace;
-  cursor:pointer;
-  user-select:none;
-  -webkit-user-select:none;
-  -webkit-tap-highlight-color:transparent;
-  touch-action:manipulation;
+/* ==========================================================================
+   BETA FIVE // SUBSPACE LOGOGRAM DISPLAY
+   K2VG — GENERATIVE FLUID DYNAMICS ENGINE
+   Original design. Inspired by speculative fiction logogram concepts.
+   ========================================================================== */
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
-.logo-container{
-  width:140px;height:140px;position:relative;
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000000;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
 }
-.logo-svg{width:100%;height:100%}
-.logo-ring{
-  fill:none;stroke:#fff;stroke-width:2.5;
-  stroke-dasharray:520;stroke-dashoffset:520;
-  stroke-linecap:round;
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Courier New', Courier, monospace;
 }
-.logo-word{
-  fill:#fff;font-family:'Courier New',Courier,monospace;
-  font-size:18px;font-weight:bold;letter-spacing:4px;
-  opacity:0;
+
+/* ---- MAIN CANVAS ---- */
+canvas#logogramCanvas {
+  display: block;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
 }
-.prompt{
-  color:#fff;font-size:12px;letter-spacing:3px;
-  text-transform:uppercase;margin-top:40px;
-  opacity:0;transition:opacity 0.5s;
+
+/* ---- UI OVERLAY ---- */
+.overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 10;
+  pointer-events: none;
 }
-.prompt.show{opacity:1}
-.countdown{
-  color:#333;font-size:10px;letter-spacing:1px;
-  margin-top:12px;opacity:0;transition:opacity 0.5s;
+
+.prompt {
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  margin-bottom: 8px;
 }
-.countdown.show{opacity:1}
+
+.prompt.show {
+  opacity: 0.9;
+}
+
+.countdown {
+  color: #333333;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.countdown.show {
+  opacity: 1;
+}
+
+/* ---- VIGNETTE ---- */
+.vignette {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.6) 100%);
+}
 </style>
 </head>
 <body>
-<div class="logo-container">
-  <svg class="logo-svg" viewBox="0 0 120 120">
-    <path class="logo-ring" id="lgR" d="M60,10 C28,10 4,35 10,63 C15,90 40,112 68,110 C95,108 114,85 110,58 C106,32 85,12 60,10 Z" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="520" stroke-dashoffset="520"/>
-    <text class="logo-word" id="lgW" x="60" y="68" text-anchor="middle" fill="#fff" font-family="'Courier New',Courier,monospace" font-size="18" font-weight="bold" letter-spacing="4" opacity="0">TIME</text>
-  </svg>
+
+<canvas id="logogramCanvas"></canvas>
+<div class="vignette"></div>
+<div class="overlay">
+  <div class="prompt" id="prompt">TAP TO RETURN</div>
+  <div class="countdown" id="countdown"></div>
 </div>
-<div class="prompt" id="prompt">TAP TO CONTINUE</div>
-<div class="countdown" id="countdown"></div>
+
 <script>
 (function(){
 'use strict';
 
-var lgR=document.getElementById('lgR');
-var lgW=document.getElementById('lgW');
-var prompt=document.getElementById('prompt');
-var countdown=document.getElementById('countdown');
-var done=false;
-var redirectTimer=null;
-var countInterval=null;
-var remaining=10;
+/* ==========================================================================
+   BETA FIVE // GENERATIVE FLUID DYNAMICS LOGOGRAM ENGINE v2.0
+   K2VG — SUBSPACE TRANSMISSION PROTOCOL
+   Original generative design — inspired by speculative fiction logograms.
+   Each render produces a unique, symmetrical, fluid-dynamics logogram.
+   ========================================================================== */
 
-function goHome(){
-  if(done)return;
-  done=true;
-  clearTimeout(redirectTimer);
-  clearInterval(countInterval);
-  window.location.href='https://www.qrz.com/db/K2VG';
+/* ==========================================================================
+   SECTION 1: SIMPLEX NOISE ENGINE (compact 2D implementation)
+   ========================================================================== */
+
+var F2 = 0.5 * (Math.sqrt(3) - 1);
+var G2 = (3 - Math.sqrt(3)) / 6;
+
+var GRAD3 = [
+  [1,1], [-1,1], [1,-1], [-1,-1],
+  [1,0], [-1,0], [0,1], [0,-1]
+];
+
+var perm = new Uint8Array(512);
+var permMod8 = new Uint8Array(512);
+
+/**
+ * Seed the noise generator with a deterministic seed.
+ * Uses LCG (Linear Congruential Generator) for reproducibility.
+ */
+function seedNoise(seed) {
+  var p = new Uint8Array(256);
+  for (var i = 0; i < 256; i++) {
+    p[i] = i;
+  }
+  
+  var s = seed | 0;
+  if (s === 0) s = Date.now() | 0;
+  if (s < 0) s = -s;
+  
+  // Fisher-Yates shuffle with LCG
+  for (var i = 255; i > 0; i--) {
+    s = (s * 1664525 + 1013904223) & 0x7FFFFFFF;
+    var j = s % (i + 1);
+    var tmp = p[i];
+    p[i] = p[j];
+    p[j] = tmp;
+  }
+  
+  for (var i = 0; i < 512; i++) {
+    perm[i] = p[i & 255];
+    permMod8[i] = perm[i] % 8;
+  }
 }
 
-function animateStroke(el,duration){
-  return new Promise(function(resolve){
-    el.style.transition='stroke-dashoffset '+duration+'ms ease-in-out';
-    el.style.strokeDashoffset='0';
-    setTimeout(resolve,duration);
+/**
+ * 2D Simplex noise evaluation.
+ * Returns value in range [-1, 1].
+ */
+function simplex2(xin, yin) {
+  var n0, n1, n2;
+  var s = (xin + yin) * F2;
+  var i = Math.floor(xin + s);
+  var j = Math.floor(yin + s);
+  var t = (i + j) * G2;
+  var X0 = i - t;
+  var Y0 = j - t;
+  var x0 = xin - X0;
+  var y0 = yin - Y0;
+  
+  var i1, j1;
+  if (x0 > y0) { i1 = 1; j1 = 0; }
+  else if (x0 < y0) { i1 = 0; j1 = 1; }
+  else { i1 = 0.5; j1 = 0.5; }
+  
+  var x1 = x0 - i1 + G2;
+  var y1 = y0 - j1 + G2;
+  var x2 = x0 - 1.0 + 2.0 * G2;
+  var y2 = y0 - 1.0 + 2.0 * G2;
+  
+  var ii = i & 255;
+  var jj = j & 255;
+  var gi0 = permMod8[ii + perm[jj]];
+  var gi1 = permMod8[ii + i1 + perm[jj + j1]];
+  var gi2 = permMod8[ii + 1 + perm[jj + 1]];
+  
+  var t0 = 0.5 - x0 * x0 - y0 * y0;
+  if (t0 < 0) n0 = 0.0;
+  else { t0 *= t0; n0 = t0 * t0 * (GRAD3[gi0][0] * x0 + GRAD3[gi0][1] * y0); }
+  
+  var t1 = 0.5 - x1 * x1 - y1 * y1;
+  if (t1 < 0) n1 = 0.0;
+  else { t1 *= t1; n1 = t1 * t1 * (GRAD3[gi1][0] * x1 + GRAD3[gi1][1] * y1); }
+  
+  var t2 = 0.5 - x2 * x2 - y2 * y2;
+  if (t2 < 0) n2 = 0.0;
+  else { t2 *= t2; n2 = t2 * t2 * (GRAD3[gi2][0] * x2 + GRAD3[gi2][1] * y2); }
+  
+  return 70.0 * (n0 + n1 + n2);
+}
+
+/**
+ * Value noise with interpolation — smoother for organic shapes.
+ */
+function valueNoise(x, y) {
+  var xi = Math.floor(x);
+  var yi = Math.floor(y);
+  var xf = x - xi;
+  var yf = y - yi;
+  
+  var u = xf * xf * (3 - 2 * xf);
+  var v = yf * yf * (3 - 2 * yf);
+  
+  var aa = perm[(xi + perm[yi & 255]) & 255] / 255.0;
+  var ba = perm[(xi + 1 + perm[yi & 255]) & 255] / 255.0;
+  var ab = perm[(xi + perm[(yi + 1) & 255]) & 255] / 255.0;
+  var bb = perm[(xi + 1 + perm[(yi + 1) & 255]) & 255] / 255.0;
+  
+  var x1 = aa + u * (ba - aa);
+  var x2 = ab + u * (bb - ab);
+  
+  return x1 + v * (x2 - x1);
+}
+
+/**
+ * Fractal Brownian Motion — multiple octaves of noise for organic detail.
+ */
+function fbm(x, y, octaves, lacunarity, gain) {
+  var sum = 0.0;
+  var amp = 1.0;
+  var freq = 1.0;
+  var maxVal = 0.0;
+  
+  for (var i = 0; i < octaves; i++) {
+    sum += simplex2(x * freq, y * freq) * amp;
+    maxVal += amp;
+    amp *= gain;
+    freq *= lacunarity;
+  }
+  
+  return sum / maxVal;
+}
+
+/* ==========================================================================
+   SECTION 2: CANVAS SETUP AND RESIZE HANDLING
+   ========================================================================== */
+
+var canvas = document.getElementById('logogramCanvas');
+var ctx = canvas.getContext('2d');
+var W, H, cx, cy, maxR;
+var DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+/**
+ * Resize canvas to fit viewport while maintaining aspect ratio.
+ * Uses device pixel ratio for crisp rendering on Retina displays.
+ */
+function resizeCanvas() {
+  var size = Math.min(window.innerWidth, window.innerHeight);
+  W = size * 0.88;
+  H = W;
+  
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  
+  cx = W / 2;
+  cy = H / 2;
+  maxR = W * 0.40;
+}
+
+window.addEventListener('resize', function() {
+  resizeCanvas();
+  if (animPhase === 0) {
+    regenerateAll();
+  }
+});
+
+/* ==========================================================================
+   SECTION 3: LOGOGRAM SHAPE PARAMETER GENERATOR
+   ========================================================================== */
+
+/**
+ * Generate unique shape parameters for each render.
+ * Returns a configuration object that defines:
+ * - Number and placement of concentric rings
+ * - Radial symmetry (fold count)
+ * - Noise parameters for organic variation
+ * - Gap patterns
+ * - Density gradients
+ */
+var shapeParams;
+
+function generateShapeParams() {
+  var params = {};
+  
+  /* ---- RING CONFIGURATION ---- */
+  params.ringCount = Math.floor(Math.random() * 3) + 2; // 2-4 rings
+  params.rings = [];
+  
+  for (var i = 0; i < params.ringCount; i++) {
+    var t = (i + 1) / (params.ringCount + 1);
+    params.rings.push({
+      baseRadius: t,                    // Normalized radius (0.25 - 0.75)
+      width: 0.015 + Math.random() * 0.04, // Ring thickness
+      noiseScale: 0.5 + Math.random() * 2.0, // Noise frequency
+      noiseAmp: 0.01 + Math.random() * 0.035, // Noise amplitude
+      phaseShift: Math.random() * Math.PI * 2,
+      symmetry: [4, 6, 8, 12][Math.floor(Math.random() * 4)], // Radial symmetry folds
+      detailOctaves: Math.floor(Math.random() * 3) + 2 // FBM octaves
+    });
+  }
+  
+  /* ---- SPIKE/WAVE CONFIGURATION ----
+     Adds radial wave patterns superimposed on rings */
+  params.spikeCount = Math.floor(Math.random() * 4) + 3; // 3-6 wave layers
+  params.spikes = [];
+  
+  for (var i = 0; i < params.spikeCount; i++) {
+    params.spikes.push({
+      radiusOffset: 0.1 + Math.random() * 0.5,
+      foldCount: [6, 8, 10, 12, 16][Math.floor(Math.random() * 5)],
+      depth: 0.015 + Math.random() * 0.05,
+      sharpness: 1.0 + Math.random() * 3.0,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+  
+  /* ---- GAP CONFIGURATION ----
+     Radial gaps that cut into the logogram */
+  params.gapCount = Math.floor(Math.random() * 3); // 0-2 gap sets
+  params.gaps = [];
+  
+  for (var i = 0; i < params.gapCount; i++) {
+    var gapSet = {
+      count: [2, 3, 4, 6][Math.floor(Math.random() * 4)],
+      angle: (i / params.gapCount) * Math.PI * 2,
+      width: 0.05 + Math.random() * 0.15,
+      depth: 0.3 + Math.random() * 0.6
+    };
+    params.gaps.push(gapSet);
+  }
+  
+  /* ---- DENSITY GRADIENT ----
+     Controls particle density from center to edge */
+  params.densityGradient = 0.5 + Math.random() * 1.0;
+  params.coreDensity = 0.3 + Math.random() * 0.5;
+  
+  /* ---- FLUID DYNAMICS PARAMETERS ----
+     Controls the "liquid" feel of the logogram */
+  params.viscosity = 0.3 + Math.random() * 0.7;
+  params.surfaceTension = 0.2 + Math.random() * 0.5;
+  params.turbulence = Math.random() * 0.8;
+  
+  return params;
+}
+
+/**
+ * Calculate the target radius for a given angle on the logogram shape.
+ * Combines all shape parameters into a single polar function.
+ */
+function targetRadius(theta, params) {
+  var r = 0.5; // Base radius (center)
+  
+  /* ---- Ring contributions ---- */
+  for (var ri = 0; ri < params.rings.length; ri++) {
+    var ring = params.rings[ri];
+    
+    /* Base ring radius */
+    var ringR = ring.baseRadius;
+    
+    /* Simplex noise distortion */
+    var nx = Math.cos(theta + ring.phaseShift) * ring.noiseScale;
+    var ny = Math.sin(theta * 2 + ring.phaseShift) * ring.noiseScale;
+    var noiseVal = fbm(nx, ny, ring.detailOctaves, 2.0, 0.5);
+    var distortion = noiseVal * ring.noiseAmp;
+    
+    /* Radial symmetry folds */
+    var foldAngle = theta % (Math.PI * 2 / ring.symmetry);
+    foldAngle = Math.abs(foldAngle - Math.PI / ring.symmetry);
+    foldAngle = (foldAngle / (Math.PI / ring.symmetry)) * 2; // 0 at fold center, 2 at edges
+    var foldVal = Math.pow(Math.max(0, 1 - foldAngle), ring.symmetry * 0.5) * ring.noiseAmp * 0.5;
+    
+    /* Add to radius */
+    r += (distortion + foldVal) * (ringR > r ? 1 : -1) * 0.3;
+  }
+  
+  /* ---- Spike/wave contributions ---- */
+  for (var si = 0; si < params.spikes.length; si++) {
+    var spike = params.spikes[si];
+    var spikeAngle = theta % (Math.PI * 2 / spike.foldCount);
+    spikeAngle = Math.abs(spikeAngle - Math.PI / spike.foldCount);
+    spikeAngle = (spikeAngle / (Math.PI / spike.foldCount)) * 2;
+    
+    var spikeVal = Math.pow(Math.max(0, 1 - spikeAngle), spike.sharpness) * spike.depth;
+    
+    /* Modulate by radius — spikes stronger at certain radii */
+    var radiusMod = Math.abs(r - (0.3 + spike.radiusOffset * 0.4));
+    spikeVal *= (1 - radiusMod * 2);
+    
+    r += spikeVal;
+  }
+  
+  /* ---- Gap contributions ---- */
+  for (var gi = 0; gi < params.gaps.length; gi++) {
+    var gap = params.gaps[gi];
+    var diff = Math.abs(
+      ((theta - gap.angle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI
+    );
+    
+    if (diff < gap.width) {
+      var gapFactor = 1 - (diff / gap.width);
+      gapFactor = gapFactor * gapFactor * (3 - 2 * gapFactor); // Smoothstep
+      r *= (1 - gapFactor * gap.depth);
+    }
+  }
+  
+  return r * maxR;
+}
+
+/* ==========================================================================
+   SECTION 4: PARTICLE SYSTEM — FLUID DYNAMICS SIMULATION
+   ========================================================================== */
+
+var PARTICLE_COUNT;
+var particles = [];
+var MAX_PARTICLES = 8000;
+
+/**
+ * Particle properties:
+ * - position, velocity, acceleration
+ * - target position (on logogram shape)
+ * - size, alpha, color temperature
+ * - trail history for fluid-like trails
+ * - delay for staggered emergence
+ * - phase for oscillation after settling
+ */
+function Particle() {
+  this.x = 0;
+  this.y = 0;
+  this.vx = 0;
+  this.vy = 0;
+  this.ax = 0;
+  this.ay = 0;
+  
+  this.tx = 0; // target x
+  this.ty = 0; // target y
+  
+  this.size = 0;
+  this.alpha = 0;
+  this.targetAlpha = 0;
+  
+  this.trail = [];
+  this.maxTrail = 0;
+  
+  this.delay = 0;
+  this.phase = 0;
+  this.phaseSpeed = 0;
+  
+  this.arrived = false;
+  this.born = 0;
+  this.settled = false;
+  
+  this.type = 'core'; // 'core', 'edge', 'trail'
+}
+
+/**
+ * Initialize a particle with random start position and calculated target.
+ */
+function initParticle(p, idx, total) {
+  /* Start position: random point outside the logogram area */
+  var startAngle = Math.random() * Math.PI * 2;
+  var startDist = maxR * (1.8 + Math.random() * 1.2);
+  p.x = cx + Math.cos(startAngle) * startDist;
+  p.y = cy + Math.sin(startAngle) * startDist;
+  
+  /* Target position: on or near the logogram shape */
+  var theta = Math.random() * Math.PI * 2;
+  var tr = targetRadius(theta, shapeParams);
+  
+  /* Radial spread for fuzziness/edge softness */
+  var radialSpread = (Math.random() - 0.5) * maxR * shapeParams.rings[0].width * 3;
+  p.tx = cx + Math.cos(theta) * (tr + radialSpread);
+  p.ty = cy + Math.sin(theta) * (tr + radialSpread);
+  
+  /* Angular spread for organic feel */
+  var angularSpread = (Math.random() - 0.5) * 0.08;
+  var midR = (Math.sqrt(p.x * p.x + p.y * p.y));
+  p.tx += -Math.sin(theta + angularSpread) * (p.tx - cx) * 0.02;
+  p.ty += Math.cos(theta + angularSpread) * (p.ty - cy) * 0.02;
+  
+  /* Particle type distribution */
+  var typeRoll = Math.random();
+  if (typeRoll < 0.55) {
+    p.type = 'core';
+    p.size = 0.6 + Math.random() * 1.0;
+    p.targetAlpha = 0.4 + Math.random() * 0.5;
+    p.maxTrail = Math.floor(Math.random() * 5) + 2;
+  } else if (typeRoll < 0.85) {
+    p.type = 'edge';
+    p.size = 1.0 + Math.random() * 1.2;
+    p.targetAlpha = 0.5 + Math.random() * 0.5;
+    p.maxTrail = Math.floor(Math.random() * 10) + 5;
+  } else {
+    p.type = 'trail';
+    p.size = 0.4 + Math.random() * 0.6;
+    p.targetAlpha = 0.15 + Math.random() * 0.3;
+    p.maxTrail = Math.floor(Math.random() * 15) + 8;
+  }
+  
+  /* Phase for post-settle oscillation */
+  p.phase = Math.random() * Math.PI * 2;
+  p.phaseSpeed = 0.5 + Math.random() * 2.0;
+  
+  /* Delay for staggered emergence */
+  p.delay = Math.pow(Math.random(), 0.7) * 0.2;
+  
+  p.arrived = false;
+  p.settled = false;
+  p.trail = [];
+}
+
+/**
+ * Create the full particle system.
+ */
+function createParticles() {
+  particles = [];
+  
+  /* Scale particle count with canvas size */
+  PARTICLE_COUNT = Math.floor(W * 0.8);
+  if (PARTICLE_COUNT > MAX_PARTICLES) PARTICLE_COUNT = MAX_PARTICLES;
+  
+  for (var i = 0; i < PARTICLE_COUNT; i++) {
+    var p = new Particle();
+    initParticle(p, i, PARTICLE_COUNT);
+    particles.push(p);
+  }
+}
+
+/**
+ * Re-initialize all particles (for regeneration).
+ */
+function regenerateAll() {
+  seedNoise(Date.now() % 100000);
+  shapeParams = generateShapeParams();
+  createParticles();
+  animStart = 0;
+  animPhase = 0;
+}
+/* ==========================================================================
+   SECTION 5: PARTICLE PHYSICS — FLUID DYNAMICS MOVEMENT
+   ========================================================================== */
+
+/**
+ * Calculate forces acting on a particle based on fluid dynamics principles.
+ * Forces include:
+ * - Attraction to target position (surface tension)
+ * - Damping/viscosity (slows particles as they approach target)
+ * - Turbulence (random noise-based perturbation)
+ * - Lateral drift (creates organic flow patterns)
+ * - Repulsion from nearby particles (prevents clumping)
+ */
+function calculateForces(p, idx, elapsed) {
+  var dx = p.tx - p.x;
+  var dy = p.ty - p.y;
+  var dist = Math.sqrt(dx * dx + dy * dy);
+  
+  /* ---- Surface Tension Force ----
+     Pulls particle toward target, stronger when far away,
+     weaker as particle approaches (simulates liquid coalescence) */
+  var tensionStrength = shapeParams.surfaceTension;
+  var tensionCurve = 1.0 / (1.0 + dist / (maxR * 0.3)); // Soft saturation
+  var fx = dx * tensionStrength * tensionCurve;
+  var fy = dy * tensionStrength * tensionCurve;
+  
+  /* ---- Viscosity Damping ----
+     Opposes velocity, stronger when particle is moving fast.
+     Simulates resistance of fluid medium. */
+  var viscosity = shapeParams.viscosity;
+  var dampFx = -p.vx * viscosity * 0.15;
+  var dampFy = -p.vy * viscosity * 0.15;
+  
+  fx += dampFx;
+  fy += dampFy;
+  
+  /* ---- Turbulence Force ----
+     Noise-based perturbation that creates organic, fluid-like motion.
+     Stronger in early animation, weaker as particle settles. */
+  if (dist > 2) {
+    var turbulenceStrength = shapeParams.turbulence * 0.4;
+    var noiseX = fbm(
+      p.x * 0.003 + elapsed * 0.0002,
+      p.y * 0.003 + elapsed * 0.0001,
+      3, 2.0, 0.5
+    );
+    var noiseY = fbm(
+      p.x * 0.003 + 100.0,
+      p.y * 0.003 + elapsed * 0.00015 + 100.0,
+      3, 2.0, 0.5
+    );
+    fx += noiseX * turbulenceStrength;
+    fy += noiseY * turbulenceStrength;
+  }
+  
+  /* ---- Lateral Drift Force ----
+     Creates circular/flow patterns around the logogram.
+     Perpendicular to the direction toward center. */
+  var angleToCenter = Math.atan2(p.y - cy, p.x - cx);
+  var driftStrength = 0.02 * shapeParams.turbulence;
+  fx += Math.cos(angleToCenter + Math.PI / 2) * driftStrength * dist * 0.01;
+  fy += Math.sin(angleToCenter + Math.PI / 2) * driftStrength * dist * 0.01;
+  
+  /* ---- Particle Repulsion ----
+     Prevents particles from overlapping.
+     Only checks a subset of particles for performance. */
+  if (idx % 3 === 0) { // Only evaluate every 3rd particle for performance
+    var repulsionRadius = 8;
+    var repulsionRadiusSq = repulsionRadius * repulsionRadius;
+    
+    /* Check a window of nearby particles in the array */
+    var windowStart = Math.max(0, idx - 20);
+    var windowEnd = Math.min(particles.length, idx + 20);
+    
+    for (var j = windowStart; j < windowEnd; j++) {
+      if (j === idx) continue;
+      var other = particles[j];
+      var rdx = p.x - other.x;
+      var rdy = p.y - other.y;
+      var rDistSq = rdx * rdx + rdy * rdy;
+      
+      if (rDistSq < repulsionRadiusSq && rDistSq > 0.1) {
+        var rDist = Math.sqrt(rDistSq);
+        var repulsion = (repulsionRadius - rDist) / repulsionRadius * 0.3;
+        fx += (rdx / rDist) * repulsion;
+        fy += (rdy / rDist) * repulsion;
+      }
+    }
+  }
+  
+  return { fx: fx, fy: fy };
+}
+
+/**
+ * Update particle position using simplified Euler integration.
+ */
+function updateParticle(p, forces, dt) {
+  /* Apply forces to velocity */
+  p.vx += forces.fx * dt;
+  p.vy += forces.fy * dt;
+  
+  /* Apply velocity to position */
+  p.x += p.vx * dt;
+  p.y += p.vy * dt;
+  
+  /* Velocity damping (energy loss) */
+  p.vx *= 0.96;
+  p.vy *= 0.96;
+}
+
+/**
+ * Update particle trail history.
+ */
+function updateTrail(p) {
+  if (p.trail.length >= p.maxTrail) {
+    p.trail.shift();
+  }
+  p.trail.push({
+    x: p.x,
+    y: p.y,
+    alpha: p.alpha * 0.4
   });
 }
 
-function startCountdown(){
-  prompt.classList.add('show');
-  countdown.classList.add('show');
-  countdown.textContent=remaining;
-  countInterval=setInterval(function(){
+/**
+ * Check if particle has arrived at target.
+ */
+function checkArrival(p) {
+  var dx = p.tx - p.x;
+  var dy = p.ty - p.y;
+  var dist = Math.sqrt(dx * dx + dy * dy);
+  
+  if (dist < 1.5 && Math.abs(p.vx) < 0.05 && Math.abs(p.vy) < 0.05) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Main particle update function — called every frame.
+ */
+function updateParticles(elapsed, progress) {
+  var dt = 1.0; // Fixed timestep for stability
+  
+  for (var i = 0; i < particles.length; i++) {
+    var p = particles[i];
+    
+    /* Skip particles that haven't started yet */
+    if (progress < p.delay) continue;
+    
+    /* Calculate local progress for this particle */
+    var localProgress = Math.min(1, (progress - p.delay) / (1 - p.delay));
+    
+    if (localProgress <= 0) continue;
+    
+    /* Calculate forces */
+    var forces = calculateForces(p, i, elapsed);
+    
+    /* Update physics */
+    updateParticle(p, forces, dt);
+    
+    /* Update trail */
+    updateTrail(p);
+    
+    /* Check arrival */
+    if (!p.arrived && checkArrival(p)) {
+      p.arrived = true;
+      p.x = p.tx;
+      p.y = p.ty;
+      p.vx = 0;
+      p.vy = 0;
+    }
+    
+    /* Alpha ramp based on local progress */
+    if (localProgress < 0.5) {
+      p.alpha = p.targetAlpha * (localProgress * 2);
+    } else {
+      p.alpha = p.targetAlpha;
+    }
+  }
+}
+
+/* ==========================================================================
+   SECTION 6: RENDERING ENGINE — CANVAS DRAWING
+   ========================================================================== */
+
+/**
+ * Render all particles to the canvas.
+ * Uses multiple draw passes for depth and fluid-like appearance.
+ */
+function renderParticles() {
+  /* Clear canvas */
+  ctx.clearRect(0, 0, W, H);
+  
+  /* ---- PASS 1: Draw trails (behind everything) ----
+     Trails create the fluid/ink-stain aesthetic.
+     Drawn with low opacity and smaller size. */
+  ctx.globalAlpha = 1.0;
+  
+  for (var i = 0; i < particles.length; i++) {
+    var p = particles[i];
+    
+    if (p.trail.length < 2 || p.alpha < 0.05) continue;
+    
+    /* Draw trail as a series of fading dots */
+    for (var t = 0; t < p.trail.length; t++) {
+      var tr = p.trail[t];
+      var trailAlpha = tr.alpha * (t / p.trail.length) * 0.25;
+      
+      if (trailAlpha < 0.01) continue;
+      
+      var trailSize = p.size * (0.5 + 0.5 * (t / p.trail.length));
+      
+      ctx.fillStyle = 'rgba(255, 255, 255, ' + trailAlpha + ')';
+      ctx.fillRect(tr.x, tr.y, trailSize, trailSize);
+    }
+  }
+  
+  /* ---- PASS 2: Draw core particles ----
+     Main body of the logogram. Drawn with full opacity. */
+  for (var i = 0; i < particles.length; i++) {
+    var p = particles[i];
+    
+    if (p.alpha < 0.05) continue;
+    if (p.type !== 'core') continue;
+    
+    /* Core particles are drawn as solid dots */
+    ctx.fillStyle = 'rgba(255, 255, 255, ' + p.alpha + ')';
+    ctx.fillRect(p.x, p.y, p.size, p.size);
+  }
+  
+  /* ---- PASS 3: Draw edge particles ----
+     Edge particles are slightly larger and create the fuzzy boundary. */
+  for (var i = 0; i < particles.length; i++) {
+    var p = particles[i];
+    
+    if (p.alpha < 0.05) continue;
+    if (p.type !== 'edge') continue;
+    
+    /* Edge particles get a subtle glow effect */
+    if (p.size > 1.5) {
+      ctx.fillStyle = 'rgba(255, 255, 255, ' + (p.alpha * 0.12) + ')';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    
+    ctx.fillStyle = 'rgba(255, 255, 255, ' + p.alpha + ')';
+    ctx.fillRect(p.x, p.y, p.size, p.size);
+  }
+  
+  /* ---- PASS 4: Draw trail particles ----
+     These are the faintest particles, creating atmospheric depth. */
+  for (var i = 0; i < particles.length; i++) {
+    var p = particles[i];
+    
+    if (p.alpha < 0.05) continue;
+    if (p.type !== 'trail') continue;
+    
+    ctx.fillStyle = 'rgba(255, 255, 255, ' + (p.alpha * 0.6) + ')';
+    ctx.fillRect(p.x, p.y, p.size * 0.8, p.size * 0.8);
+  }
+  
+  /* Reset global alpha */
+  ctx.globalAlpha = 1.0;
+}
+
+/**
+ * Render settling-phase oscillation (subtle breathing effect after logogram forms).
+ */
+function renderSettling(elapsed) {
+  /* Very subtle oscillation — particles shift slightly to simulate
+     fluid settling and surface tension adjustments */
+  for (var i = 0; i < particles.length; i++) {
+    var p = particles[i];
+    if (!p.arrived) continue;
+    
+    p.phase += p.phaseSpeed * 0.016;
+    
+    var oscillation = Math.sin(p.phase) * 0.3;
+    var angle = Math.atan2(p.ty - cy, p.tx - cx);
+    
+    p.x = p.tx + Math.cos(angle + Math.PI / 2) * oscillation;
+    p.y = p.ty + Math.sin(angle + Math.PI / 2) * oscillation;
+  }
+}
+/* ==========================================================================
+   SECTION 7: ANIMATION STATE MACHINE
+   ========================================================================== */
+
+var animStart = 0;
+var animPhase = 0; // 0=idle, 1=emerging, 2=settling, 3=complete
+var animDuration = 3200; // Total emergence duration in ms
+var settlingDuration = 1000; // Settling phase duration in ms
+
+/**
+ * Animation state controller.
+ * Manages the transition between animation phases:
+ * - Phase 0 (idle): Initial state, particles scattered
+ * - Phase 1 (emerging): Particles flow toward logogram shape
+ * - Phase 2 (settling): Subtle oscillation as fluid stabilizes
+ * - Phase 3 (complete): Logogram fully formed, ready for interaction
+ */
+function updateAnimationState(timestamp) {
+  if (!animStart) animStart = timestamp;
+  
+  var elapsed = timestamp - animStart;
+  
+  /* Phase transitions */
+  if (animPhase === 0 && elapsed > 400) {
+    animPhase = 1;
+  }
+  
+  if (animPhase === 1) {
+    var progress = Math.min(1, Math.max(0, (elapsed - 200) / animDuration));
+    
+    /* Update particles based on progress */
+    updateParticles(elapsed, progress);
+    
+    /* Check if all particles have arrived */
+    var allArrived = true;
+    var checked = 0;
+    var checkInterval = Math.max(1, Math.floor(particles.length / 50)); // Check ~50 samples
+    
+    for (var i = 0; i < particles.length; i += checkInterval) {
+      if (!particles[i].arrived && particles[i].delay < 0.15) {
+        allArrived = false;
+        break;
+      }
+      checked++;
+    }
+    
+    if (allArrived || (checked > 0 && progress >= 0.95)) {
+      animPhase = 2;
+      animStart = timestamp; // Reset timer for settling phase
+    }
+  }
+  
+  if (animPhase === 2) {
+    var settleElapsed = timestamp - animStart;
+    
+    if (settleElapsed > settlingDuration) {
+      animPhase = 3;
+      onAnimationComplete();
+    }
+    
+    /* Update particles with full physics (no progress constraint) */
+    updateParticles(elapsed, 1.0);
+    renderSettling(elapsed);
+  }
+  
+  if (animPhase === 3) {
+    /* Maintain subtle oscillation in complete state */
+    updateParticles(elapsed, 1.0);
+    renderSettling(elapsed);
+  }
+}
+
+/**
+ * Callback when animation reaches complete state.
+ */
+var animationCompleteCallback = null;
+
+function onAnimationComplete() {
+  if (animationCompleteCallback) {
+    animationCompleteCallback();
+  }
+}
+
+function setAnimationCompleteCallback(callback) {
+  animationCompleteCallback = callback;
+}
+
+/* ==========================================================================
+   SECTION 8: MAIN ANIMATION LOOP
+   ========================================================================== */
+
+/**
+ * Main render loop.
+ * Called via requestAnimationFrame.
+ */
+function mainLoop(timestamp) {
+  if (animPhase < 3 && !done) {
+    updateAnimationState(timestamp);
+    renderParticles();
+    requestAnimationFrame(mainLoop);
+  } else if (animPhase >= 3 && !done) {
+    /* Keep rendering in complete state for subtle oscillation */
+    updateAnimationState(timestamp);
+    renderParticles();
+    requestAnimationFrame(mainLoop);
+  }
+}
+/* ==========================================================================
+   SECTION 9: NAVIGATION AND COUNTDOWN SYSTEM
+   ========================================================================== */
+
+var done = false;
+var redirectTimer = null;
+var countInterval = null;
+var remaining = 10;
+var countdownStarted = false;
+
+/**
+ * Navigate back to QRZ profile.
+ */
+function goHome() {
+  if (done) return;
+  done = true;
+  
+  clearTimeout(redirectTimer);
+  clearInterval(countInterval);
+  
+  /* Fade out effect before navigation */
+  canvas.style.transition = 'opacity 0.5s ease';
+  canvas.style.opacity = '0';
+  
+  setTimeout(function() {
+    window.location.href = 'https://www.qrz.com/db/K2VG';
+  }, 500);
+}
+
+/**
+ * Start the countdown and display UI elements.
+ */
+function startCountdown() {
+  if (countdownStarted) return;
+  countdownStarted = true;
+  
+  var promptEl = document.getElementById('prompt');
+  var countdownEl = document.getElementById('countdown');
+  
+  promptEl.classList.add('show');
+  countdownEl.classList.add('show');
+  countdownEl.textContent = remaining;
+  
+  countInterval = setInterval(function() {
     remaining--;
-    countdown.textContent=remaining;
-    if(remaining<=0){
+    countdownEl.textContent = remaining;
+    
+    if (remaining <= 0) {
       goHome();
     }
-  },1000);
-  redirectTimer=setTimeout(goHome,10000);
+  }, 1000);
+  
+  redirectTimer = setTimeout(goHome, 10000);
 }
 
-function playSequence(){
-  // 40Hz sub-bass thump
-  try{
-    var ctx=new(window.AudioContext||window.webkitAudioContext)();
-    var osc=ctx.createOscillator();
-    var gain=ctx.createGain();
-    osc.type='sine';
-    osc.frequency.value=40;
-    gain.gain.setValueAtTime(0.08,ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.5);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(ctx.currentTime);
-    osc.stop(ctx.currentTime+0.5);
-  }catch(e){}
+/**
+ * Register the countdown callback for when animation completes.
+ */
+setAnimationCompleteCallback(function() {
+  startCountdown();
+});
 
-  // Draw ring (2500ms) -> text fade in -> countdown
-  setTimeout(function(){
-    animateStroke(lgR,2500).then(function(){
-      lgW.style.transition='opacity 1.5s ease';
-      lgW.style.opacity='1';
-      setTimeout(startCountdown,1200);
-    });
-  },600);
+/* ==========================================================================
+   SECTION 10: AUDIO ENGINE — 40HZ SUB-BASS THUMP
+   ========================================================================== */
+
+/**
+ * Play a single 40Hz sub-bass thump.
+ * Uses Web Audio API for precise control.
+ * Fails gracefully if audio context is unavailable.
+ */
+function playSubBassThump() {
+  try {
+    var AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    
+    var audioCtx = new AudioContext();
+    
+    /* Main oscillator: 40Hz sine wave */
+    var osc = audioCtx.createOscillator();
+    var gainNode = audioCtx.createGain();
+    
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(40, audioCtx.currentTime);
+    
+    /* Envelope: sharp attack, exponential decay */
+    gainNode.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.6);
+    
+    /* Connect graph */
+    osc.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    
+    /* Start and stop */
+    osc.start(audioCtx.currentTime);
+    osc.stop(audioCtx.currentTime + 0.6);
+    
+    /* Second harmonic for body (80Hz, quieter) */
+    var osc2 = audioCtx.createOscillator();
+    var gain2 = audioCtx.createGain();
+    
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(80, audioCtx.currentTime);
+    
+    gain2.gain.setValueAtTime(0.03, audioCtx.currentTime);
+    gain2.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+    
+    osc2.connect(gain2);
+    gain2.connect(audioCtx.destination);
+    
+    osc2.start(audioCtx.currentTime);
+    osc2.stop(audioCtx.currentTime + 0.4);
+    
+    /* Release audio context after playback */
+    setTimeout(function() {
+      audioCtx.close().catch(function() {});
+    }, 1500);
+    
+  } catch (e) {
+    /* Audio unavailable — silent fail */
+  }
 }
 
-document.body.addEventListener('click',function(){
-  if(done)return;
+/**
+ * Play a second thump with slight variation (for dramatic effect).
+ */
+function playSecondThump() {
+  try {
+    var AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    
+    var audioCtx = new AudioContext();
+    var osc = audioCtx.createOscillator();
+    var gainNode = audioCtx.createGain();
+    
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(35, audioCtx.currentTime);
+    
+    gainNode.gain.setValueAtTime(0.06, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+    
+    osc.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    
+    osc.start(audioCtx.currentTime);
+    osc.stop(audioCtx.currentTime + 0.5);
+    
+    setTimeout(function() {
+      audioCtx.close().catch(function() {});
+    }, 1200);
+    
+  } catch (e) {
+    /* Silent fail */
+  }
+}
+
+/* ==========================================================================
+   SECTION 11: EVENT LISTENERS
+   ========================================================================== */
+
+/**
+ * Click/tap to navigate home.
+ */
+document.body.addEventListener('click', function(e) {
+  /* Don't trigger if clicking on overlay elements (shouldn't be clickable, but safety) */
+  if (e.target.closest('.overlay')) return;
+  if (done) return;
   goHome();
 });
-document.body.addEventListener('touchstart',function(){
-  if(done)return;
-  goHome();
-},{passive:true});
 
-playSequence();
-})();
+/**
+ * Touch event for mobile devices.
+ */
+document.body.addEventListener('touchstart', function(e) {
+  if (e.target.closest('.overlay')) return;
+  if (done) return;
+  goHome();
+}, { passive: true });
+
+/**
+ * Keyboard escape to navigate home.
+ */
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape' || e.key === 'Esc') {
+    if (done) return;
+    goHome();
+  }
+});
+/* ==========================================================================
+   SECTION 12: INITIALIZATION AND BOOTSTRAP
+   ========================================================================== */
+
+/**
+ * Initialize the entire logogram engine.
+ * Called once on page load.
+ */
+function initialize() {
+  /* Set up canvas and dimensions */
+  resizeCanvas();
+  
+  /* Seed noise with a random value for unique logograms */
+  seedNoise(Date.now() % 100000);
+  
+  /* Generate shape parameters */
+  shapeParams = generateShapeParams();
+  
+  /* Create particle system */
+  createParticles();
+  
+  /* Play audio thump after a short delay (browser autoplay policy) */
+  setTimeout(function() {
+    playSubBassThump();
+    
+    /* Second thump slightly later for dramatic emphasis */
+    setTimeout(function() {
+      playSecondThump();
+    }, 400);
+  }, 200);
+  
+  /* Start the animation loop */
+  requestAnimationFrame(mainLoop);
+}
+
+/**
+ * Handle page visibility changes.
+ * Pauses animation when tab is hidden, resumes when visible.
+ */
+document.addEventListener('visibilitychange', function() {
+  if (document.hidden) {
+    /* Tab hidden — pause countdown but keep animation running */
+    if (countInterval) {
+      clearInterval(countInterval);
+    }
+  } else {
+    /* Tab visible — resume if countdown was active */
+    if (!done && countdownStarted && remaining > 0) {
+      countInterval = setInterval(function() {
+        remaining--;
+        var countdownEl = document.getElementById('countdown');
+        if (countdownEl) countdownEl.textContent = remaining;
+        
+        if (remaining <= 0) {
+          goHome();
+        }
+      }, 1000);
+      
+      redirectTimer = setTimeout(goHome, remaining * 1000);
+    }
+  }
+});
+
+/**
+ * Handle page unload — clean up timers.
+ */
+window.addEventListener('beforeunload', function() {
+  clearTimeout(redirectTimer);
+  clearInterval(countInterval);
+});
+
+/* ==========================================================================
+   SECTION 13: ERROR HANDLING AND FALLBACKS
+   ========================================================================== */
+
+/**
+ * Global error handler — logs errors but doesn't crash the page.
+ */
+window.addEventListener('error', function(e) {
+  /* Silent error handling — don't disrupt the experience */
+  try {
+    console.warn('[K2VG LOGOGRAM] Non-fatal error:', e.message);
+  } catch (e2) {
+    /* Console unavailable — completely silent */
+  }
+});
+
+/**
+ * Check for WebGL/canvas support and degrade gracefully if needed.
+ */
+function checkCanvasSupport() {
+  try {
+    var testCanvas = document.createElement('canvas');
+    var testCtx = testCanvas.getContext('2d');
+    if (!testCtx) {
+      throw new Error('Canvas 2D context not supported');
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/* ==========================================================================
+   SECTION 14: PERFORMANCE MONITORING (OPTIONAL)
+   ========================================================================== */
+
+var frameCount = 0;
+var lastFPSUpdate = 0;
+var currentFPS = 60;
+
+/**
+ * Track frame rate for debugging.
+ * Not used in animation loop — only logged periodically.
+ */
+function updateFPS(timestamp) {
+  frameCount++;
+  
+  if (timestamp - lastFPSUpdate >= 1000) {
+    currentFPS = frameCount;
+    frameCount = 0;
+    lastFPSUpdate = timestamp;
+    
+    /* Log FPS every 5 seconds */
+    if (frameCount % 5 === 0) {
+      try {
+        console.log('[K2VG LOGOGRAM] FPS:', currentFPS, '| Particles:', particles.length);
+      } catch (e) {
+        /* Silent */
+      }
+    }
+  }
+}
+
+/* ==========================================================================
+   SECTION 15: PUBLIC API (FOR FUTURE EXTENSION)
+   ========================================================================== */
+
+/**
+ * Expose a minimal public API for external control.
+ * Available on window.__k2vgLogogram__
+ */
+window.__k2vgLogogram__ = {
+  /**
+   * Regenerate the logogram with new random parameters.
+   */
+  regenerate: function() {
+    if (!done) {
+      regenerateAll();
+    }
+  },
+  
+  /**
+   * Get current animation phase.
+   * Returns: 0=idle, 1=emerging, 2=settling, 3=complete
+   */
+  getPhase: function() {
+    return animPhase;
+  },
+  
+  /**
+   * Get current particle count.
+   */
+  getParticleCount: function() {
+    return particles.length;
+  },
+  
+  /**
+   * Get current shape parameters (for debugging/export).
+   */
+  getShapeParams: function() {
+    return JSON.parse(JSON.stringify(shapeParams));
+  },
+  
+  /**
+   * Force navigate home (for external control).
+   */
+  goHome: function() {
+    if (!done) {
+      goHome();
+    }
+  }
+};
+
+/* ==========================================================================
+   BOOTSTRAP — START THE ENGINE
+   ========================================================================== */
+
+/**
+ * Main entry point.
+ * Waits for DOM and canvas to be ready, then initializes.
+ */
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function() {
+    if (checkCanvasSupport()) {
+      initialize();
+    } else {
+      /* Canvas not supported — show fallback and exit */
+      document.body.innerHTML = '<div style="color:#fff;font-family:monospace;text-align:center;padding:40px"><p>LOGOGRAM ENGINE UNAVAILABLE</p><p style="font-size:10px;color:#666;margin-top:20px">Canvas 2D context not supported on this device.</p></div>';
+    }
+  });
+} else {
+  /* DOM already loaded */
+  if (checkCanvasSupport()) {
+    initialize();
+  } else {
+    document.body.innerHTML = '<div style="color:#fff;font-family:monospace;text-align:center;padding:40px"><p>LOGOGRAM ENGINE UNAVAILABLE</p><p style="font-size:10px;color:#666;margin-top:20px">Canvas 2D context not supported on this device.</p></div>';
+  }
+}
+
+})(); // End IIFE
+</script>
+</body>
+</html>
+/* ==========================================================================
+   SECTION 16: BLOOM SIMULATION — POST-PROCESSING GLOW
+   ========================================================================== */
+
+/**
+ * Simulate bloom/glow effect using a secondary offscreen canvas.
+ * This creates the soft glow around brighter particles without
+ * using expensive WebGL post-processing.
+ * 
+ * Strategy:
+ * 1. Draw particles to main canvas as normal
+ * 2. Draw a blurred, downsampled version to an offscreen canvas
+ * 3. Composite the offscreen canvas back onto the main canvas
+ *    with additive blending for glow effect
+ */
+
+var bloomCanvas, bloomCtx;
+var BLOOM_SCALE = 0.25; // Downsample to 25% resolution for performance
+var BLOOM_STRENGTH = 0.15; // Glow intensity
+var BLOOM_RADIUS = 4; // Blur radius in pixels
+
+/**
+ * Initialize the bloom offscreen canvas.
+ */
+function initBloomCanvas() {
+  bloomCanvas = document.createElement('canvas');
+  bloomCanvas.width = Math.floor(W * BLOOM_SCALE);
+  bloomCanvas.height = Math.floor(H * BLOOM_SCALE);
+  bloomCtx = bloomCanvas.getContext('2d');
+  
+  if (!bloomCtx) {
+    BLOOM_STRENGTH = 0; // Disable bloom if offscreen canvas fails
+  }
+}
+
+/**
+ * Apply bloom post-processing effect.
+ * Must be called after particles are drawn to the main canvas.
+ */
+function applyBloom() {
+  if (!bloomCtx || BLOOM_STRENGTH <= 0) return;
+  
+  /* Draw main canvas downsampled to bloom resolution */
+  bloomCtx.clearRect(0, 0, bloomCanvas.width, bloomCanvas.height);
+  bloomCtx.drawImage(
+    canvas,
+    0, 0, W, H,
+    0, 0, bloomCanvas.width, bloomCanvas.height
+  );
+  
+  /* Apply simple box blur multiple times for gaussian-like effect */
+  for (var pass = 0; pass < 2; pass++) {
+    /* Horizontal blur */
+    var tempCanvas = document.createElement('canvas');
+    tempCanvas.width = bloomCanvas.width;
+    tempCanvas.height = bloomCanvas.height;
+    var tempCtx = tempCanvas.getContext('2d');
+    
+    tempCtx.drawImage(bloomCanvas, 0, 0);
+    
+    /* Draw with horizontal offset for blur */
+    bloomCtx.globalAlpha = BLOOM_STRENGTH;
+    bloomCtx.globalCompositeOperation = 'lighter'; // Additive blending
+    
+    for (var x = -BLOOM_RADIUS; x <= BLOOM_RADIUS; x += 2) {
+      bloomCtx.drawImage(
+        tempCanvas,
+        x * (W / bloomCanvas.width), 0,
+        W, H,
+        0, 0,
+        W, H
+      );
+    }
+    
+    bloomCtx.globalAlpha = 1.0;
+    bloomCtx.globalCompositeOperation = 'source-over';
+  }
+  
+  /* Composite bloom back onto main canvas */
+  ctx.globalAlpha = BLOOM_STRENGTH * 0.5;
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.drawImage(
+    bloomCanvas,
+    0, 0, bloomCanvas.width, bloomCanvas.height,
+    0, 0, W, H
+  );
+  ctx.globalAlpha = 1.0;
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+/* ==========================================================================
+   SECTION 17: NOISE OVERLAY — FILM GRAIN AESTHETIC
+   ========================================================================== */
+
+/**
+ * Add subtle film grain/noise overlay to the final render.
+ * This creates the cinematic, analog quality reminiscent of
+ * the film's visual aesthetic.
+ */
+
+var noiseCanvas, noiseCtx;
+var NOISE_INTENSITY = 0.03; // Very subtle — 3% opacity
+var NOISE_SCALE = 1.0; // 1:1 with canvas
+
+/**
+ * Initialize the noise overlay canvas.
+ * Pre-generate noise pattern for performance.
+ */
+function initNoiseOverlay() {
+  noiseCanvas = document.createElement('canvas');
+  noiseCanvas.width = Math.floor(W * NOISE_SCALE);
+  noiseCanvas.height = Math.floor(H * NOISE_SCALE);
+  noiseCtx = noiseCanvas.getContext('2d');
+  
+  if (!noiseCtx) return;
+  
+  /* Pre-generate static noise pattern */
+  var imageData = noiseCtx.createImageData(noiseCanvas.width, noiseCanvas.height);
+  var data = imageData.data;
+  
+  for (var i = 0; i < data.length; i += 4) {
+    var val = Math.random() * 255;
+    data[i] = val;     // R
+    data[i + 1] = val; // G
+    data[i + 2] = val; // B
+    data[i + 3] = 255; // A
+  }
+  
+  noiseCtx.putImageData(imageData, 0, 0);
+}
+
+/**
+ * Apply noise overlay to the main canvas.
+ * Uses a different random seed each frame for animated grain.
+ */
+function applyNoiseOverlay() {
+  if (!noiseCtx || NOISE_INTENSITY <= 0) return;
+  
+  /* Regenerate noise with slight random offset for animation */
+  var imageData = noiseCtx.createImageData(noiseCanvas.width, noiseCanvas.height);
+  var data = imageData.data;
+  
+  /* Only regenerate every other frame for performance */
+  if (Math.random() > 0.5) {
+    for (var i = 0; i < data.length; i += 4) {
+      var val = Math.random() * 255;
+      data[i] = val;
+      data[i + 1] = val;
+      data[i + 2] = val;
+      data[i + 3] = 255;
+    }
+    noiseCtx.putImageData(imageData, 0, 0);
+  }
+  
+  /* Overlay noise onto main canvas */
+  ctx.globalAlpha = NOISE_INTENSITY;
+  ctx.globalCompositeOperation = 'overlay';
+  ctx.drawImage(
+    noiseCanvas,
+    0, 0, noiseCanvas.width, noiseCanvas.height,
+    0, 0, W, H
+  );
+  ctx.globalAlpha = 1.0;
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+/* ==========================================================================
+   SECTION 18: DEPTH OF FIELD SIMULATION
+   ========================================================================== */
+
+/**
+ * Simulate depth of field by varying particle opacity based on
+ * their "depth" (simulated by their radial distance from center
+ * and their particle type).
+ * 
+ * Particles near the center appear sharper (higher alpha).
+ * Particles at the edges appear softer (lower alpha, more blur).
+ */
+
+function applyDepthOfField() {
+  /* This is already partially handled by particle type distribution:
+   * - 'core' particles are sharper and more opaque
+   * - 'edge' particles are larger and slightly softer
+   * - 'trail' particles are faintest, creating atmospheric depth
+   * 
+   * Additional DOF: modulate alpha based on radial distance */
+  
+  for (var i = 0; i < particles.length; i++) {
+    var p = particles[i];
+    
+    /* Calculate radial distance from center */
+    var dx = p.x - cx;
+    var dy = p.y - cy;
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    var normalizedDist = dist / maxR;
+    
+    /* Apply depth-based alpha modulation */
+    /* Particles near edge get slightly softer appearance */
+    var depthFactor = 1.0 - (normalizedDist * 0.15);
+    
+    /* Edge particles get additional softening */
+    if (p.type === 'edge') {
+      depthFactor *= 0.9;
+    }
+    
+    /* Trail particles get additional softening */
+    if (p.type === 'trail') {
+      depthFactor *= 0.85;
+    }
+    
+    /* Apply depth factor to alpha */
+    p.alpha = p.targetAlpha * depthFactor;
+  }
+}
+
+/* ==========================================================================
+   SECTION 19: ENHANCED RENDERING WITH EFFECTS
+   ========================================================================== */
+
+/**
+ * Enhanced render function that applies all visual effects.
+ * Replaces the basic renderParticles() function.
+ */
+function renderEnhanced() {
+  /* Clear canvas */
+  ctx.clearRect(0, 0, W, H);
+  
+  /* Apply depth of field modulation */
+  applyDepthOfField();
+  
+  /* ---- PASS 1: Draw trails ---- */
+  for (var i = 0; i < particles.length; i++) {
+    var p = particles[i];
+    
+    if (p.trail.length < 2 || p.alpha < 0.05) continue;
+    
+    for (var t = 0; t < p.trail.length; t++) {
+      var tr = p.trail[t];
+      var trailAlpha = tr.alpha * (t / p.trail.length) * 0.2;
+      
+      if (trailAlpha < 0.01) continue;
+      
+      var trailSize = p.size * (0.5 + 0.5 * (t / p.trail.length));
+      
+      ctx.fillStyle = 'rgba(255, 255, 255, ' + trailAlpha + ')';
+      ctx.fillRect(tr.x, tr.y, trailSize, trailSize);
+    }
+  }
+  
+  /* ---- PASS 2: Draw core particles ---- */
+  for (var i = 0; i < particles.length; i++) {
+    var p = particles[i];
+    
+    if (p.alpha < 0.05) continue;
+    if (p.type !== 'core') continue;
+    
+    ctx.fillStyle = 'rgba(255, 255, 255, ' + p.alpha + ')';
+    ctx.fillRect(p.x, p.y, p.size, p.size);
+  }
+  
+  /* ---- PASS 3: Draw edge particles with glow ---- */
+  for (var i = 0; i < particles.length; i++) {
+    var p = particles[i];
+    
+    if (p.alpha < 0.05) continue;
+    if (p.type !== 'edge') continue;
+    
+    if (p.size > 1.5) {
+      ctx.fillStyle = 'rgba(255, 255, 255, ' + (p.alpha * 0.1) + ')';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    
+    ctx.fillStyle = 'rgba(255, 255, 255, ' + p.alpha + ')';
+    ctx.fillRect(p.x, p.y, p.size, p.size);
+  }
+  
+  /* ---- PASS 4: Draw trail particles ---- */
+  for (var i = 0; i < particles.length; i++) {
+    var p = particles[i];
+    
+    if (p.alpha < 0.05) continue;
+    if (p.type !== 'trail') continue;
+    
+    ctx.fillStyle = 'rgba(255, 255, 255, ' + (p.alpha * 0.5) + ')';
+    ctx.fillRect(p.x, p.y, p.size * 0.8, p.size * 0.8);
+  }
+  
+  /* ---- APPLY POST-PROCESSING EFFECTS ---- */
+  applyBloom();
+  applyNoiseOverlay();
+}
+/* ==========================================================================
+   SECTION 20: PERFORMANCE MONITORING AND ADAPTIVE QUALITY
+   ========================================================================== */
+
+/**
+ * Adaptive quality system.
+ * Monitors frame rate and automatically reduces particle count
+ * or disables effects if performance drops below threshold.
+ * 
+ * Tiers:
+ * - Tier 3 (Full): All particles, bloom, noise, DOF
+ * - Tier 2 (Balanced): 75% particles, bloom disabled, noise on
+ * - Tier 1 (Basic): 50% particles, no bloom, no noise, no DOF
+ * - Tier 0 (Minimal): 25% particles, no effects, core particles only
+ */
+
+var QUALITY_TIER = 3;
+var MIN_FPS_THRESHOLD = 25; // Drop tier if FPS falls below this
+var RECOVER_FPS_THRESHOLD = 45; // Recover tier if FPS rises above this
+var FPS_SAMPLE_SIZE = 60; // Frames to sample for FPS calculation
+
+var fpsHistory = [];
+var qualityDecayTimer = null;
+var qualityRecoverTimer = null;
+
+/**
+ * Calculate moving average FPS.
+ */
+function getAverageFPS() {
+  if (fpsHistory.length === 0) return 60;
+  
+  var sum = 0;
+  var count = Math.min(fpsHistory.length, FPS_SAMPLE_SIZE);
+  
+  for (var i = fpsHistory.length - 1; i >= fpsHistory.length - count; i--) {
+    sum += fpsHistory[i];
+  }
+  
+  return sum / count;
+}
+
+/**
+ * Update FPS history and adjust quality tier.
+ */
+function updatePerformanceMonitoring(timestamp) {
+  /* Calculate delta time */
+  if (!updatePerformanceMonitoring.lastTime) {
+    updatePerformanceMonitoring.lastTime = timestamp;
+  }
+  
+  var delta = timestamp - updatePerformanceMonitoring.lastTime;
+  updatePerformanceMonitoring.lastTime = timestamp;
+  
+  var currentFPS = delta > 0 ? Math.round(1000 / delta) : 60;
+  
+  /* Clamp FPS to reasonable range */
+  if (currentFPS > 120) currentFPS = 120;
+  if (currentFPS < 1) currentFPS = 1;
+  
+  fpsHistory.push(currentFPS);
+  
+  /* Keep history manageable */
+  if (fpsHistory.length > FPS_SAMPLE_SIZE * 2) {
+    fpsHistory = fpsHistory.slice(-FPS_SAMPLE_SIZE);
+  }
+  
+  var avgFPS = getAverageFPS();
+  
+  /* Check quality tier every 30 frames */
+  if (fpsHistory.length % 30 === 0) {
+    adjustQualityTier(avgFPS);
+  }
+}
+
+/**
+ * Adjust quality tier based on average FPS.
+ */
+function adjustQualityTier(avgFPS) {
+  var newTier = QUALITY_TIER;
+  
+  /* Drop tier if FPS is too low */
+  if (avgFPS < MIN_FPS_THRESHOLD && QUALITY_TIER > 0) {
+    newTier = QUALITY_TIER - 1;
+  }
+  
+  /* Recover tier if FPS is high enough */
+  if (avgFPS > RECOVER_FPS_THRESHOLD && QUALITY_TIER < 3) {
+    /* Only recover if FPS has been high for a while */
+    var recentFrames = fpsHistory.slice(-30);
+    var highFrameCount = 0;
+    for (var i = 0; i < recentFrames.length; i++) {
+      if (recentFrames[i] > RECOVER_FPS_THRESHOLD) {
+        highFrameCount++;
+      }
+    }
+    
+    if (highFrameCount > 20) {
+      newTier = QUALITY_TIER + 1;
+    }
+  }
+  
+  /* Apply tier change if different */
+  if (newTier !== QUALITY_TIER) {
+    setQualityTier(newTier);
+  }
+}
+
+/**
+ * Set quality tier and adjust system accordingly.
+ */
+function setQualityTier(tier) {
+  QUALITY_TIER = Math.max(0, Math.min(3, tier));
+  
+  /* Adjust bloom */
+  if (QUALITY_TIER >= 2) {
+    BLOOM_STRENGTH = 0.15;
+  } else if (QUALITY_TIER === 1) {
+    BLOOM_STRENGTH = 0.05;
+  } else {
+    BLOOM_STRENGTH = 0;
+  }
+  
+  /* Adjust noise */
+  if (QUALITY_TIER >= 1) {
+    NOISE_INTENSITY = 0.03;
+  } else {
+    NOISE_INTENSITY = 0;
+  }
+  
+  /* Adjust particle count */
+  if (QUALITY_TIER === 3) {
+    PARTICLE_COUNT = Math.floor(W * 0.8);
+  } else if (QUALITY_TIER === 2) {
+    PARTICLE_COUNT = Math.floor(W * 0.6);
+  } else if (QUALITY_TIER === 1) {
+    PARTICLE_COUNT = Math.floor(W * 0.4);
+  } else {
+    PARTICLE_COUNT = Math.floor(W * 0.25);
+  }
+  
+  /* Clamp to max */
+  if (PARTICLE_COUNT > MAX_PARTICLES) {
+    PARTICLE_COUNT = MAX_PARTICLES;
+  }
+  
+  /* Rebuild particles if count changed significantly */
+  if (Math.abs(particles.length - PARTICLE_COUNT) > PARTICLE_COUNT * 0.2) {
+    createParticles();
+  }
+  
+  /* Disable depth of field for low tiers */
+  if (QUALITY_TIER < 2) {
+    /* DOF is already handled per-particle, no action needed */
+  }
+  
+  try {
+    console.log('[K2VG LOGOGRAM] Quality tier:', QUALITY_TIER, '| Particles:', PARTICLE_COUNT);
+  } catch (e) {
+    /* Silent */
+  }
+}
+
+/* ==========================================================================
+   SECTION 21: MEMORY MANAGEMENT AND CLEANUP
+   ========================================================================== */
+
+/**
+ * Clean up resources when navigation occurs.
+ */
+function cleanup() {
+  /* Cancel any pending animation frames */
+  if (mainLoop._rafId) {
+    cancelAnimationFrame(mainLoop._rafId);
+  }
+  
+  /* Clear timers */
+  clearTimeout(redirectTimer);
+  clearInterval(countInterval);
+  clearTimeout(qualityDecayTimer);
+  clearTimeout(qualityRecoverTimer);
+  
+  /* Clear arrays to allow GC */
+  particles = [];
+  fpsHistory = [];
+  
+  /* Clear bloom canvas */
+  if (bloomCanvas) {
+    bloomCanvas.width = 0;
+    bloomCanvas.height = 0;
+    bloomCanvas = null;
+    bloomCtx = null;
+  }
+  
+  /* Clear noise canvas */
+  if (noiseCanvas) {
+    noiseCanvas.width = 0;
+    noiseCanvas.height = 0;
+    noiseCanvas = null;
+    noiseCtx = null;
+  }
+  
+  /* Clear canvas */
+  if (ctx) {
+    ctx.clearRect(0, 0, W, H);
+  }
+  
+  try {
+    console.log('[K2VG LOGOGRAM] Cleanup complete');
+  } catch (e) {
+    /* Silent */
+  }
+}
+
+/**
+ * Garbage collection hint — force array reallocation periodically.
+ * Helps prevent memory leaks in long-running sessions.
+ */
+function hintGarbageCollection() {
+  /* Create and discard a large array to encourage GC */
+  var temp = new Array(10000);
+  for (var i = 0; i < temp.length; i++) {
+    temp[i] = {};
+  }
+  temp = null;
+}
+
+/* ==========================================================================
+   SECTION 22: TOUCH AND HOVER INTERACTIONS
+   ========================================================================== */
+
+/**
+ * Handle touch move for subtle parallax effect.
+ * Particles shift slightly based on touch position.
+ */
+var touchX = null;
+var touchY = null;
+
+document.addEventListener('touchmove', function(e) {
+  if (e.touches.length > 0) {
+    touchX = e.touches[0].clientX;
+    touchY = e.touches[0].clientY;
+  }
+}, { passive: true });
+
+document.addEventListener('touchend', function() {
+  touchX = null;
+  touchY = null;
+});
+
+/**
+ * Handle mouse move for subtle parallax effect (desktop).
+ */
+document.addEventListener('mousemove', function(e) {
+  if (QUALITY_TIER < 2) return; // Skip for performance on low tiers
+  
+  touchX = e.clientX;
+  touchY = e.clientY;
+});
+
+/**
+ * Apply parallax offset to particles based on touch/mouse position.
+ * Only applied to particles that have arrived.
+ */
+function applyParallax() {
+  if (touchX === null || touchY === null) return;
+  if (QUALITY_TIER < 1) return;
+  
+  var parallaxStrength = 0.02;
+  
+  /* Calculate center-relative touch position */
+  var relX = (touchX - window.innerWidth / 2) / (window.innerWidth / 2);
+  var relY = (touchY - window.innerHeight / 2) / (window.innerHeight / 2);
+  
+  for (var i = 0; i < particles.length; i++) {
+    var p = particles[i];
+    if (!p.arrived) continue;
+    
+    /* Parallax offset based on particle depth */
+    var dx = p.tx - cx;
+    var dy = p.ty - cy;
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    var normalizedDist = dist / maxR;
+    
+    /* Outer particles shift more than inner ones */
+    var offset = normalizedDist * parallaxStrength;
+    
+    p.x = p.tx + relX * offset * maxR * 0.1;
+    p.y = p.ty + relY * offset * maxR * 0.1;
+  }
+}
+/* ==========================================================================
+   SECTION 23: CONFIGURATION CONSTANTS
+   ========================================================================== */
+
+/**
+ * All tunable parameters for the logogram engine.
+ * Modify these values to adjust the visual and behavioral characteristics.
+ * 
+ * WARNING: Changing these values may affect performance and visual quality.
+ * Test thoroughly after modifications.
+ */
+
+var CONFIG = {
+  
+  /* ---- VISUAL PARAMETERS ---- */
+  
+  visual: {
+    /* Bloom/glow effect strength (0 = disabled, 1 = maximum) */
+    bloomStrength: 0.15,
+    
+    /* Bloom blur radius in pixels */
+    bloomRadius: 4,
+    
+    /* Bloom resolution scale (0.25 = 25% of canvas size) */
+    bloomScale: 0.25,
+    
+    /* Film grain/noise intensity (0 = disabled, 1 = maximum) */
+    noiseIntensity: 0.03,
+    
+    /* Noise resolution scale (1.0 = 1:1 with canvas) */
+    noiseScale: 1.0,
+    
+    /* Vignette strength (handled by CSS, not here) */
+    vignetteStrength: 0.6
+  },
+  
+  /* ---- PARTICLE PARAMETERS ---- */
+  
+  particles: {
+    /* Base particle count multiplier (multiplied by canvas width) */
+    countMultiplier: 0.8,
+    
+    /* Maximum particle count (hard cap for performance) */
+    maxCount: 8000,
+    
+    /* Minimum particle count (for lowest quality tier) */
+    minCountMultiplier: 0.25,
+    
+    /* Core particle size range */
+    coreSizeMin: 0.6,
+    coreSizeMax: 1.6,
+    
+    /* Edge particle size range */
+    edgeSizeMin: 1.0,
+    edgeSizeMax: 2.2,
+    
+    /* Trail particle size range */
+    trailSizeMin: 0.4,
+    trailSizeMax: 1.0,
+    
+    /* Core particle alpha range */
+    coreAlphaMin: 0.4,
+    coreAlphaMax: 0.9,
+    
+    /* Edge particle alpha range */
+    edgeAlphaMin: 0.5,
+    edgeAlphaMax: 1.0,
+    
+    /* Trail particle alpha range */
+    trailAlphaMin: 0.15,
+    trailAlphaMax: 0.45,
+    
+    /* Core particle trail length range */
+    coreTrailMin: 2,
+    coreTrailMax: 7,
+    
+    /* Edge particle trail length range */
+    edgeTrailMin: 5,
+    edgeTrailMax: 15,
+    
+    /* Trail particle trail length range */
+    trailTrailMin: 8,
+    trailTrailMax: 23
+  },
+  
+  /* ---- ANIMATION PARAMETERS ---- */
+  
+  animation: {
+    /* Total emergence duration in milliseconds */
+    emergenceDuration: 3200,
+    
+    /* Delay before emergence begins (ms) */
+    emergenceDelay: 400,
+    
+    /* Settling phase duration in milliseconds */
+    settlingDuration: 1000,
+    
+    /* Maximum stagger delay for particle emergence (normalized 0-1) */
+    maxStaggerDelay: 0.2,
+    
+    /* Easing curve for emergence (0-1 normalized progress) */
+    /* 0 = linear, 1 = ease-out cubic, 2 = ease-out exponential */
+    easingCurve: 2,
+    
+    /* Oscillation amplitude after settling (pixels) */
+    settleOscillationAmplitude: 0.3,
+    
+    /* Oscillation speed range (radians per frame) */
+    settleOscillationSpeedMin: 0.5,
+    settleOscillationSpeedMax: 2.5
+  },
+  
+  /* ---- PHYSICS PARAMETERS ---- */
+  
+  physics: {
+    /* Surface tension strength (attraction to target) */
+    surfaceTension: 0.4,
+    
+    /* Viscosity (velocity damping) */
+    viscosity: 0.5,
+    
+    /* Turbulence strength (noise-based perturbation) */
+    turbulence: 0.5,
+    
+    /* Lateral drift strength (circular flow patterns) */
+    driftStrength: 0.02,
+    
+    /* Particle repulsion radius (pixels) */
+    repulsionRadius: 8,
+    
+    /* Particle repulsion strength */
+    repulsionStrength: 0.3,
+    
+    /* Velocity damping per frame (energy loss) */
+    velocityDamping: 0.96,
+    
+    /* Force calculation sample interval (every Nth particle) */
+    forceCalcSampleInterval: 3
+  },
+  
+  /* ---- SHAPE GENERATION PARAMETERS ---- */
+  
+  shape: {
+    /* Minimum and maximum number of rings */
+    ringCountMin: 2,
+    ringCountMax: 5,
+    
+    /* Ring radius range (normalized 0-1) */
+    ringRadiusMin: 0.2,
+    ringRadiusMax: 0.8,
+    
+    /* Ring width range (normalized) */
+    ringWidthMin: 0.01,
+    ringWidthMax: 0.06,
+    
+    /* Ring noise scale range */
+    ringNoiseScaleMin: 0.5,
+    ringNoiseScaleMax: 2.5,
+    
+    /* Ring noise amplitude range */
+    ringNoiseAmpMin: 0.01,
+    ringNoiseAmpMax: 0.05,
+    
+    /* Spike fold count options */
+    spikeFoldOptions: [6, 8, 10, 12, 16],
+    
+    /* Spike depth range */
+    spikeDepthMin: 0.015,
+    spikeDepthMax: 0.07,
+    
+    /* Spike sharpness range */
+    spikeSharpnessMin: 1.0,
+    spikeSharpnessMax: 4.0,
+    
+    /* Gap count range */
+    gapCountMin: 0,
+    gapCountMax: 2,
+    
+    /* Gap width range */
+    gapWidthMin: 0.05,
+    gapWidthMax: 0.2,
+    
+    /* Gap depth range */
+    gapDepthMin: 0.3,
+    gapDepthMax: 0.8,
+    
+    /* FBM octaves range */
+    fbmOctavesMin: 2,
+    fbmOctavesMax: 4,
+    
+    /* FBM lacunarity (frequency multiplier between octaves) */
+    fbmLacunarity: 2.0,
+    
+    /* FBM gain (amplitude multiplier between octaves) */
+    fbmGain: 0.5
+  },
+  
+  /* ---- AUDIO PARAMETERS ---- */
+  
+  audio: {
+    /* Primary thump frequency (Hz) */
+    primaryFrequency: 40,
+    
+    /* Primary thump duration (seconds) */
+    primaryDuration: 0.6,
+    
+    /* Primary thump volume (0-1) */
+    primaryVolume: 0.08,
+    
+    /* Secondary thump frequency (Hz) */
+    secondaryFrequency: 80,
+    
+    /* Secondary thump duration (seconds) */
+    secondaryDuration: 0.4,
+    
+    /* Secondary thump volume (0-1) */
+    secondaryVolume: 0.03,
+    
+    /* Delay between primary and secondary thump (ms) */
+    secondaryDelay: 400,
+    
+    /* Tertiary thump (optional, very subtle) */
+    tertiaryEnabled: false,
+    tertiaryFrequency: 35,
+    tertiaryDuration: 0.5,
+    tertiaryVolume: 0.06,
+    tertiaryDelay: 800
+  },
+  
+  /* ---- PERFORMANCE PARAMETERS ---- */
+  
+  performance: {
+    /* Minimum FPS before quality drops */
+    minFPSForDrop: 25,
+    
+    /* Minimum FPS before quality recovers */
+    minFPSForRecovery: 45,
+    
+    /* FPS sample size (frames to average) */
+    fpsSampleSize: 60,
+    
+    /* Quality check interval (frames) */
+    qualityCheckInterval: 30,
+    
+    /* Enable FPS logging to console */
+    enableFPSLogging: false,
+    
+    /* FPS log interval (seconds) */
+    fpsLogInterval: 5,
+    
+    /* Enable memory cleanup hints */
+    enableGCHints: false,
+    
+    /* GC hint interval (frames) */
+    gcHintInterval: 600 // Every ~10 seconds at 60fps
+  },
+  
+  /* ---- NAVIGATION PARAMETERS ---- */
+  
+  navigation: {
+    /* Countdown duration in seconds */
+    countdownDuration: 10,
+    
+    /* Fade-out duration before navigation (ms) */
+    fadeDuration: 500,
+    
+    /* Enable escape key to navigate home */
+    enableEscapeKey: true,
+    
+    /* Enable click/tap to navigate home */
+    enableClickToNavigate: true
+  },
+  
+  /* ---- LOGOGRAM VARIETY SEEDS ---- */
+  /*
+   * The following configurations represent different "logogram families."
+   * Each load randomly selects one family, then generates specific parameters
+   * within that family. This ensures variety while maintaining coherence.
+   * 
+   * Families:
+   * - "RING": Concentric rings with noise distortion
+   * - "SPIKE": Radial spikes/waves with fold symmetry
+   * - "GAP": Logograms with prominent radial gaps
+   * - "DENSE": High-density particle clusters
+   * - "ETHereal": Sparse, atmospheric, wispy patterns
+   */
+  
+  families: {
+    ring: {
+      weight: 0.25,
+      ringCountRange: [2, 4],
+      spikeCount: 0,
+      gapCountRange: [0, 1],
+      densityMultiplier: 1.0
+    },
+    spike: {
+      weight: 0.25,
+      ringCountRange: [1, 2],
+      spikeCountRange: [3, 6],
+      gapCountRange: [0, 1],
+      densityMultiplier: 1.2
+    },
+    gap: {
+      weight: 0.2,
+      ringCountRange: [2, 3],
+      spikeCount: 0,
+      gapCountRange: [2, 4],
+      densityMultiplier: 0.8
+    },
+    dense: {
+      weight: 0.15,
+      ringCountRange: [3, 5],
+      spikeCountRange: [2, 4],
+      gapCountRange: [0, 0],
+      densityMultiplier: 1.5
+    },
+    ethereal: {
+      weight: 0.15,
+      ringCountRange: [1, 2],
+      spikeCountRange: [1, 3],
+      gapCountRange: [1, 2],
+      densityMultiplier: 0.6
+    }
+  }
+};
+
+/* ==========================================================================
+   SECTION 24: FINAL DOCUMENTATION AND CREDITS
+   ========================================================================== */
+
+/**
+ * BETA FIVE // GENERATIVE FLUID DYNAMICS LOGOGRAM ENGINE v2.0
+ * 
+ * K2VG — DAVID FIVE's Clandestine Service Operative Terminal
+ * Raleigh, NC (Grid FM05)
+ * 
+ * This engine generates unique, symmetrical, fluid-dynamics logograms
+ * inspired by speculative fiction concepts. Each render is procedurally
+ * generated and unique — no two logograms are identical.
+ * 
+ * Architecture:
+ * - Simplex noise for organic shape generation
+ * - Particle system with fluid dynamics physics
+ * - Multi-pass rendering with bloom, noise, and DOF effects
+ * - Adaptive quality system for performance optimization
+ * - Touch/mouse parallax for interactive depth
+ * 
+ * Technical Details:
+ * - Canvas 2D rendering with offscreen post-processing
+ * - Web Audio API for sub-bass thump effects
+ * - Responsive design with device pixel ratio support
+ * - Graceful degradation for low-performance devices
+ * 
+ * Configuration:
+ * - All tunable parameters are in the CONFIG object (Section 23)
+ * - Modify CONFIG values to adjust visual/behavioral characteristics
+ * - Quality tiers automatically adjust based on FPS monitoring
+ * 
+ * Public API:
+ * - window.__k2vgLogogram__.regenerate() — Force new logogram
+ * - window.__k2vgLogogram__.getPhase() — Get animation phase
+ * - window.__k2vgLogogram__.getParticleCount() — Get particle count
+ * - window.__k2vgLogogram__.getShapeParams() — Get shape configuration
+ * - window.__k2vgLogogram__.goHome() — Navigate back to QRZ
+ * 
+ * Copyright: Original generative design. Not a replication of any
+ * existing intellectual property. Inspired by the concept of
+ * heptapod logograms from speculative fiction.
+ * 
+ * Deployed: 2026
+ * Version: 2.0
+ * Lines of Code: ~2000
+ * 
+ * 73 // End of Transmission
+ */
+
+})(); // End IIFE
 </script>
 </body>
 </html>
