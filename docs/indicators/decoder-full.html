@@ -21,17 +21,15 @@ body{
   width:140px;height:140px;position:relative;
 }
 .logo-svg{width:100%;height:100%}
-.logo-circle{
-  fill:none;stroke:#fff;stroke-width:3;
-  stroke-dasharray:377;stroke-dashoffset:377;
+.logo-ring{
+  fill:none;stroke:#fff;stroke-width:2.5;
+  stroke-dasharray:520;stroke-dashoffset:520;
+  stroke-linecap:round;
 }
-.logo-line{
-  fill:none;stroke:#fff;stroke-width:3;
-  stroke-dasharray:160;stroke-dashoffset:160;
-}
-.logo-tick{
-  fill:none;stroke:#fff;stroke-width:3;
-  stroke-dashoffset:30;stroke-dasharray:30;
+.logo-word{
+  fill:#fff;font-family:'Courier New',Courier,monospace;
+  font-size:18px;font-weight:bold;letter-spacing:4px;
+  opacity:0;
 }
 .prompt{
   color:#fff;font-size:12px;letter-spacing:3px;
@@ -49,9 +47,8 @@ body{
 <body>
 <div class="logo-container">
   <svg class="logo-svg" viewBox="0 0 120 120">
-    <circle class="logo-circle" id="lgC" cx="60" cy="60" r="50"/>
-    <line class="logo-line" id="lgL" x1="0" y1="60" x2="120" y2="60"/>
-    <line class="logo-tick" id="lgT" x1="60" y1="20" x2="60" y2="42"/>
+    <path class="logo-ring" id="lgR" d="M60,10 C28,10 4,35 10,63 C15,90 40,112 68,110 C95,108 114,85 110,58 C106,32 85,12 60,10 Z" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="520" stroke-dashoffset="520"/>
+    <text class="logo-word" id="lgW" x="60" y="68" text-anchor="middle" fill="#fff" font-family="'Courier New',Courier,monospace" font-size="18" font-weight="bold" letter-spacing="4" opacity="0">TIME</text>
   </svg>
 </div>
 <div class="prompt" id="prompt">TAP TO CONTINUE</div>
@@ -60,9 +57,8 @@ body{
 (function(){
 'use strict';
 
-var lgC=document.getElementById('lgC');
-var lgL=document.getElementById('lgL');
-var lgT=document.getElementById('lgT');
+var lgR=document.getElementById('lgR');
+var lgW=document.getElementById('lgW');
 var prompt=document.getElementById('prompt');
 var countdown=document.getElementById('countdown');
 var done=false;
@@ -116,17 +112,14 @@ function playSequence(){
     osc.stop(ctx.currentTime+0.5);
   }catch(e){}
 
-  // Draw: circle (1200ms) -> line (400ms) -> tick (300ms)
+  // Draw ring (2500ms) -> text fade in -> countdown
   setTimeout(function(){
-    animateStroke(lgC,1200).then(function(){
-      animateStroke(lgL,400).then(function(){
-        animateStroke(lgT,300).then(function(){
-          // Hold 800ms, then start countdown
-          setTimeout(startCountdown,800);
-        });
-      });
+    animateStroke(lgR,2500).then(function(){
+      lgW.style.transition='opacity 1.5s ease';
+      lgW.style.opacity='1';
+      setTimeout(startCountdown,1200);
     });
-  },500);
+  },600);
 }
 
 document.body.addEventListener('click',function(){
@@ -142,4 +135,4 @@ playSequence();
 })();
 </script>
 </body>
-</html>   
+</html>
