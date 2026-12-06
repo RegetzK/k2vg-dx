@@ -291,6 +291,7 @@ var DPR = Math.min(window.devicePixelRatio || 1, 2);
 
 function resizeCanvas() {
   var size = Math.min(window.innerWidth, window.innerHeight);
+  if (size < 100) return;
   W = size * 0.88;
   H = W;
   canvas.width = W * DPR;
@@ -301,12 +302,14 @@ function resizeCanvas() {
   cx = W / 2;
   cy = H / 2;
   maxR = W * 0.40;
+  
+  /* Recreate bloom canvas on resize */
+  if (bloomCanvas) {
+    bloomCanvas.width = Math.floor(W * CONFIG.visual.bloomScale);
+    bloomCanvas.height = Math.floor(H * CONFIG.visual.bloomScale);
+  }
 }
 
-window.addEventListener('resize', function() {
-  resizeCanvas();
-  if (animPhase === 0) regenerateAll();
-});
 
 /* ==========================================================================
    BLOOM OFFSCREEN CANVAS
@@ -324,29 +327,34 @@ function initBloomCanvas() {
 
 function applyBloom() {
   if (!bloomCtx || CONFIG.visual.bloomStrength <= 0) return;
-  bloomCtx.clearRect(0, 0, bloomCanvas.width, bloomCanvas.height);
-  bloomCtx.drawImage(canvas, 0, 0, W, H, 0, 0, bloomCanvas.width, bloomCanvas.height);
-  var radius = CONFIG.visual.bloomRadius;
-  var strength = CONFIG.visual.bloomStrength;
-  for (var pass = 0; pass < 2; pass++) {
-    var tempCanvas = document.createElement('canvas');
-    tempCanvas.width = bloomCanvas.width;
-    tempCanvas.height = bloomCanvas.height;
-    var tempCtx = tempCanvas.getContext('2d');
-    tempCtx.drawImage(bloomCanvas, 0, 0);
-    bloomCtx.globalAlpha = strength;
-    bloomCtx.globalCompositeOperation = 'lighter';
-    for (var x = -radius; x <= radius; x += 2) {
-      bloomCtx.drawImage(tempCanvas, x * (W / bloomCanvas.width), 0, W, H, 0, 0, W, H);
+  try {
+    bloomCtx.clearRect(0, 0, bloomCanvas.width, bloomCanvas.height);
+    bloomCtx.drawImage(canvas, 0, 0, W, H, 0, 0, bloomCanvas.width, bloomCanvas.height);
+    var radius = CONFIG.visual.bloomRadius;
+    var strength = CONFIG.visual.bloomStrength;
+    for (var pass = 0; pass < 2; pass++) {
+      var tempCanvas = document.createElement('canvas');
+      tempCanvas.width = bloomCanvas.width;
+      tempCanvas.height = bloomCanvas.height;
+      var tempCtx = tempCanvas.getContext('2d');
+      if (!tempCtx) continue;
+      tempCtx.drawImage(bloomCanvas, 0, 0);
+      bloomCtx.globalAlpha = strength;
+      bloomCtx.globalCompositeOperation = 'lighter';
+      for (var x = -radius; x <= radius; x += 2) {
+        bloomCtx.drawImage(tempCanvas, x * (W / bloomCanvas.width), 0, W, H, 0, 0, W, H);
+      }
+      bloomCtx.globalAlpha = 1.0;
+      bloomCtx.globalCompositeOperation = 'source-over';
     }
-    bloomCtx.globalAlpha = 1.0;
-    bloomCtx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = strength * 0.6;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.drawImage(bloomCanvas, 0, 0, bloomCanvas.width, bloomCanvas.height, 0, 0, W, H);
+    ctx.globalAlpha = 1.0;
+    ctx.globalCompositeOperation = 'source-over';
+  } catch (e) {
+    CONFIG.visual.bloomStrength = 0;
   }
-  ctx.globalAlpha = strength * 0.6;
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.drawImage(bloomCanvas, 0, 0, bloomCanvas.width, bloomCanvas.height, 0, 0, W, H);
-  ctx.globalAlpha = 1.0;
-  ctx.globalCompositeOperation = 'source-over';
 }
 
 /* ==========================================================================
@@ -913,6 +921,11 @@ function updateParticles(elapsed, progress) {
 
 function renderParticles() {
   ctx.clearRect(0, 0, W, H);
+  
+  /* DEBUG: uncomment to verify rendering is happening */
+  // ctx.fillStyle = 'rgba(255,0,0,0.1)';
+  // ctx.fillRect(0, 0, W, H);
+  
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
