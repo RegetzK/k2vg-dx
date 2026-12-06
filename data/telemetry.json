@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-06T15:03:03Z",
+  "timestamp": "2026-12-06T15:13:03Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,32 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "MM0GTU",
+        "grid": "IO85",
+        "band": null,
+        "freq": 14.075586,
+        "db": -19,
+        "dxcc": "Scotland",
+        "dxcc_code": "GM",
+        "timestamp": 1796569301000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "F6DZU",
+        "grid": "IN94",
+        "band": null,
+        "freq": 14.074605,
+        "db": -18,
+        "dxcc": "France",
+        "dxcc_code": "F",
+        "timestamp": 1796569288000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "PA1GUZ",
@@ -181,32 +207,6 @@
         "dxcc": "Finland",
         "dxcc_code": "OH",
         "timestamp": 1796566552000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "R4GM",
-        "grid": "LO33",
-        "band": null,
-        "freq": 14.076872,
-        "db": -24,
-        "dxcc": "European Russia",
-        "dxcc_code": "UA",
-        "timestamp": 1796566222000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "HD5EC",
-        "grid": "FI08",
-        "band": null,
-        "freq": 14.075171,
-        "db": -19,
-        "dxcc": "Ecuador",
-        "dxcc_code": "HC",
-        "timestamp": 1796565906000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
