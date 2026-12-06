@@ -151,40 +151,42 @@ function hexToRgba(hex, alpha) {
 
 var CONFIG = {
   animation: {
-    emergenceDuration: 5000,
-    emergenceDelay: 300,
-    settlingDuration: 800,
-    maxStaggerDelay: 0.2,
-    settleOscillationAmplitude: 0.3,
-    settleOscillationSpeedMin: 0.5,
-    settleOscillationSpeedMax: 2.5
+    formationDuration: 5000,
+    formationDelay: 200,
+    holdDuration: 5000,
+    maxStaggerDelay: 0.3,
+    settleOscillationAmplitude: 0.2,
+    settleOscillationSpeedMin: 0.3,
+    settleOscillationSpeedMax: 1.5
   },
   physics: {
-    surfaceTension: 0.45,
-    viscosity: 0.55,
-    turbulence: 0.6,
-    driftStrength: 0.025,
-    repulsionRadius: 8,
-    repulsionStrength: 0.3,
+    surfaceTension: 0.5,
+    viscosity: 0.6,
+    turbulence: 0.7,
+    driftStrength: 0.02,
+    repulsionRadius: 6,
+    repulsionStrength: 0.2,
     velocityDamping: 0.96,
     forceCalcSampleInterval: 3
   },
   visual: {
-    bloomStrength: 0.15,
-    bloomRadius: 4,
+    bloomStrength: 0.12,
+    bloomRadius: 5,
     bloomScale: 0.25,
-    noiseIntensity: 0.03,
+    noiseIntensity: 0.04,
     noiseScale: 1.0
   },
   particles: {
-    countMultiplier: 0.8,
-    maxCount: 8000,
-    coreSizeMin: 0.6, coreSizeMax: 1.6,
-    edgeSizeMin: 1.0, edgeSizeMax: 2.2,
-    trailSizeMin: 0.4, trailSizeMax: 1.0,
-    coreAlphaMin: 0.4, coreAlphaMax: 0.9,
-    edgeAlphaMin: 0.5, edgeAlphaMax: 1.0,
-    trailAlphaMin: 0.15, trailAlphaMax: 0.45
+    countMultiplier: 0.7,
+    maxCount: 7000,
+    coreSizeMin: 0.8, coreSizeMax: 2.0,
+    edgeSizeMin: 1.2, edgeSizeMax: 2.8,
+    trailSizeMin: 0.4, trailSizeMax: 1.2,
+    coreAlphaMin: 0.5, coreAlphaMax: 1.0,
+    edgeAlphaMin: 0.4, edgeAlphaMax: 0.8,
+    trailAlphaMin: 0.1, trailAlphaMax: 0.35,
+    wispyAlphaMin: 0.08,
+    wispyAlphaMax: 0.25
   },
   audio: {
     primaryFrequency: 40,
@@ -340,7 +342,7 @@ function applyBloom() {
     bloomCtx.globalAlpha = 1.0;
     bloomCtx.globalCompositeOperation = 'source-over';
   }
-  ctx.globalAlpha = strength * 0.5;
+  ctx.globalAlpha = strength * 0.6;
   ctx.globalCompositeOperation = 'lighter';
   ctx.drawImage(bloomCanvas, 0, 0, bloomCanvas.width, bloomCanvas.height, 0, 0, W, H);
   ctx.globalAlpha = 1.0;
@@ -370,7 +372,7 @@ function initNoiseOverlay() {
 
 function applyNoiseOverlay() {
   if (!noiseCtx || CONFIG.visual.noiseIntensity <= 0) return;
-  if (Math.random() > 0.5) return; /* Regenerate every other frame */
+  if (Math.random() > 0.5) return;
   var imageData = noiseCtx.createImageData(noiseCanvas.width, noiseCanvas.height);
   var data = imageData.data;
   for (var i = 0; i < data.length; i += 4) {
@@ -386,317 +388,383 @@ function applyNoiseOverlay() {
 }
 
 /* ==========================================================================
-   LOGOGRAM SHAPE PARAMETER GENERATOR
+   DEPTH OF FIELD
+   ========================================================================== */
+
+function applyDepthOfField() {
+  for (var i = 0; i < particles.length; i++) {
+    var p = particles[i];
+    var dx = p.x - cx;
+    var dy = p.y - cy;
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    var normalizedDist = dist / maxR;
+    var depthFactor = 1.0 - (normalizedDist * 0.12);
+    if (p.type === 'edge') depthFactor *= 0.92;
+    if (p.type === 'trail') depthFactor *= 0.82;
+    p.alpha = p.targetAlpha * depthFactor;
+  }
+}
+
+/* ==========================================================================
+   LOGOGRAM SHAPE PARAMETER GENERATOR — INK TRACES
    ========================================================================== */
 
 var shapeParams;
 var familyType;
 
+/**
+ * Generate ink-trace shape parameters.
+ * Each logogram is a thin, variable-width particle path that loops
+ * around a ring — like a pen stroke that condenses from mist into ink.
+ * 
+ * Shape families (based on heptapod logogram reference images):
+ * - RING_BROKEN: Thick arc with one large gap (most common)
+ * - RING_THIN: Very thin, sparse arc (like "IAN")
+ * - RING_HEAVY: Thick, bold, almost complete (like "WEAPON")
+ * - RING_SPIKED: Arc with heavy fraying/tendrils at ends
+ * - RING_DOUBLE: Two separate arcs (like "LOUISE")
+ */
+
 function generateShapeParams() {
   var params = {};
 
-  /* ---- RANDOM LOGOGRAM FAMILY ----
-     Each load picks a family that gives the logogram its character.
-     This ensures every render feels distinct. */
-  var families = ['ring', 'spike', 'gap', 'dense', 'ethereal'];
-  var weights = [0.25, 0.25, 0.2, 0.15, 0.15];
+  /* ---- RANDOM LOGOGRAM FAMILY ---- */
+  var families = ['ring_broken', 'ring_thin', 'ring_heavy', 'ring_spiked', 'ring_double'];
+  var weights = [0.30, 0.15, 0.20, 0.20, 0.15];
   var roll = Math.random();
   var cumulative = 0;
-  familyType = 'ring';
+  familyType = 'ring_broken';
   for (var fi = 0; fi < families.length; fi++) {
     cumulative += weights[fi];
     if (roll < cumulative) { familyType = families[fi]; break; }
   }
 
-  /* ---- RING CONFIGURATION ---- */
-  var ringCountMin, ringCountMax;
-  if (familyType === 'dense') { ringCountMin = 3; ringCountMax = 5; }
-  else if (familyType === 'ring') { ringCountMin = 2; ringCountMax = 4; }
-  else if (familyType === 'ethereal' || familyType === 'spike') { ringCountMin = 1; ringCountMax = 2; }
-  else { ringCountMin = 2; ringCountMax = 3; }
+  /* ---- BASE TRACE RADIUS ---- */
+  params.traceRadius = 0.30 + Math.random() * 0.25;
+  params.traceRadiusVariation = 0.01 + Math.random() * 0.04;
 
-  params.ringCount = Math.floor(Math.random() * (ringCountMax - ringCountMin + 1)) + ringCountMin;
-  params.rings = [];
-
-  for (var i = 0; i < params.ringCount; i++) {
-    var t = (i + 1) / (params.ringCount + 1);
-    params.rings.push({
-      baseRadius: t,
-      width: 0.015 + Math.random() * 0.04,
-      noiseScale: 0.5 + Math.random() * 2.0,
-      noiseAmp: 0.01 + Math.random() * 0.035,
-      phaseShift: Math.random() * Math.PI * 2,
-      symmetry: [4, 6, 8, 12][Math.floor(Math.random() * 4)],
-      detailOctaves: Math.floor(Math.random() * 3) + 2
-    });
-  }
-
-  /* ---- ARM / PROTRUSION CONFIGURATION ----
-     This is the key to the ink-blot aesthetic.
-     Each logogram gets 1-4 "arms" — asymmetric lobes of noise
-     that push mass outward in distinctive directions. */
-  var armCount;
-  if (familyType === 'dense') armCount = 1 + Math.floor(Math.random() * 2);
-  else if (familyType === 'ethereal') armCount = 2 + Math.floor(Math.random() * 3);
-  else if (familyType === 'spike') armCount = 3 + Math.floor(Math.random() * 4);
-  else if (familyType === 'gap') armCount = 1 + Math.floor(Math.random() * 2);
-  else armCount = 2 + Math.floor(Math.random() * 3);
-
-  params.arms = [];
-  for (var i = 0; i < armCount; i++) {
-    var armAngle = (i / armCount) * Math.PI * 2 + Math.random() * (Math.PI / armCount);
-    /* Asymmetric: each arm has a different width and reach */
-    var armWidth = 0.15 + Math.random() * 0.5;  /* Angular width of the arm */
-    var armReach = 0.04 + Math.random() * 0.12;  /* How far it extends outward */
-    var armSharpness = 1.0 + Math.random() * 4.0; /* How pointed vs rounded */
-    /* Arms are stronger at specific ring distances — not uniform */
-    var armRadiusFocus = 0.2 + Math.random() * 0.6;
-    var armRadiusWidth = 0.08 + Math.random() * 0.15;
-    params.arms.push({
-      angle: armAngle,
-      width: armWidth,
-      reach: armReach,
-      sharpness: armSharpness,
-      radiusFocus: armRadiusFocus,
-      radiusWidth: armRadiusWidth,
-      /* Each arm gets its own noise offset for organic texture */
-      noiseOffsetX: Math.random() * 1000,
-      noiseOffsetY: Math.random() * 1000,
-      /* Inner arms (closer to center) vs outer arms differ in thickness */
-      isInner: Math.random() < 0.4
-    });
-  }
-
-  /* ---- SPIKE/WAVE CONFIGURATION ----
-     Radial wave patterns superimposed on rings for texture */
-  var spikeCountMin, spikeCountMax;
-  if (familyType === 'spike') { spikeCountMin = 4; spikeCountMax = 7; }
-  else if (familyType === 'dense') { spikeCountMin = 2; spikeCountMax = 5; }
-  else if (familyType === 'ethereal') { spikeCountMin = 1; spikeCountMax = 3; }
-  else { spikeCountMin = 3; spikeCountMax = 6; }
-
-  params.spikeCount = Math.floor(Math.random() * (spikeCountMax - spikeCountMin + 1)) + spikeCountMin;
-  params.spikes = [];
-
-  for (var i = 0; i < params.spikeCount; i++) {
-    params.spikes.push({
-      radiusOffset: 0.1 + Math.random() * 0.5,
-      foldCount: [6, 8, 10, 12, 16][Math.floor(Math.random() * 5)],
-      depth: 0.015 + Math.random() * 0.05,
-      sharpness: 1.0 + Math.random() * 3.0,
-      phase: Math.random() * Math.PI * 2
-    });
-  }
-
-  /* ---- GAP CONFIGURATION ----
-     Radial gaps that cut into the logogram */
-  var gapCountMin, gapCountMax;
-  if (familyType === 'gap') { gapCountMin = 2; gapCountMax = 4; }
-  else if (familyType === 'ethereal') { gapCountMin = 1; gapCountMax = 2; }
-  else { gapCountMin = 0; gapCountMax = 1; }
-
-  params.gapCount = Math.floor(Math.random() * (gapCountMax - gapCountMin + 1)) + gapCountMin;
-  params.gaps = [];
-
-  for (var i = 0; i < params.gapCount; i++) {
-    var gapSet = {
-      count: [2, 3, 4, 6][Math.floor(Math.random() * 4)],
-      angle: (i / Math.max(1, params.gapCount)) * Math.PI * 2 + Math.random() * 0.3,
-      width: 0.05 + Math.random() * 0.15,
-      depth: 0.3 + Math.random() * 0.6
-    };
-    params.gaps.push(gapSet);
-  }
-
-  /* ---- DENSITY GRADIENT ----
-     Controls particle density and thickness variation */
-  if (familyType === 'dense') {
-    params.densityGradient = 1.0 + Math.random() * 0.5;
-    params.coreDensity = 0.5 + Math.random() * 0.4;
-  } else if (familyType === 'ethereal') {
-    params.densityGradient = 0.4 + Math.random() * 0.3;
-    params.coreDensity = 0.2 + Math.random() * 0.3;
+  /* ---- BASE TRACE WIDTH ---- */
+  var baseWidth;
+  if (familyType === 'ring_thin') {
+    baseWidth = 0.015 + Math.random() * 0.025;
+  } else if (familyType === 'ring_heavy') {
+    baseWidth = 0.05 + Math.random() * 0.04;
+  } else if (familyType === 'ring_spiked') {
+    baseWidth = 0.035 + Math.random() * 0.04;
+  } else if (familyType === 'ring_double') {
+    baseWidth = 0.03 + Math.random() * 0.035;
   } else {
-    params.densityGradient = 0.5 + Math.random() * 1.0;
-    params.coreDensity = 0.3 + Math.random() * 0.5;
+    baseWidth = 0.03 + Math.random() * 0.04;
+  }
+  params.baseWidth = baseWidth;
+
+  /* ---- WIDTH VARIATION ALONG TRACE ----
+     Controls how thick/thin different sections are.
+     Uses noise to create organic variation. */
+  params.widthNoiseScale = 1.5 + Math.random() * 3.5;
+  params.widthNoiseAmp = 0.01 + Math.random() * 0.04;
+  params.widthOctaves = Math.floor(Math.random() * 2) + 2;
+
+  /* ---- GAP(S) — EMPTY ANGULAR SECTIONS ----
+     Most logograms have one gap, some have two (ring_double). */
+  if (familyType === 'ring_double') {
+    params.gapCount = 2;
+    params.gaps = [];
+    var gapAngle1 = Math.random() * Math.PI * 2;
+    var gapAngle2 = gapAngle1 + Math.PI * (0.6 + Math.random() * 0.8);
+    params.gaps.push({
+      angle: gapAngle1,
+      width: 0.2 + Math.random() * 0.4,
+      depth: 1.0
+    });
+    params.gaps.push({
+      angle: gapAngle2,
+      width: 0.2 + Math.random() * 0.4,
+      depth: 1.0
+    });
+  } else if (familyType === 'ring_thin') {
+    params.gapCount = 1;
+    params.gaps = [];
+    params.gaps.push({
+      angle: Math.random() * Math.PI * 2,
+      width: 0.15 + Math.random() * 0.35,
+      depth: 1.0
+    });
+  } else {
+    params.gapCount = 1;
+    params.gaps = [];
+    var gapW, gapA;
+    if (familyType === 'ring_heavy') {
+      gapW = 0.08 + Math.random() * 0.25;
+    } else if (familyType === 'ring_spiked') {
+      gapW = 0.15 + Math.random() * 0.35;
+    } else {
+      gapW = 0.2 + Math.random() * 0.5;
+    }
+    params.gaps.push({
+      angle: Math.random() * Math.PI * 2,
+      width: gapW,
+      depth: 1.0
+    });
   }
 
-  /* ---- FLUID DYNAMICS PARAMETERS ----
-     Read from CONFIG for consistency */
+  /* ---- FRAY / TENDRIL CONFIGURATION ----
+     Near gap edges, particles scatter outward as tendrils. */
+  params.frayIntensity = 0.0;
+  params.frayRadius = 0.0;
+  params.frayAngleSpread = 0.0;
+  
+  if (familyType === 'ring_spiked') {
+    params.frayIntensity = 0.08 + Math.random() * 0.10;
+    params.frayRadius = 0.06 + Math.random() * 0.08;
+    params.frayAngleSpread = 0.3 + Math.random() * 0.4;
+  } else if (familyType === 'ring_broken') {
+    params.frayIntensity = 0.03 + Math.random() * 0.06;
+    params.frayRadius = 0.03 + Math.random() * 0.05;
+    params.frayAngleSpread = 0.15 + Math.random() * 0.25;
+  } else if (familyType === 'ring_heavy') {
+    params.frayIntensity = 0.02 + Math.random() * 0.04;
+    params.frayRadius = 0.02 + Math.random() * 0.03;
+    params.frayAngleSpread = 0.1 + Math.random() * 0.2;
+  } else if (familyType === 'ring_thin') {
+    params.frayIntensity = 0.01 + Math.random() * 0.03;
+    params.frayRadius = 0.01 + Math.random() * 0.02;
+    params.frayAngleSpread = 0.05 + Math.random() * 0.15;
+  } else {
+    params.frayIntensity = 0.04 + Math.random() * 0.06;
+    params.frayRadius = 0.04 + Math.random() * 0.06;
+    params.frayAngleSpread = 0.2 + Math.random() * 0.3;
+  }
+
+  /* ---- DENSITY MULTIPLIER ----
+     Controls total particle count for this logogram */
+  if (familyType === 'ring_heavy') {
+    params.densityMultiplier = 1.3 + Math.random() * 0.3;
+  } else if (familyType === 'ring_broken') {
+    params.densityMultiplier = 1.0 + Math.random() * 0.3;
+  } else if (familyType === 'ring_double') {
+    params.densityMultiplier = 0.8 + Math.random() * 0.3;
+  } else if (familyType === 'ring_thin') {
+    params.densityMultiplier = 0.4 + Math.random() * 0.3;
+  } else {
+    params.densityMultiplier = 0.9 + Math.random() * 0.3;
+  }
+
+  /* ---- FLUID DYNAMICS PARAMETERS ---- */
   params.viscosity = CONFIG.physics.viscosity * (0.8 + Math.random() * 0.4);
   params.surfaceTension = CONFIG.physics.surfaceTension * (0.8 + Math.random() * 0.4);
   params.turbulence = CONFIG.physics.turbulence * (0.7 + Math.random() * 0.6);
+
+  /* ---- TRACE CENTER LINE WOBBLER ----
+     The center of the trace isn't a perfect circle.
+     It wobbles slightly for organic feel. */
+  params.wobbleScale = 0.5 + Math.random() * 1.5;
+  params.wobbleAmp = 0.005 + Math.random() * 0.02;
+  params.wobbleOctaves = Math.floor(Math.random() * 2) + 1;
 
   return params;
 }
 
 /* ==========================================================================
-   ENHANCED TARGET RADIUS — INK-BLOT FORMATION
-   ========================================================================== */
+   INK-TRACE TARGET CALCULATOR
+   Returns { radius, width } for a given angle theta.
+   
+   radius = center of the ink trace at this angle
+   width = how thick the trace is at this angle
+   
+   If theta falls in a gap, width = 0.
+   */
 
-function targetRadius(theta, params) {
-  var r = 0.5;
-
-  /* ---- ARM CONTRIBUTIONS (ink-blot protrusions) ---- */
-  for (var ai = 0; ai < params.arms.length; ai++) {
-    var arm = params.arms[ai];
-    var diff = Math.abs(
-      ((theta - arm.angle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI
-    );
-    var armProtrusion = Math.max(0, 1 - diff / (arm.width * 0.5));
-    /* Smooth falloff */
-    armProtrusion = Math.pow(armProtrusion, arm.sharpness);
-    /* Radial focus: arms are strongest at specific distances */
-    var radialDist = Math.abs(r - arm.radiusFocus);
-    var radialGaussian = Math.exp(-0.5 * Math.pow(radialDist / arm.radiusWidth, 2));
-    var armEffect = armProtrusion * radialGaussian * arm.reach;
-    r += armEffect;
-  }
-
-  /* ---- RING CONTRIBUTIONS ---- */
-  for (var ri = 0; ri < params.rings.length; ri++) {
-    var ring = params.rings[ri];
-    var ringR = ring.baseRadius;
-    var nx = Math.cos(theta + ring.phaseShift) * ring.noiseScale;
-    var ny = Math.sin(theta * 2 + ring.phaseShift) * ring.noiseScale;
-    var noiseVal = fbm(nx, ny, ring.detailOctaves, 2.0, 0.5);
-    var distortion = noiseVal * ring.noiseAmp;
-    var foldAngle = theta % (Math.PI * 2 / ring.symmetry);
-    foldAngle = Math.abs(foldAngle - Math.PI / ring.symmetry);
-    foldAngle = (foldAngle / (Math.PI / ring.symmetry)) * 2;
-    var foldVal = Math.pow(Math.max(0, 1 - foldAngle), ring.symmetry * 0.5) * ring.noiseAmp * 0.5;
-    r += (distortion + foldVal) * (ringR > r ? 1 : -1) * 0.3;
-  }
-
-  /* ---- SPIKE/WAVE CONTRIBUTIONS ---- */
-  for (var si = 0; si < params.spikes.length; si++) {
-    var spike = params.spikes[si];
-    var spikeAngle = theta % (Math.PI * 2 / spike.foldCount);
-    spikeAngle = Math.abs(spikeAngle - Math.PI / spike.foldCount);
-    spikeAngle = (spikeAngle / (Math.PI / spike.foldCount)) * 2;
-    var spikeVal = Math.pow(Math.max(0, 1 - spikeAngle), spike.sharpness) * spike.depth;
-    var radiusMod = Math.abs(r - (0.3 + spike.radiusOffset * 0.4));
-    spikeVal *= (1 - radiusMod * 2);
-    r += spikeVal;
-  }
-
-  /* ---- GAP CONTRIBUTIONS ---- */
+function traceTarget(theta, params) {
+  /* ---- CHECK GAPS ---- */
   for (var gi = 0; gi < params.gaps.length; gi++) {
     var gap = params.gaps[gi];
     var diff = Math.abs(
       ((theta - gap.angle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI
     );
-    if (diff < gap.width) {
-      var gapFactor = 1 - (diff / gap.width);
-      gapFactor = gapFactor * gapFactor * (3 - 2 * gapFactor);
-      r *= (1 - gapFactor * gap.depth);
+    if (diff < gap.width * 0.5) {
+      /* Inside gap — no trace */
+      return { radius: 0, width: 0, inGap: true, gapEdgeDist: gap.width * 0.5 - diff };
     }
   }
 
-  return r * maxR;
+  /* ---- BASE TRACE RADIUS ---- */
+  var r = params.traceRadius * maxR;
+
+  /* ---- CENTER LINE WOBBLE ---- */
+  var wobble = fbm(
+    Math.cos(theta) * params.wobbleScale,
+    Math.sin(theta) * params.wobbleScale,
+    params.wobbleOctaves, 2.0, 0.5
+  ) * params.wobbleAmp * maxR;
+  r += wobble;
+
+  /* ---- TRACE WIDTH VARIATION ----
+     Width varies along the trace using noise, creating 
+     sections that are thick/dense and others that are thin/sparse. */
+  var widthNoise = fbm(
+    theta * params.widthNoiseScale,
+    0.0,
+    params.widthOctaves, 2.0, 0.5
+  );
+  var width = params.baseWidth * maxR * (1.0 + widthNoise * params.widthNoiseAmp * 10.0);
+
+  /* Ensure width is never negative */
+  if (width < maxR * 0.005) width = maxR * 0.005;
+
+  return { radius: r, width: width, inGap: false, gapEdgeDist: 999.0 };
 }
 
 /* ==========================================================================
-   PARTICLE SYSTEM — FLUID DYNAMICS SIMULATION
+   GET TRACE WIDTH AT ANGLE (convenience function)
+   ========================================================================== */
+
+function traceWidthAt(theta, params) {
+  var t = traceTarget(theta, params);
+  return t.width;
+}
+
+/* ==========================================================================
+   IS ANGLE IN TRACE AREA (not in gap)?
+   ========================================================================== */
+
+function isInTrace(theta, params) {
+  var t = traceTarget(theta, params);
+  return !t.inGap && t.width > maxR * 0.005;
+}
+
+/* ==========================================================================
+   PARTICLE SYSTEM — INK TRACE FLOW
    ========================================================================== */
 
 var PARTICLE_COUNT;
 var particles = [];
-var MAX_PARTICLES = 8000;
+var MAX_PARTICLES = 7000;
 
 function Particle() {
   this.x = 0;
   this.y = 0;
   this.vx = 0;
   this.vy = 0;
-  this.ax = 0;
-  this.ay = 0;
   this.tx = 0;
   this.ty = 0;
   this.size = 0;
   this.alpha = 0;
   this.targetAlpha = 0;
+  this.wispyAlpha = 0; // Alpha during wispy early phase
   this.trail = [];
   this.maxTrail = 0;
   this.delay = 0;
   this.phase = 0;
   this.phaseSpeed = 0;
   this.arrived = false;
-  this.born = 0;
-  this.settled = false;
   this.type = 'core';
+  this.isTendril = false; // True for frayed particles near gap edges
+  this.theta = 0; // Stored theta for width-based sizing
 }
 
 function initParticle(p, idx, total) {
-  /* Start position: random point outside the logogram area */
-  var startAngle = Math.random() * Math.PI * 2;
-  var startDist = maxR * (1.8 + Math.random() * 1.2);
-  p.x = cx + Math.cos(startAngle) * startDist;
-  p.y = cy + Math.sin(startAngle) * startDist;
-  p.color = randomLogogramColor();
+  /* ---- PICK A THETA IN THE TRACE AREA (not in a gap) ---- */
+  var theta;
+  var attempts = 0;
+  do {
+    theta = Math.random() * Math.PI * 2;
+    attempts++;
+  } while (traceTarget(theta, shapeParams).inGap && attempts < 50);
+  
+  if (traceTarget(theta, shapeParams).inGap) {
+    /* Fallback: force a theta in the trace area */
+    var gap = shapeParams.gaps[0];
+    if (gap) {
+      theta = (gap.angle + gap.width + 0.05) % (Math.PI * 2);
+    } else {
+      theta = Math.random() * Math.PI * 2;
+    }
+  }
+  p.theta = theta;
 
-  /* Target position: on or near the logogram shape */
-  var theta = Math.random() * Math.PI * 2;
-  var tr = targetRadius(theta, shapeParams);
+  /* ---- TARGET POSITION ON TRACE ---- */
+  var trace = traceTarget(theta, shapeParams);
+  
+  /* Radial offset: particles cluster along the trace width */
+  var radialSpread = (Math.random() - 0.5) * trace.width * 0.8;
+  p.tx = cx + Math.cos(theta) * (trace.radius + radialSpread);
+  p.ty = cy + Math.sin(theta) * (trace.radius + radialSpread);
 
-  /* Radial spread for fuzziness/edge softness */
-  var radialSpread = (Math.random() - 0.5) * maxR * shapeParams.rings[0].width * 3;
-  p.tx = cx + Math.cos(theta) * (tr + radialSpread);
-  p.ty = cy + Math.sin(theta) * (tr + radialSpread);
+  /* ---- TENDRIL / FRAY PARTICLES ----
+     Particles near gap edges have chance to become tendrils. */
+  var nearGapEdge = trace.gapEdgeDist < shapeParams.frayRadius * maxR * 3;
+  var isTendril = nearGapEdge && Math.random() < shapeParams.frayIntensity * 5;
+  
+  if (isTendril) {
+    p.isTendril = true;
+    /* Tendrils scatter outward and slightly angularly */
+    var scatterAngle = (Math.random() - 0.5) * shapeParams.frayAngleSpread;
+    var scatterRadius = shapeParams.frayRadius * maxR * (0.5 + Math.random());
+    p.tx += Math.cos(theta + scatterAngle) * scatterRadius;
+    p.ty += Math.sin(theta + scatterAngle) * scatterRadius;
+    p.maxTrail = Math.floor(Math.random() * 20) + 12;
+    p.type = 'trail';
+  } else {
+    p.isTendril = false;
+    p.maxTrail = Math.floor(Math.random() * 10) + 3;
+  }
 
-  /* Angular spread for organic feel */
-  var angularSpread = (Math.random() - 0.5) * 0.08;
-  var midR = Math.sqrt((p.tx - cx) * (p.tx - cx) + (p.ty - cy) * (p.ty - cy));
-  p.tx += -Math.sin(theta + angularSpread) * (p.tx - cx) * 0.02;
-  p.ty += Math.cos(theta + angularSpread) * (p.ty - cy) * 0.02;
-
-  /* Particle type distribution with family-aware weighting */
+  /* ---- PARTICLE TYPE & SIZE — scales with trace width ---- */
+  var widthFactor = trace.width / (shapeParams.baseWidth * maxR);
   var typeRoll = Math.random();
   var coreWeight, edgeWeight;
-  if (familyType === 'dense') { coreWeight = 0.65; edgeWeight = 0.25; }
-  else if (familyType === 'ethereal') { coreWeight = 0.45; edgeWeight = 0.25; }
-  else { coreWeight = 0.55; edgeWeight = 0.30; }
+  
+  if (familyType === 'ring_heavy') { coreWeight = 0.60; edgeWeight = 0.30; }
+  else if (familyType === 'ring_thin') { coreWeight = 0.50; edgeWeight = 0.35; }
+  else if (familyType === 'ring_spiked') { coreWeight = 0.45; edgeWeight = 0.30; }
+  else { coreWeight = 0.55; edgeWeight = 0.28; }
 
   if (typeRoll < coreWeight) {
     p.type = 'core';
-    p.size = CONFIG.particles.coreSizeMin + Math.random() * (CONFIG.particles.coreSizeMax - CONFIG.particles.coreSizeMin);
+    p.size = (CONFIG.particles.coreSizeMin + Math.random() * (CONFIG.particles.coreSizeMax - CONFIG.particles.coreSizeMin)) * Math.max(0.7, widthFactor);
     p.targetAlpha = CONFIG.particles.coreAlphaMin + Math.random() * (CONFIG.particles.coreAlphaMax - CONFIG.particles.coreAlphaMin);
-    p.maxTrail = Math.floor(Math.random() * 5) + 2;
   } else if (typeRoll < coreWeight + edgeWeight) {
     p.type = 'edge';
-    p.size = CONFIG.particles.edgeSizeMin + Math.random() * (CONFIG.particles.edgeSizeMax - CONFIG.particles.edgeSizeMin);
+    p.size = (CONFIG.particles.edgeSizeMin + Math.random() * (CONFIG.particles.edgeSizeMax - CONFIG.particles.edgeSizeMin)) * Math.max(0.7, widthFactor);
     p.targetAlpha = CONFIG.particles.edgeAlphaMin + Math.random() * (CONFIG.particles.edgeAlphaMax - CONFIG.particles.edgeAlphaMin);
-    p.maxTrail = Math.floor(Math.random() * 10) + 5;
   } else {
     p.type = 'trail';
-    p.size = CONFIG.particles.trailSizeMin + Math.random() * (CONFIG.particles.trailSizeMax - CONFIG.particles.trailSizeMin);
+    p.size = (CONFIG.particles.trailSizeMin + Math.random() * (CONFIG.particles.trailSizeMax - CONFIG.particles.trailSizeMin)) * Math.max(0.7, widthFactor);
     p.targetAlpha = CONFIG.particles.trailAlphaMin + Math.random() * (CONFIG.particles.trailAlphaMax - CONFIG.particles.trailAlphaMin);
-    p.maxTrail = Math.floor(Math.random() * 15) + 8;
   }
 
-  /* Particle size/alpha varies by family — thicker arms get bigger particles */
-  if (familyType === 'dense') {
-    p.size *= 1.15;
-    p.targetAlpha *= 1.1;
-  } else if (familyType === 'ethereal') {
-    p.size *= 0.85;
-    p.targetAlpha *= 0.85;
-  }
+  /* Wispy alpha: what the particle looks like during early phase */
+  p.wispyAlpha = CONFIG.particles.wispyAlphaMin + Math.random() * 
+    (CONFIG.particles.wispyAlphaMax - CONFIG.particles.wispyAlphaMin);
 
+  /* Color */
+  p.color = randomLogogramColor();
+
+  /* Phase for settling oscillation */
   p.phase = Math.random() * Math.PI * 2;
   p.phaseSpeed = CONFIG.animation.settleOscillationSpeedMin + Math.random() *
     (CONFIG.animation.settleOscillationSpeedMax - CONFIG.animation.settleOscillationSpeedMin);
-  p.delay = Math.pow(Math.random(), 0.7) * CONFIG.animation.maxStaggerDelay;
+
+  /* Delay: tendrils arrive later, core particles arrive first */
+  if (p.isTendril) {
+    p.delay = 0.5 + Math.random() * 0.35;
+  } else if (p.type === 'core') {
+    p.delay = Math.pow(Math.random(), 1.2) * CONFIG.animation.maxStaggerDelay * 0.6;
+  } else {
+    p.delay = Math.pow(Math.random(), 0.8) * CONFIG.animation.maxStaggerDelay;
+  }
+
   p.arrived = false;
-  p.settled = false;
   p.trail = [];
 }
 
 function createParticles() {
   particles = [];
-  PARTICLE_COUNT = Math.floor(W * CONFIG.particles.countMultiplier);
+  var baseCount = Math.floor(W * CONFIG.particles.countMultiplier);
+  PARTICLE_COUNT = Math.floor(baseCount * shapeParams.densityMultiplier);
   if (PARTICLE_COUNT > CONFIG.particles.maxCount) PARTICLE_COUNT = CONFIG.particles.maxCount;
-  if (PARTICLE_COUNT < 500) PARTICLE_COUNT = 500;
+  if (PARTICLE_COUNT < 300) PARTICLE_COUNT = 300;
 
   for (var i = 0; i < PARTICLE_COUNT; i++) {
     var p = new Particle();
@@ -714,7 +782,7 @@ function regenerateAll() {
 }
 
 /* ==========================================================================
-   PARTICLE PHYSICS — FLUID DYNAMICS MOVEMENT
+   PARTICLE PHYSICS — FLUID DYNAMICS
    ========================================================================== */
 
 function calculateForces(p, idx, elapsed) {
@@ -722,38 +790,31 @@ function calculateForces(p, idx, elapsed) {
   var dy = p.ty - p.y;
   var dist = Math.sqrt(dx * dx + dy * dy);
 
-  /* Surface Tension Force */
+  /* Surface Tension */
   var tensionStrength = shapeParams.surfaceTension;
-  var tensionCurve = 1.0 / (1.0 + dist / (maxR * 0.3));
+  var tensionCurve = 1.0 / (1.0 + dist / (maxR * 0.4));
   var fx = dx * tensionStrength * tensionCurve;
   var fy = dy * tensionStrength * tensionCurve;
 
   /* Viscosity Damping */
-  var viscosity = shapeParams.viscosity;
-  fx += -p.vx * viscosity * 0.15;
-  fy += -p.vy * viscosity * 0.15;
+  fx += -p.vx * shapeParams.viscosity * 0.12;
+  fy += -p.vy * shapeParams.viscosity * 0.12;
 
-  /* Turbulence Force */
+  /* Turbulence — organic, mist-like perturbation */
   if (dist > 2) {
-    var turbStr = shapeParams.turbulence * 0.4;
-    var noiseX = fbm(p.x * 0.003 + elapsed * 0.0002, p.y * 0.003 + elapsed * 0.0001, 3, 2.0, 0.5);
-    var noiseY = fbm(p.x * 0.003 + 100.0, p.y * 0.003 + elapsed * 0.00015 + 100.0, 3, 2.0, 0.5);
+    var turbStr = shapeParams.turbulence * 0.3;
+    var noiseX = fbm(p.x * 0.004 + elapsed * 0.00015, p.y * 0.004 + elapsed * 0.0001, 3, 2.0, 0.5);
+    var noiseY = fbm(p.x * 0.004 + 100.0, p.y * 0.004 + elapsed * 0.00012 + 100.0, 3, 2.0, 0.5);
     fx += noiseX * turbStr;
     fy += noiseY * turbStr;
   }
-
-  /* Lateral Drift — circular flow patterns */
-  var angleToCenter = Math.atan2(p.y - cy, p.x - cx);
-  var driftStr = CONFIG.physics.driftStrength * shapeParams.turbulence;
-  fx += Math.cos(angleToCenter + Math.PI / 2) * driftStr * dist * 0.01;
-  fy += Math.sin(angleToCenter + Math.PI / 2) * driftStr * dist * 0.01;
 
   /* Particle Repulsion */
   if (idx % CONFIG.physics.forceCalcSampleInterval === 0) {
     var repR = CONFIG.physics.repulsionRadius;
     var repRSq = repR * repR;
-    var winStart = Math.max(0, idx - 20);
-    var winEnd = Math.min(particles.length, idx + 20);
+    var winStart = Math.max(0, idx - 15);
+    var winEnd = Math.min(particles.length, idx + 15);
     for (var j = winStart; j < winEnd; j++) {
       if (j === idx) continue;
       var other = particles[j];
@@ -783,14 +844,14 @@ function updateParticle(p, forces, dt) {
 
 function updateTrail(p) {
   if (p.trail.length >= p.maxTrail) p.trail.shift();
-  p.trail.push({ x: p.x, y: p.y, alpha: p.alpha * 0.4 });
+  p.trail.push({ x: p.x, y: p.y, alpha: p.alpha * 0.3 });
 }
 
 function checkArrival(p) {
   var dx = p.tx - p.x;
   var dy = p.ty - p.y;
   var dist = Math.sqrt(dx * dx + dy * dy);
-  return dist < 1.5 && Math.abs(p.vx) < 0.05 && Math.abs(p.vy) < 0.05;
+  return dist < 2.0 && Math.abs(p.vx) < 0.06 && Math.abs(p.vy) < 0.06;
 }
 
 function updateParticles(elapsed, progress) {
@@ -810,86 +871,87 @@ function updateParticles(elapsed, progress) {
       p.vx = 0;
       p.vy = 0;
     }
-    if (localProgress < 0.5) {
-      p.alpha = p.targetAlpha * (localProgress * 2);
+    /* Alpha: wispy early, darkening to target over formation */
+    if (localProgress < 0.3) {
+      /* Wispy phase: very faint */
+      p.alpha = p.wispyAlpha * (localProgress / 0.3);
+    } else if (localProgress < 0.8) {
+      /* Condensing: alpha ramps from wispy to target */
+      var ramp = (localProgress - 0.3) / 0.5;
+      p.alpha = p.wispyAlpha + (p.targetAlpha - p.wispyAlpha) * ramp;
     } else {
-      p.alpha = p.targetAlpha;
+      /* Dark: at or near target alpha */
+      p.alpha = p.targetAlpha * (0.85 + 0.15 * ((localProgress - 0.8) / 0.2));
     }
   }
 }
 /* ==========================================================================
-   RENDERING ENGINE — ENHANCED MULTI-PASS RENDER
+   RENDERING ENGINE — WIISY TO DARK INK TRACE
    ========================================================================== */
-
-function applyDepthOfField() {
-  for (var i = 0; i < particles.length; i++) {
-    var p = particles[i];
-    var dx = p.x - cx;
-    var dy = p.y - cy;
-    var dist = Math.sqrt(dx * dx + dy * dy);
-    var normalizedDist = dist / maxR;
-    var depthFactor = 1.0 - (normalizedDist * 0.15);
-    if (p.type === 'edge') depthFactor *= 0.9;
-    if (p.type === 'trail') depthFactor *= 0.85;
-    p.alpha = p.targetAlpha * depthFactor;
-  }
-}
 
 function renderParticles() {
   ctx.clearRect(0, 0, W, H);
   applyDepthOfField();
 
-  /* ---- PASS 1: Trail particles (behind everything) ---- */
+  /* ---- PASS 1: Trail particles (behind everything) ----
+     These are wispy tendrils and stray particles that create
+     the "ink bleeding into mist" aesthetic. */
   for (var i = 0; i < particles.length; i++) {
     var p = particles[i];
-    if (p.trail.length < 2 || p.alpha < 0.05) continue;
+    if (p.trail.length < 2 || p.alpha < 0.03) continue;
     for (var t = 0; t < p.trail.length; t++) {
       var tr = p.trail[t];
-      var trailAlpha = tr.alpha * (t / p.trail.length) * 0.25;
-      if (trailAlpha < 0.01) continue;
-      var trailSize = p.size * (0.5 + 0.5 * (t / p.trail.length));
+      var trailAlpha = tr.alpha * (t / p.trail.length) * 0.2;
+      if (trailAlpha < 0.005) continue;
+      var trailSize = p.size * (0.4 + 0.6 * (t / p.trail.length));
       ctx.fillStyle = hexToRgba(p.color, trailAlpha);
       ctx.fillRect(tr.x, tr.y, trailSize, trailSize);
     }
   }
 
-  /* ---- PASS 2: Core particles (main body) ---- */
+  /* ---- PASS 2: Core particles (main trace body) ----
+     These form the dense, dark core of the ink trace. */
   for (var i = 0; i < particles.length; i++) {
     var p = particles[i];
-    if (p.alpha < 0.05) continue;
+    if (p.alpha < 0.03) continue;
     if (p.type !== 'core') continue;
     ctx.fillStyle = hexToRgba(p.color, p.alpha);
     ctx.fillRect(p.x, p.y, p.size, p.size);
   }
 
-  /* ---- PASS 3: Edge particles (fuzzy boundary with glow) ---- */
+  /* ---- PASS 3: Edge particles (fuzzy boundary + glow) ----
+     Edge particles create the ragged, ink-bleed look.
+     Larger ones get a subtle bloom halo. */
   for (var i = 0; i < particles.length; i++) {
     var p = particles[i];
-    if (p.alpha < 0.05) continue;
+    if (p.alpha < 0.03) continue;
     if (p.type !== 'edge') continue;
     if (p.size > 1.5) {
-      ctx.fillStyle = hexToRgba(p.color, p.alpha * 0.12);
+      ctx.fillStyle = hexToRgba(p.color, p.alpha * 0.1);
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size * 2.5, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, p.size * 3.0, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.fillStyle = hexToRgba(p.color, p.alpha);
     ctx.fillRect(p.x, p.y, p.size, p.size);
   }
 
-  /* ---- PASS 4: Trail particles (atmospheric depth) ---- */
+  /* ---- PASS 4: Trail particles (atmospheric depth) ----
+     Faintest particles, creating wispy background texture. */
   for (var i = 0; i < particles.length; i++) {
     var p = particles[i];
-    if (p.alpha < 0.05) continue;
+    if (p.alpha < 0.03) continue;
     if (p.type !== 'trail') continue;
-    ctx.fillStyle = hexToRgba(p.color, p.alpha * 0.6);
-    ctx.fillRect(p.x, p.y, p.size * 0.8, p.size * 0.8);
+    ctx.fillStyle = hexToRgba(p.color, p.alpha * 0.5);
+    ctx.fillRect(p.x, p.y, p.size * 0.7, p.size * 0.7);
   }
 
-  /* ---- POST-PROCESSING: Bloom ---- */
+  /* ---- POST-PROCESSING: Bloom ----
+     Soft glow around dense particles — creates the "ink in mist" depth. */
   applyBloom();
 
-  /* ---- POST-PROCESSING: Film grain ---- */
+  /* ---- POST-PROCESSING: Film grain ----
+     Subtle analog texture — makes it feel like ink on paper. */
   applyNoiseOverlay();
 
   ctx.globalAlpha = 1.0;
@@ -897,7 +959,7 @@ function renderParticles() {
 }
 
 /* ==========================================================================
-   SETTLING PHASE — SUBTLE OSCILLATION
+   SETTLING PHASE — SUBTLE BREATHING OSCILLATION
    ========================================================================== */
 
 function renderSettling(elapsed) {
@@ -913,30 +975,31 @@ function renderSettling(elapsed) {
   }
 }
 /* ==========================================================================
-   ANIMATION STATE MACHINE
+   ANIMATION STATE MACHINE — WISPY → DARK → HOLD → COUNTDOWN
    ========================================================================== */
 
 var animStart = 0;
 var animPhase = 0;
-var animDuration = CONFIG.animation.emergenceDuration;
-var settlingDuration = CONFIG.animation.settlingDuration;
+var formationDuration = CONFIG.animation.formationDuration;
+var holdDuration = CONFIG.animation.holdDuration;
 
 function updateAnimationState(timestamp) {
   if (!animStart) animStart = timestamp;
   var elapsed = timestamp - animStart;
 
-  /* Phase 0 -> 1: Initial idle, then emergence begins */
-  if (animPhase === 0 && elapsed > CONFIG.animation.emergenceDelay) {
+  /* Phase 0 -> 1: Initial idle, then formation begins */
+  if (animPhase === 0 && elapsed > CONFIG.animation.formationDelay) {
     animPhase = 1;
+    animStart = timestamp;
   }
 
-  /* Phase 1: Emergence — particles flow toward targets */
+  /* Phase 1: Formation — particles flow in, wispy grey → dark black */
   if (animPhase === 1) {
-    var progress = Math.min(1, Math.max(0, (elapsed) / animDuration));
+    var progress = Math.min(1, Math.max(0, (elapsed) / formationDuration));
     updateParticles(elapsed, progress);
     renderParticles();
 
-    /* Check if emergence is essentially complete */
+    /* Check if formation is essentially complete */
     var allArrived = true;
     var checked = 0;
     var checkInterval = Math.max(1, Math.floor(particles.length / 50));
@@ -953,19 +1016,19 @@ function updateAnimationState(timestamp) {
     }
   }
 
-  /* Phase 2: Settling — fluid stabilizes, subtle oscillation begins */
+  /* Phase 2: Hold — logogram sits in final form, subtle oscillation */
   if (animPhase === 2) {
-    var settleElapsed = timestamp - animStart;
+    var holdElapsed = timestamp - animStart;
     updateParticles(elapsed, 1.0);
     renderSettling(elapsed);
     renderParticles();
-    if (settleElapsed > settlingDuration) {
+    if (holdElapsed > holdDuration) {
       animPhase = 3;
       onAnimationComplete();
     }
   }
 
-  /* Phase 3: Complete — maintain subtle oscillation */
+  /* Phase 3: Complete — maintain subtle oscillation, countdown active */
   if (animPhase === 3) {
     updateParticles(elapsed, 1.0);
     renderSettling(elapsed);
@@ -996,15 +1059,11 @@ function setAnimationCompleteCallback(callback) {
 var done = false;
 
 function mainLoop(timestamp) {
-  if (animPhase < 3) {
+  if (!done) {
     updateAnimationState(timestamp);
-    if (!done) requestAnimationFrame(mainLoop);
-  } else {
-    /* Keep rendering in complete state for subtle oscillation */
-    updateAnimationState(timestamp);
-    if (!done) requestAnimationFrame(mainLoop);
+    requestAnimationFrame(mainLoop);
   }
-}
+}   
 /* ==========================================================================
    NAVIGATION AND COUNTDOWN SYSTEM
    ========================================================================== */
@@ -1090,8 +1149,6 @@ function playSubBassThump() {
   } catch (e) { /* Silent fail */ }
 }
 
-/* Second thump — LEFT AS IS per Supervisor order */
-
 function playSecondThump() {
   try {
     var AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -1135,6 +1192,7 @@ document.addEventListener('keydown', function(e) {
     goHome();
   }
 });
+
 /* ==========================================================================
    PUBLIC API (FOR FUTURE EXTENSION)
    ========================================================================== */
@@ -1155,8 +1213,7 @@ window.__k2vgLogogram__ = {
   goHome: function() {
     if (!done) goHome();
   }
-};
-
+};   
 /* ==========================================================================
    CLEANUP — RESOURCE MANAGEMENT
    ========================================================================== */
@@ -1257,7 +1314,4 @@ if (document.readyState === 'loading') {
   else document.body.innerHTML = '<div style="color:#fff;font-family:monospace;text-align:center;padding:40px"><p>LOGOGRAM ENGINE UNAVAILABLE</p><p style="font-size:10px;color:#666;margin-top:20px">Canvas 2D context not supported on this device.</p></div>';
 }
 
-})(); // End IIFE
-</script>
-</body>
-</html>
+})(); // End IIFE   
