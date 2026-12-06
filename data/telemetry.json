@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-06T19:53:02Z",
+  "timestamp": "2026-12-06T20:03:02Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,19 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "HC1DAZ",
+        "grid": "FI09",
+        "band": null,
+        "freq": 0.0,
+        "db": -19,
+        "dxcc": "Ecuador",
+        "dxcc_code": "HC",
+        "timestamp": 1796587078000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "HA1RB",
@@ -285,71 +298,6 @@
         "dxcc": "England",
         "dxcc_code": "G",
         "timestamp": 1796584033000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "PY8JL",
-        "grid": "GI27",
-        "band": null,
-        "freq": 14.075179,
-        "db": -15,
-        "dxcc": "Brazil",
-        "dxcc_code": "PY",
-        "timestamp": 1796583736000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "MD0CCE",
-        "grid": "IO74",
-        "band": null,
-        "freq": 14.076046,
-        "db": -14,
-        "dxcc": "Isle of Man",
-        "dxcc_code": "GD",
-        "timestamp": 1796583562000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "OM3DX",
-        "grid": "KN08",
-        "band": null,
-        "freq": 14.075091,
-        "db": -18,
-        "dxcc": "Slovak Republic",
-        "dxcc_code": "OM",
-        "timestamp": 1796583441000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "YL3IW",
-        "grid": "KO06",
-        "band": null,
-        "freq": 14.075176,
-        "db": -17,
-        "dxcc": "Latvia",
-        "dxcc_code": "YL",
-        "timestamp": 1796583416000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "MM0JTV",
-        "grid": "IO75",
-        "band": null,
-        "freq": 14.075911,
-        "db": -20,
-        "dxcc": "Scotland",
-        "dxcc_code": "GM",
-        "timestamp": 1796583336000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
