@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-06T16:03:03Z",
+  "timestamp": "2026-12-06T16:13:03Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,58 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "PA1T",
+        "grid": "JO33",
+        "band": null,
+        "freq": 14.075291,
+        "db": -18,
+        "dxcc": "Netherlands",
+        "dxcc_code": "PA",
+        "timestamp": 1796573416000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "G3YQA",
+        "grid": "IO93",
+        "band": null,
+        "freq": 14.0748,
+        "db": -19,
+        "dxcc": "England",
+        "dxcc_code": "G",
+        "timestamp": 1796573315000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "OZ0QF",
+        "grid": "JO46",
+        "band": null,
+        "freq": 14.074696,
+        "db": -17,
+        "dxcc": "Denmark",
+        "dxcc_code": "OZ",
+        "timestamp": 1796573106000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "RU3FM",
+        "grid": "KO85",
+        "band": null,
+        "freq": 14.075108,
+        "db": -22,
+        "dxcc": "European Russia",
+        "dxcc_code": "UA",
+        "timestamp": 1796573015000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "IZ0HQS",
@@ -207,19 +259,6 @@
         "dxcc": "Colombia",
         "dxcc_code": "HK",
         "timestamp": 1796571636000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "OZ0QF",
-        "grid": "JO46",
-        "band": null,
-        "freq": 14.074693,
-        "db": -18,
-        "dxcc": "Denmark",
-        "dxcc_code": "OZ",
-        "timestamp": 1796571241000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
