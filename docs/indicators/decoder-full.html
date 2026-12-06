@@ -1005,6 +1005,7 @@ function renderSettling(elapsed) {
    ========================================================================== */
 
 var animStart = 0;
+var phaseStartTime = 0;  // NEW: tracks current phase entry time
 var animPhase = 0;
 var formationDuration = CONFIG.animation.formationDuration;
 var holdDuration = CONFIG.animation.holdDuration;
@@ -1016,17 +1017,16 @@ function updateAnimationState(timestamp) {
   /* Phase 0 -> 1: Initial idle, then formation begins */
   if (animPhase === 0 && elapsed > CONFIG.animation.formationDelay) {
     animPhase = 1;
-    animStart = timestamp;
+    phaseStartTime = timestamp;  // <-- Use phaseStartTime, not animStart
   }
 
-  /* Phase 1: Formation — particles flow in, wispy grey → dark black */
+  /* Phase 1: Formation */
   if (animPhase === 1) {
-    var progress = Math.min(1, Math.max(0, elapsed / formationDuration));
+    var progress = Math.min(1, Math.max(0, (timestamp - phaseStartTime) / formationDuration));
     updateParticles(elapsed, progress);
     renderParticles();
     
     if (progress >= 1.0) {
-      /* Force all particles to their targets so the hold phase looks clean */
       for (var i = 0; i < particles.length; i++) {
         var p = particles[i];
         if (p.delay < 1.0) {
@@ -1038,23 +1038,24 @@ function updateAnimationState(timestamp) {
         }
       }
       animPhase = 2;
-      animStart = timestamp;
+      phaseStartTime = timestamp;  // <-- Track phase entry
     }
   }
 
-  /* Phase 2: Hold — logogram sits in final form, subtle oscillation */
+  /* Phase 2: Hold */
   if (animPhase === 2) {
-    var holdElapsed = timestamp - animStart;
+    var holdElapsed = timestamp - phaseStartTime;
     updateParticles(elapsed, 1.0);
     renderSettling(elapsed);
     renderParticles();
     if (holdElapsed > holdDuration) {
       animPhase = 3;
+      phaseStartTime = timestamp;
       onAnimationComplete();
     }
   }
 
-  /* Phase 3: Complete — maintain subtle oscillation, countdown active */
+  /* Phase 3: Complete — maintain oscillation, countdown active */
   if (animPhase === 3) {
     updateParticles(elapsed, 1.0);
     renderSettling(elapsed);
