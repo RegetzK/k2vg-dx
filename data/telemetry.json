@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-06T19:13:02Z",
+  "timestamp": "2026-12-06T19:23:02Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,58 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "HK1CGB",
+        "grid": "FK20",
+        "band": null,
+        "freq": 14.075503,
+        "db": -17,
+        "dxcc": "Colombia",
+        "dxcc_code": "HK",
+        "timestamp": 1796584926000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "GW4RDW",
+        "grid": "IO81",
+        "band": null,
+        "freq": 14.075322,
+        "db": -20,
+        "dxcc": "Wales",
+        "dxcc_code": "GW",
+        "timestamp": 1796584836000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "F6DZU",
+        "grid": "IN94",
+        "band": null,
+        "freq": 14.074869,
+        "db": -20,
+        "dxcc": "France",
+        "dxcc_code": "F",
+        "timestamp": 1796584746000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "EI3KE",
+        "grid": "IO63",
+        "band": null,
+        "freq": 14.075602,
+        "db": -22,
+        "dxcc": "Ireland",
+        "dxcc_code": "EI",
+        "timestamp": 1796584446000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "RU3FM",
@@ -173,19 +225,6 @@
         "lore": false
       },
       {
-        "call": "F6DZU",
-        "grid": "IN94",
-        "band": null,
-        "freq": 14.074869,
-        "db": -20,
-        "dxcc": "France",
-        "dxcc_code": "F",
-        "timestamp": 1796583546000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "OM3DX",
         "grid": "KN08",
         "band": null,
@@ -207,19 +246,6 @@
         "dxcc": "Latvia",
         "dxcc_code": "YL",
         "timestamp": 1796583416000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "HK1CGB",
-        "grid": "FK20",
-        "band": null,
-        "freq": 14.075506,
-        "db": -18,
-        "dxcc": "Colombia",
-        "dxcc_code": "HK",
-        "timestamp": 1796583361000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
