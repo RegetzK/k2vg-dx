@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-06T20:33:03Z",
+  "timestamp": "2026-12-06T20:43:02Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,58 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "MM0JTV",
+        "grid": "IO75",
+        "band": null,
+        "freq": 0.0,
+        "db": -23,
+        "dxcc": "Scotland",
+        "dxcc_code": "GM",
+        "timestamp": 1796589186000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "HK3ZM",
+        "grid": "FJ24",
+        "band": null,
+        "freq": 0.0,
+        "db": -20,
+        "dxcc": "Colombia",
+        "dxcc_code": "HK",
+        "timestamp": 1796589163000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "HK4GSO",
+        "grid": "FJ26",
+        "band": null,
+        "freq": 0.0,
+        "db": -21,
+        "dxcc": "Colombia",
+        "dxcc_code": "HK",
+        "timestamp": 1796589155000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "LA0HY",
+        "grid": "JO59",
+        "band": null,
+        "freq": 0.0,
+        "db": -17,
+        "dxcc": "Norway",
+        "dxcc_code": "LA",
+        "timestamp": 1796589072000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "PA1GUZ",
@@ -264,32 +316,6 @@
         "lore": false
       },
       {
-        "call": "LA0HY",
-        "grid": "EL97",
-        "band": null,
-        "freq": 0.0,
-        "db": -23,
-        "dxcc": "",
-        "dxcc_code": "",
-        "timestamp": 1796587641000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "HK4GSO",
-        "grid": "FJ26",
-        "band": null,
-        "freq": 0.0,
-        "db": -23,
-        "dxcc": "Colombia",
-        "dxcc_code": "HK",
-        "timestamp": 1796587391000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "PY3SC",
         "grid": "GG30",
         "band": null,
@@ -324,32 +350,6 @@
         "dxcc": "European Russia",
         "dxcc_code": "UA",
         "timestamp": 1796586186000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "MW3FLI",
-        "grid": "IO83",
-        "band": null,
-        "freq": 0.0,
-        "db": -21,
-        "dxcc": "Wales",
-        "dxcc_code": "GW",
-        "timestamp": 1796585845000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "PC2K",
-        "grid": "JO22",
-        "band": null,
-        "freq": 14.075459,
-        "db": -15,
-        "dxcc": "Netherlands",
-        "dxcc_code": "PA",
-        "timestamp": 1796585616000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
