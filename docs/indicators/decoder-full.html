@@ -247,7 +247,7 @@ function simplex2(xin, yin) {
   var i1, j1;
   if (x0 > y0) { i1 = 1; j1 = 0; }
   else if (x0 < y0) { i1 = 0; j1 = 1; }
-  else { i1 = 0.5; j1 = 0.5; }
+  else { i1 = 0; j1 = 1; }
   var x1 = x0 - i1 + G2;
   var y1 = y0 - j1 + G2;
   var x2 = x0 - 1.0 + 2.0 * G2;
