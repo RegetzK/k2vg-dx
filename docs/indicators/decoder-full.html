@@ -1000,21 +1000,9 @@ function updateAnimationState(timestamp) {
     updateParticles(elapsed, progress);
     renderParticles();
 
-    /* Reliable arrival check: use a broader sample and lower threshold */
-    var allArrived = true;
-    var sampleCount = Math.max(1, Math.floor(particles.length / 20));
-    var checked = 0;
-    for (var i = 0; i < particles.length && checked < sampleCount; i++) {
-      var p = particles[i];
-      if (p.delay < progress + 0.1) {
-        checked++;
-        if (!p.arrived && p.type !== 'trail') {
-          allArrived = false;
-          break;
-        }
-      }
-    }
-    if (allArrived && checked >= Math.min(10, sampleCount)) {
+    /* Force-transition after the formation duration elapses, regardless
+       of individual particle arrival. This prevents the stall. */
+    if (progress >= 1.0) {
       animPhase = 2;
       animStart = timestamp;
     }
