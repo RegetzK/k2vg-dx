@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-06T16:23:04Z",
+  "timestamp": "2026-12-06T16:33:03Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,58 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "F6DYY",
+        "grid": "JN07",
+        "band": null,
+        "freq": 14.075676,
+        "db": -19,
+        "dxcc": "France",
+        "dxcc_code": "F",
+        "timestamp": 1796574486000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "F8ARK",
+        "grid": "IN94",
+        "band": null,
+        "freq": 14.07691,
+        "db": -16,
+        "dxcc": "France",
+        "dxcc_code": "F",
+        "timestamp": 1796574388000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "OH1LXF",
+        "grid": "KP20",
+        "band": null,
+        "freq": 14.075689,
+        "db": -21,
+        "dxcc": "Finland",
+        "dxcc_code": "OH",
+        "timestamp": 1796574110000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "LY2TS",
+        "grid": "KO05",
+        "band": null,
+        "freq": 14.075718,
+        "db": -22,
+        "dxcc": "Lithuania",
+        "dxcc_code": "LY",
+        "timestamp": 1796574066000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "GW4RDW",
@@ -246,19 +298,6 @@
         "dxcc": "France",
         "dxcc_code": "F",
         "timestamp": 1796572446000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "OH1LXF",
-        "grid": "KP20",
-        "band": null,
-        "freq": 14.075689,
-        "db": -21,
-        "dxcc": "Finland",
-        "dxcc_code": "OH",
-        "timestamp": 1796572161000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
