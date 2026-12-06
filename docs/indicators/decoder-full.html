@@ -38,6 +38,31 @@ body {
   font-family: 'Courier New', Courier, monospace;
 }
 
+/* ---- STATIC FOG ---- */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::before {
+  background:
+    radial-gradient(ellipse at 25% 30%, rgb(220 227 225 / 35%), transparent 48%),
+    radial-gradient(ellipse at 75% 65%, rgb(49 67 72 / 18%), transparent 52%);
+  filter: blur(25px);
+}
+
+body::after {
+  background: linear-gradient(
+    180deg,
+    rgb(220 228 225 / 10%),
+    rgb(50 67 71 / 15%)
+  );
+}
+
 /* ---- MAIN CANVAS ---- */
 canvas#logogramCanvas {
   display: block;
