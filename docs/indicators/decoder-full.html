@@ -401,7 +401,7 @@ function applyDepthOfField() {
     var depthFactor = 1.0 - (normalizedDist * 0.12);
     if (p.type === 'edge') depthFactor *= 0.92;
     if (p.type === 'trail') depthFactor *= 0.82;
-    p.alpha = p.targetAlpha * depthFactor;
+    p.alpha *= depthFactor;   
   }
 }
 
@@ -683,7 +683,13 @@ function initParticle(p, idx, total) {
   }
   p.theta = theta;
 
-  /* ---- TARGET POSITION ON TRACE ---- */
+  /* ---- START POSITION: scattered outside the logogram ---- */
+  var startAngle = Math.random() * Math.PI * 2;
+  var startDist = maxR * (1.5 + Math.random() * 1.5);
+  p.x = cx + Math.cos(startAngle) * startDist;
+  p.y = cy + Math.sin(startAngle) * startDist;
+
+  /* ---- TARGET POSITION ON TRACE ---- */   
   var trace = traceTarget(theta, shapeParams);
   
   /* Radial offset: particles cluster along the trace width */
