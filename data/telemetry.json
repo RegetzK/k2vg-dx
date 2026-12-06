@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-06T15:53:03Z",
+  "timestamp": "2026-12-06T16:03:03Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,71 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "IZ0HQS",
+        "grid": "JN61",
+        "band": null,
+        "freq": 14.076365,
+        "db": -16,
+        "dxcc": "Italy",
+        "dxcc_code": "I",
+        "timestamp": 1796572843000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "SP8WB",
+        "grid": "KO00",
+        "band": null,
+        "freq": 14.074742,
+        "db": -22,
+        "dxcc": "Poland",
+        "dxcc_code": "SP",
+        "timestamp": 1796572717000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "HK4GSO",
+        "grid": "FJ26",
+        "band": null,
+        "freq": 14.076068,
+        "db": -22,
+        "dxcc": "Colombia",
+        "dxcc_code": "HK",
+        "timestamp": 1796572661000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "PA1GUZ",
+        "grid": "JO22",
+        "band": null,
+        "freq": 14.07528,
+        "db": -23,
+        "dxcc": "Netherlands",
+        "dxcc_code": "PA",
+        "timestamp": 1796572566000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "F6DZU",
+        "grid": "IN94",
+        "band": null,
+        "freq": 14.074869,
+        "db": -17,
+        "dxcc": "France",
+        "dxcc_code": "F",
+        "timestamp": 1796572446000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "OZ1KZX",
@@ -147,32 +212,6 @@
         "lore": false
       },
       {
-        "call": "IZ0HQS",
-        "grid": "JN61",
-        "band": null,
-        "freq": 14.076365,
-        "db": -15,
-        "dxcc": "Italy",
-        "dxcc_code": "I",
-        "timestamp": 1796571613000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "SP8WB",
-        "grid": "KO00",
-        "band": null,
-        "freq": 14.074739,
-        "db": -22,
-        "dxcc": "Poland",
-        "dxcc_code": "SP",
-        "timestamp": 1796571516000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "OZ0QF",
         "grid": "JO46",
         "band": null,
@@ -212,19 +251,6 @@
         "lore": false
       },
       {
-        "call": "PA1GUZ",
-        "grid": "JO22",
-        "band": null,
-        "freq": 14.07528,
-        "db": -17,
-        "dxcc": "Netherlands",
-        "dxcc_code": "PA",
-        "timestamp": 1796570496000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "TA2WTA",
         "grid": "KN41",
         "band": null,
@@ -246,19 +272,6 @@
         "dxcc": "Latvia",
         "dxcc_code": "YL",
         "timestamp": 1796570053000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "F6DZU",
-        "grid": "IN94",
-        "band": null,
-        "freq": 14.074605,
-        "db": -18,
-        "dxcc": "France",
-        "dxcc_code": "F",
-        "timestamp": 1796569288000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
