@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:#0066cc;
+  width:100%;height:100vh;
+  overflow:hidden;
+  font-family:'Century Gothic','AppleGothic','Futura',sans-serif;
+  cursor:pointer;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.indicator{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  width:100%;height:100vh;padding:9px 5px;text-align:center;
+}
+.ind-label{
+  font-size:8px;font-weight:bold;letter-spacing:1px;line-height:1;
+  margin-bottom:2px;text-transform:uppercase;color:#fff;
+}
+.ind-value{
+  font-family:monospace;font-size:14px;font-weight:bold;letter-spacing:1px;
+  line-height:1;color:#fff;
+  overflow:hidden;width:100%;position:relative;height:1.2em;
+}
+.ind-marquee{
+  display:inline-block;white-space:nowrap;
+  animation:indScroll 8s linear infinite;
+}
+@keyframes indScroll{
+  0%{transform:translateX(100%)}
+  100%{transform:translateX(-100%)}
+}
+.ind-marquee.reverse{
+  animation:indScrollR 8s linear infinite;
+}
+@keyframes indScrollR{
+  0%{transform:translateX(-100%)}
+  100%{transform:translateX(100%)}
+}
+.ind-marquee.bounce{
+  animation:indBounce 3s ease-in-out infinite alternate;
+}
+@keyframes indBounce{
+  0%{transform:translateX(100%)}
+  100%{transform:translateX(-100%)}
+}
+.ind-marquee.pulse{
+  animation:indPulse 0.6s ease-in-out infinite alternate;
+}
+@keyframes indPulse{
+  0%{opacity:1}
+  100%{opacity:0.3}
+}
+/* === LOGOGRAM OVERLAY === */
+.logo-overlay{
+  position:fixed;inset:0;z-index:9999;
+  background:#000;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity 0.3s;
+  pointer-events:none;
+}
+.logo-overlay.show{opacity:1}
+.logo-svg{width:120px;height:120px}
+.logo-circle{
+  fill:none;stroke:#fff;stroke-width:3;
+  stroke-dasharray:377;stroke-dashoffset:377;
+}
+.logo-line{
+  fill:none;stroke:#fff;stroke-width:3;
+  stroke-dasharray:160;stroke-dashoffset:160;
+}
+.logo-tick{
+  fill:none;stroke:#fff;stroke-width:3;
+  stroke-dasharray:30;stroke-dashoffset:30;
+}
+/* Time-stop: freeze all animations on body */
+body.frozen *{animation-play-state:paused !important}
+</style>
+</head>
+<body>
+<div class="indicator" id="ind">
+  <div class="ind-label">QUANTUM DECODER</div>
+  <div class="ind-value">
+    <span class="ind-marquee" id="mq">Dif-tor heh smusma! &bull; NuqneH! &bull; Aloha! &bull; Willkommen! &bull; Merhaba! &bull; Witamy! &bull; &iexcl;Bienvenidos!</span>
+  </div>
+</div>
+
+<div class="logo-overlay" id="logoOv">
+  <svg class="logo-svg" viewBox="0 0 120 120">
+    <circle class="logo-circle" id="lgC" cx="60" cy="60" r="50"/>
+    <line class="logo-line" id="lgL" x1="0" y1="60" x2="120" y2="60"/>
+    <line class="logo-tick" id="lgT" x1="60" y1="20" x2="60" y2="42"/>
+  </svg>
+</div>   
