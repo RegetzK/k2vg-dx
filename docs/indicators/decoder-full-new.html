@@ -129,6 +129,14 @@ canvas#logogramCanvas {
 </div>
 
 <script>
+console.log("K2VG script entered");
+window.addEventListener("error", function (e) {
+  console.error("[K2VG] window error:", e.message, e.filename, e.lineno, e.error);
+});
+
+window.addEventListener("unhandledrejection", function (e) {
+  console.error("[K2VG] unhandled rejection:", e.reason);
+});
 (function(){
 'use strict';
 
@@ -1110,16 +1118,20 @@ function setAnimationCompleteCallback(callback) {
    ========================================================================== */
 
 var done = false;
+var loggedFirstFrame = false;
 
 function mainLoop(timestamp) {
-  if (!done) {
-    updateAnimationState(timestamp);
-  console.log('[K2VG] Canvas:', W, 'x', H, 'DPR:', DPR);
-  console.log('[K2VG] Particles:', PARTICLE_COUNT);
-  console.log('[K2VG] Shape:', familyType);
+  if (done) return;
+
+  if (!loggedFirstFrame) {
+    console.log("[K2VG] first animation frame:", timestamp);
+    loggedFirstFrame = true;
+  }
+
+  updateAnimationState(timestamp);
   requestAnimationFrame(mainLoop);
 }
-}   
+
 /* ==========================================================================
    NAVIGATION AND COUNTDOWN SYSTEM
    ========================================================================== */
@@ -1344,12 +1356,26 @@ window.addEventListener('beforeunload', function() {
    ========================================================================== */
 
 function initialize() {
+  console.log("[K2VG] initialize entered");
+
   resizeCanvas();
+  console.log(
+    "[K2VG] canvas resized:",
+    canvas.width,
+    canvas.height,
+    canvas.style.width,
+    canvas.style.height
+  );
+
   seedNoise(Date.now() % 100000);
   shapeParams = generateShapeParams();
   createParticles();
+  console.log("[K2VG] particles created:", particles.length, "shape:", familyType);
+
   initBloomCanvas();
   initNoiseOverlay();
+  console.log("[K2VG] effects initialized");
+
   /* Audio after short delay for browser autoplay policy */
   setTimeout(function() {
     playSubBassThump();
@@ -1357,17 +1383,33 @@ function initialize() {
       playSecondThump();
     }, 400);
   }, 200);
+
   requestAnimationFrame(mainLoop);
+  console.log("[K2VG] animation frame requested");
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', function() {
-    if (checkCanvasSupport()) initialize();
-    else document.body.innerHTML = '<div style="color:#fff;font-family:monospace;text-align:center;padding:40px"><p>LOGOGRAM ENGINE UNAVAILABLE</p><p style="font-size:10px;color:#666;margin-top:20px">Canvas 2D context not supported on this device.</p></div>';
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", function() {
+    if (checkCanvasSupport()) {
+      initialize();
+    } else {
+      document.body.innerHTML =
+        '<div style="color:#fff;font-family:monospace;text-align:center;padding:40px">' +
+        '<p>LOGOGRAM ENGINE UNAVAILABLE</p>' +
+        '<p style="font-size:10px;color:#666;margin-top:20px">' +
+        'Canvas 2D context not supported on this device.</p></div>';
+    }
   });
 } else {
-  if (checkCanvasSupport()) initialize();
-  else document.body.innerHTML = '<div style="color:#fff;font-family:monospace;text-align:center;padding:40px"><p>LOGOGRAM ENGINE UNAVAILABLE</p><p style="font-size:10px;color:#666;margin-top:20px">Canvas 2D context not supported on this device.</p></div>';
+  if (checkCanvasSupport()) {
+    initialize();
+  } else {
+    document.body.innerHTML =
+      '<div style="color:#fff;font-family:monospace;text-align:center;padding:40px">' +
+      '<p>LOGOGRAM ENGINE UNAVAILABLE</p>' +
+      '<p style="font-size:10px;color:#666;margin-top:20px">' +
+      'Canvas 2D context not supported on this device.</p></div>';
+  }
 }
 
-})(); // End IIFE   
+})(); // End IIFE
