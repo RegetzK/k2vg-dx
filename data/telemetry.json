@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-08T10:43:02Z",
+  "timestamp": "2026-12-08T10:53:03Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,19 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "EX7DY",
+        "grid": "MN72",
+        "band": null,
+        "freq": 10.137552,
+        "db": -10,
+        "dxcc": "Kyrgyzstan",
+        "dxcc_code": "EX",
+        "timestamp": 1796726847000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "ZS5HV",
