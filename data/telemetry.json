@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-08T10:33:03Z",
+  "timestamp": "2026-12-08T10:43:02Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,19 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "ZS5HV",
+        "grid": "KF59",
+        "band": null,
+        "freq": 10.136716,
+        "db": -7,
+        "dxcc": "South Africa",
+        "dxcc_code": "ZS",
+        "timestamp": 1796724852000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       }
     ]
   }
