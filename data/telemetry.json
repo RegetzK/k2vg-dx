@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-08T09:03:02Z",
+  "timestamp": "2026-12-08T09:13:08Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -13,7 +13,7 @@
     "flare_risk": "N/A"
   },
   "telemetry": {
-    "status": "DEGRADED",
+    "status": "ONLINE",
     "dx_tracks": [
       {
         "call": "NCC-1701",
