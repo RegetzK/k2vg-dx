@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-08T09:43:11Z",
+  "timestamp": "2026-12-08T09:53:03Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -173,11 +173,11 @@
         "lore": false
       },
       {
-        "call": "N7OR",
-        "grid": "CN85",
+        "call": "KG0D",
+        "grid": "CN88",
         "band": null,
-        "freq": 7.075698,
-        "db": -14,
+        "freq": 7.0757,
+        "db": -4,
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1796722125000,
@@ -186,11 +186,11 @@
         "lore": false
       },
       {
-        "call": "KG0D",
-        "grid": "CN88",
+        "call": "N7OR",
+        "grid": "CN85",
         "band": null,
-        "freq": 7.0757,
-        "db": -4,
+        "freq": 7.075698,
+        "db": -14,
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1796722125000,
@@ -225,11 +225,11 @@
         "lore": false
       },
       {
-        "call": "K3FEF",
-        "grid": "FN21",
+        "call": "NB3A",
+        "grid": "FM18",
         "band": null,
-        "freq": 7.075699,
-        "db": -18,
+        "freq": 7.075698,
+        "db": -15,
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1796722095000,
@@ -238,11 +238,11 @@
         "lore": false
       },
       {
-        "call": "NB3A",
-        "grid": "FM18",
+        "call": "K3FEF",
+        "grid": "FN21",
         "band": null,
-        "freq": 7.075698,
-        "db": -15,
+        "freq": 7.075699,
+        "db": -18,
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1796722095000,
@@ -381,19 +381,6 @@
         "lore": false
       },
       {
-        "call": "NI7O",
-        "grid": "CN87",
-        "band": null,
-        "freq": 7.075699,
-        "db": -9,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1796722005000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "KC0KVR",
         "grid": "EM48",
         "band": null,
@@ -425,6 +412,19 @@
         "band": null,
         "freq": 7.075714,
         "db": -17,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1796722005000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "NI7O",
+        "grid": "CN87",
+        "band": null,
+        "freq": 7.075699,
+        "db": -9,
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1796722005000,
