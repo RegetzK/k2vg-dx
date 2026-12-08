@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-08T11:23:02Z",
+  "timestamp": "2026-12-08T11:33:02Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -13,7 +13,7 @@
     "flare_risk": "N/A"
   },
   "telemetry": {
-    "status": "ONLINE",
+    "status": "DEGRADED",
     "dx_tracks": [
       {
         "call": "NCC-1701",
@@ -54,19 +54,6 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
-      },
-      {
-        "call": "EX7DY",
-        "grid": "MN72",
-        "band": null,
-        "freq": 10.137552,
-        "db": -10,
-        "dxcc": "Kyrgyzstan",
-        "dxcc_code": "EX",
-        "timestamp": 1796726847000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
       }
     ]
   }
