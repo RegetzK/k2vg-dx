@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920,height=1080,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>BETA FIVE — Heptapod Logogram Terminal</title>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#4a4a4a;font-family:'Courier New',Courier,monospace}
+canvas#main{display:block;width:100%;height:100%;position:absolute;top:0;left:0}
+canvas#vapor{display:block;width:100%;height:100%;position:absolute;top:0;left:0;mix-blend-mode:screen;opacity:0.6}
+.vignette{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2;
+  background:radial-gradient(ellipse at center,transparent 45%,rgba(20,20,20,0.7) 100%)}
+.overlay{position:fixed;bottom:10%;left:0;width:100%;text-align:center;z-index:10;
+  display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none}
+.prompt{color:#ffffff;font-size:clamp(11px,2.2vw,18px);letter-spacing:3px;
+  text-transform:uppercase;cursor:pointer;opacity:0;transition:opacity 1.2s ease;
+  text-shadow:0 0 12px rgba(255,255,255,0.15);padding:12px 24px;pointer-events:auto}
+.prompt.visible{opacity:1}
+.prompt:active{opacity:0.5}
+.countdown{color:#888888;font-size:clamp(10px,1.8vw,14px);letter-spacing:2px;
+  text-transform:uppercase;opacity:0;transition:opacity 1s ease}
+.countdown.visible{opacity:1}
+</style>
+</head>
+<body>
+<canvas id="main"></canvas>
+<canvas id="vapor"></canvas>
+<div class="vignette"></div>
+<div class="overlay">
+  <div class="prompt" id="prompt">TAP TO RETURN TO BETA FIVE COMM-STATION</div>
+  <div class="countdown" id="countdown"></div>
+</div>
+<script>
+/* ================================================================
+   BETA FIVE — Heptapod Logogram Rendering Engine
+   Arrival (2016) film-authentic ink-blot logogram animation
+   Pure Canvas 2D — no external dependencies
+   ================================================================ */
+
+// ===== USER-ADJUSTABLE CONFIGURATION =====
+var CONFIG = {
+  FORMATION_DURATION: 5000,
+  DISPLAY_DURATION: 5000,
+  GAP_RATIO: 0.10,
+  VAPOR_INTENSITY: 0.50,
+  WISPINESS: 0.30,
+  FUZZINESS: 0.20,
+  COLOR_VARIATION: 0.15,
+  TENDRIL_COUNT: 12,
+  POINT_COMPLEXITY: 8,
+  AUTO_RETURN_TO_QRZ: true,
+  QRZ_URL: 'https://www.qrz.com/db/K2VG',
+  BG_COLOR: '#4a4a4a',
+  LOGO_MIN_COLOR: '#080808',
+  LOGO_MAX_COLOR: '#3a3a3a',
+  VAPOR_COLOR: 'rgba(100,100,105,'
+};
+
+// ===== SEEDED PRNG (mulberry32) =====
+function mulberry32(a) {
+  return function() {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  }
+}
+
+// ===== TEXT → SEED =====
+function textToHash(str) {
+  var h = 0;
+  for (var i = 0; i < str.length; i++) {
+    h = ((h << 5) - h) + str.charCodeAt(i);
+    h |= 0;
+  }
+  return Math.abs(h);
+}
+
+// ===== SIMPLEX-LIKE 2D NOISE (fast, sufficient) =====
+var Noise = (function() {
+  var perm = new Uint8Array(512);
+  var grad3 = [[1,1],[−1,1],[1,−1],[−1,−1],[1,0],[−1,0],[0,1],[0,−1]];
+  function seed(s) {
+    var p = new Uint8Array(256);
+    for (var i = 0; i < 256; i++) p[i] = i;
+    for (var i = 255; i > 0; i--) {
+      s = (s * 16807 + 0) % 2147483647;
+      var j = s % (i + 1);
+      var tmp = p[i]; p[i] = p[j]; p[j] = tmp;
+    }
+    for (var i = 0; i < 512; i++) perm[i] = p[i & 255];
+  }
+  function dot2(gi, x, y) {
+    var g = grad3[gi % 8];
+    return g[0]*x + g[1]*y;
+  }
+  function noise2D(x, y) {
+    var F2 = 0.5*(Math.sqrt(3)-1);
+    var G2 = (3-Math.sqrt(3))/6;
+    var s = (x+y)*F2;
+    var i = Math.floor(x+s), j = Math.floor(y+s);
+    var t = (i+j)*G2;
+    var X0 = i-t, Y0 = j-t;
+    var x0 = x-X0, y0 = y-Y0;
+    var i1, j1;
+    if (x0>y0) { i1=1; j1=0; } else { i1=0; j1=1; }
+    var x1=x0-i1+G2, y1=y0-j1+G2;
+    var x2=x0-1+2*G2, y2=y0-1+2*G2;
+    var ii=i&255, jj=j&255;
+    var gi0=perm[ii+perm[jj]]%8;
+    var gi1=perm[ii+i1+perm[jj+j1]]%8;
+    var gi2=perm[ii+1+perm[jj+1]]%8;
+    var n0=0, n1=0, n2=0;
+    var t0=0.5-x0*x0-y0*y0;
+    if (t0>=0){t0*=t0; n0=t0*t0*dot2(gi0,x0,y0);}
+    var t1=0.5-x1*x1-y1*y1;
+    if (t1>=0){t1*=t1; n1=t1*t1*dot2(gi1,x1,y1);}
+    var t2=0.5-x2*x2-y2*y2;
+    if (t2>=0){t2*=t2; n2=t2*t2*dot2(gi2,x2,y2);}
+    return 70*(n0+n1+n2);
+  }
+  return { seed:seed, noise2D:noise2D };
+})();
+
+// ===== COLOR UTILITIES =====
+function hexToRgb(hex) {
+  return [parseInt(hex.slice(1,3),16), parseInt(hex.slice(3,5),16), parseInt(hex.slice(5,7),16)];
+}
+function rgbToHex(r,g,b) {
+  return '#'+[r,g,b].map(function(c){
+    var h = Math.max(0,Math.min(255,Math.round(c))).toString(16);
+    return h.length===1?'0'+h:h;
+  }).join('');
+}
+function lerpColor(hexA, hexB, t) {
+  var a=hexToRgb(hexA), b=hexToRgb(hexB);
+  return rgbToHex(
+    a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t
+  );
+}
+function getLogogramColor(rng, fuzziness) {
+  var t = rng();
+  var stops = [0, 0.15, 0.3, 0.5, 0.7, 0.85, 1.0];
+  var minC = hexToRgb(CONFIG.LOGO_MIN_COLOR);
+  var maxC = hexToRgb(CONFIG.LOGO_MAX_COLOR);
+  var variation = CONFIG.COLOR_VARIATION;
+  for (var i = 0; i < stops.length-1; i++) {
+    if (t >= stops[i] && t <= stops[i+1]) {
+      var lt = (t-stops[i])/(stops[i+1]-stops[i]);
+      lt += (rng()-0.5)*fuzziness*0.3;
+      lt = Math.max(0,Math.min(1,lt));
+      return rgbToHex(
+        minC[0]+(maxC[0]-minC[0])*lt+(rng()-0.5)*variation*40,
+        minC[1]+(maxC[1]-minC[1])*lt+(rng()-0.5)*variation*40,
+        minC[2]+(maxC[2]-minC[2])*lt+(rng()-0.5)*variation*40
+      );
+    }
+  }
+  return rgbToHex(minC[0]+(maxC[0]-minC[0])*t, minC[1]+(maxC[1]-minC[1])*t, minC[2]+(maxC[2]-minC[2])*t);
+}
+// ===== LOGOGRAM PATH GENERATOR =====
+// Generates the complete logogram as a set of canvas drawing commands
+function generateLogogram(seed) {
+  Noise.seed(seed);
+  var rng = mulberry32(seed);
+  var tendrilCount = CONFIG.TENDRIL_COUNT + Math.floor(rng()*6);
+  var pointComplexity = CONFIG.POINT_COMPLEXITY + Math.floor(rng()*5);
+  var hasGap = rng() < CONFIG.GAP_RATIO;
+  var gapAngle = rng()*Math.PI*2;
+  var gapWidth = 0.08 + rng()*0.12;
+  var radius = Math.min(window.innerWidth, window.innerHeight)*(0.16+rng()*0.10);
+  var cx = window.innerWidth/2 + (rng()-0.5)*window.innerWidth*0.08;
+  var cy = window.innerHeight/2 + (rng()-0.5)*window.innerHeight*0.08;
+
+  // Build main ring path: array of {angle, radius} with noise displacement
+  var ringSegments = pointComplexity * 8;
+  var ringPath = [];
+  for (var i = 0; i < ringSegments; i++) {
+    var angle = (i / ringSegments) * Math.PI * 2;
+    // Check if this segment falls in the gap
+    if (hasGap) {
+      var diff = Math.abs(((angle - gapAngle + Math.PI) % (Math.PI*2)) - Math.PI);
+      if (diff < gapWidth) continue;
+    }
+    // Noise-based radius perturbation for organic fuzziness
+    var noiseScale = 0.8 + rng()*0.4;
+    var noiseVal = Noise.noise2D(Math.cos(angle)*noiseScale, Math.sin(angle)*noiseScale);
+    var radiusPerturb = radius + noiseVal * radius * CONFIG.FUZZINESS * 0.5;
+    ringPath.push({ angle: angle, radius: radiusPerturb, fuzziness: CONFIG.FUZZINESS });
+  }
+
+  // Build tendril sub-paths
+  var tendrilPaths = [];
+  for (var t = 0; t < tendrilCount; t++) {
+    var tAngle = (t / tendrilCount) * Math.PI * 2;
+    if (hasGap) {
+      var diff = Math.abs(((tAngle - gapAngle + Math.PI) % (Math.PI*2)) - Math.PI);
+      if (diff < gapWidth + 0.05) continue;
+    }
+    var baseR = radius * (0.95 + rng()*0.15);
+    var bx = cx + Math.cos(tAngle)*baseR;
+    var by = cy + Math.sin(tAngle)*baseR;
+    var trailLen = 25 + rng()*70 + CONFIG.WISPINESS*80;
+    var trailSegs = 5 + Math.floor(rng()*6);
+    var segLen = trailLen / trailSegs;
+    var curX = bx, curY = by;
+    var curAngle = tAngle + (rng()-0.5)*1.0;
+    var trail = [];
+    for (var s = 0; s < trailSegs; s++) {
+      var newAngle = curAngle + (rng()-0.5)*1.4*(1+CONFIG.WISPINESS);
+      var dx = Math.cos(newAngle)*segLen*(0.4+rng()*0.6);
+      var dy = Math.sin(newAngle)*segLen*(0.4+rng()*0.6);
+      curX += dx; curY += dy;
+      curAngle = newAngle;
+      trail.push({ x:curX, y:curY, fuzziness: CONFIG.FUZZINESS*(0.5+rng()*0.5) });
+    }
+    if (trail.length > 1) tendrilPaths.push(trail);
+  }
+
+  // Build internal wisps (subtle inner structure)
+  var wispCount = Math.floor(6 + rng()*12*(1+CONFIG.WISPINESS));
+  var innerWisps = [];
+  for (var w = 0; w < wispCount; w++) {
+    var wAngle = rng()*Math.PI*2;
+    var wR = rng()*radius*0.65;
+    var wStartX = cx + Math.cos(wAngle)*wR;
+    var wStartY = cy + Math.sin(wAngle)*wR;
+    var wLen = 15 + rng()*40;
+    var wSegs = 3 + Math.floor(rng()*4);
+    var wSegLen = wLen / wSegs;
+    var wCurX = wStartX, wCurY = wStartY;
+    var wAngle2 = wAngle + (rng()-0.5)*2;
+    var wisp = [];
+    for (var ws = 0; ws < wSegs; ws++) {
+      wAngle2 += (rng()-0.5)*1.5;
+      wCurX += Math.cos(wAngle2)*wSegLen*(0.3+rng()*0.7);
+      wCurY += Math.sin(wAngle2)*wSegLen*(0.3+rng()*0.7);
+      wisp.push({ x:wCurX, y:wCurY });
+    }
+    if (wisp.length > 1) innerWisps.push(wisp);
+  }
+
+  return {
+    ringPath: ringPath,
+    tendrilPaths: tendrilPaths,
+    innerWisps: innerWisps,
+    cx: cx, cy: cy,
+    radius: radius,
+    hasGap: hasGap,
+    gapAngle: gapAngle,
+    gapWidth: gapWidth,
+    seed: seed
+  };
+}
+// ===== CANVAS SETUP =====
+var mainCanvas = document.getElementById('main');
+var mainCtx = mainCanvas.getContext('2d');
+var vaporCanvas = document.getElementById('vapor');
+var vaporCtx = vaporCanvas.getContext('2d');
+var W, H, cx, cy;
+
+function resize() {
+  W = mainCanvas.width = vaporCanvas.width = window.innerWidth;
+  H = mainCanvas.height = vaporCanvas.height = window.innerHeight;
+  cx = W/2; cy = H/2;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ===== INK BRUSH RENDERER =====
+// Draws a single "brush stroke" segment with radial gradient bleed
+function drawBrushSegment(ctx, x1, y1, x2, y2, color, thickness, fuzziness, alpha) {
+  var dx = x2-x1, dy = y2-y1;
+  var dist = Math.sqrt(dx*dx+dy*dy);
+  if (dist < 0.5) return;
+  var steps = Math.max(2, Math.floor(dist / 2));
+  ctx.globalAlpha = alpha;
+  for (var s = 0; s <= steps; s++) {
+    var t = s / steps;
+    var px = x1 + dx*t;
+    var py = y1 + dy*t;
+    // Noise-based fuzziness: offset the center slightly
+    var noiseOff = fuzziness * 8;
+    var nx = px + (Math.random()-0.5)*noiseOff;
+    var ny = py + (Math.random()-0.5)*noiseOff;
+    var varThickness = thickness * (0.7 + Math.random()*0.6);
+    var grad = ctx.createRadialGradient(nx, ny, 0, nx, ny, varThickness);
+    grad.addColorStop(0, color + hexAlpha(alpha * 0.9));
+    grad.addColorStop(0.4, color + hexAlpha(alpha * 0.5));
+    grad.addColorStop(1, color + '00');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(nx, ny, varThickness, 0, Math.PI*2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function hexAlpha(a) {
+  var v = Math.max(0, Math.min(255, Math.round(a*255)));
+  var h = v.toString(16);
+  return h.length===1?'0'+h:h;
+}
+
+// ===== RENDER LOGOGRAM WITH PROGRESSIVE FORMATION =====
+function renderLogogram(ctx, logogram, formationProgress, displayAlpha) {
+  var p = Math.min(1, Math.max(0, formationProgress));
+  // Ease-in-out for natural ink flow
+  var eased = p < 0.5 ? 2*p*p : 1 - Math.pow(-2*p+2,2)/2;
+  var alpha = displayAlpha;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Background
+  ctx.fillStyle = CONFIG.BG_COLOR;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle vignette fog on main canvas
+  var fogAlpha = 0.02 + CONFIG.VAPOR_INTENSITY * 0.03;
+  ctx.fillStyle = 'rgba(60,60,65,' + fogAlpha + ')';
+  ctx.fillRect(0, 0, W, H);
+
+  var rng = mulberry32(logogram.seed + 1000);
+
+  // --- Draw main ring progressively ---
+  var totalSegs = logogram.ringPath.length;
+  var drawnSegs = Math.floor(eased * totalSegs);
+
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  for (var i = 0; i < drawnSegs - 1; i++) {
+    var seg = logogram.ringPath[i];
+    var nextSeg = logogram.ringPath[i+1];
+    var x1 = logogram.cx + Math.cos(seg.angle)*seg.radius;
+    var y1 = logogram.cy + Math.sin(seg.angle)*seg.radius;
+    var x2 = logogram.cx + Math.cos(nextSeg.angle)*nextSeg.radius;
+    var y2 = logogram.cy + Math.sin(nextSeg.angle)*nextSeg.radius;
+
+    // Color varies along the path for organic feel
+    var colorT = i / totalSegs;
+    var color = lerpColor(CONFIG.LOGO_MIN_COLOR, CONFIG.LOGO_MAX_COLOR, colorT);
+    color = getLogogramColor(mulberry32(logogram.seed + i), logogram.ringPath[i].fuzziness);
+
+    // Thickness varies: thicker at start/end of ring, thinner in middle
+    var baseThick = 6 + rng()*10 + CONFIG.FUZZINESS*12;
+    var thick = baseThick * (0.8 + 0.2*Math.sin(colorT*Math.PI));
+
+    // Current alpha: strokes near the formation front are more transparent
+    var frontAlpha = (i === drawnSegs-2) ? eased * 0.7 : 1;
+    drawBrushSegment(ctx, x1, y1, x2, y2, color, thick, seg.fuzziness, alpha * frontAlpha);
+  }
+
+  // --- Draw tendrils ---
+  // Tendrils appear later in the formation (after 40%)
+  var tendrilStart = 0.4;
+  var tendrilProgress = Math.max(0, (eased - tendrilStart) / (1 - tendrilStart));
+
+  for (var tp = 0; tp < logogram.tendrilPaths.length; tp++) {
+    var trail = logogram.tendrilPaths[tp];
+    var trailSegs = trail.length;
+    var drawnTrail = Math.floor(tendrilProgress * trailSegs);
+    if (drawnTrail < 1) continue;
+
+    var color = getLogogramColor(mulberry32(logogram.seed + 500 + tp), CONFIG.FUZZINESS * 0.8);
+    var thick = 3 + rng()*6 + CONFIG.WISPINESS*8;
+
+    for (var ts = 0; ts < drawnTrail - 1; ts++) {
+      var p1 = trail[ts], p2 = trail[ts+1];
+      // Fade out toward the tip
+      var tipFade = 1 - (ts / trailSegs);
+      var frontFade = (ts === drawnTrail-2) ? tendrilProgress : 1;
+      drawBrushSegment(ctx, p1.x, p1.y, p2.x, p2.y, color, thick*tipFade, p1.fuzziness, alpha*frontFade*0.8);
+    }
+  }
+
+  // --- Draw inner wisps ---
+  var wispStart = 0.5;
+  var wispProgress = Math.max(0, (eased - wispStart) / (1 - wispStart));
+
+  for (var wp = 0; wp < logogram.innerWisps.length; wp++) {
+    var wisp = logogram.innerWisps[wp];
+    var drawnWisp = Math.floor(wispProgress * wisp.length);
+    if (drawnWisp < 1) continue;
+
+    var color = getLogogramColor(mulberry32(logogram.seed + 800 + wp), CONFIG.FUZZINESS * 0.5);
+    var thick = 2 + rng()*4;
+
+    for (var wi = 0; wi < drawnWisp - 1; wi++) {
+      var w1 = wisp[wi], w2 = wisp[wi+1];
+      var fade = 1 - (wi / wisp.length);
+      drawBrushSegment(ctx, w1.x, w1.y, w2.x, w2.y, color, thick*fade, 0.1, alpha*fade*0.5);
+    }
+  }
+}
+
+// ===== VAPOR / ATMOSPHERIC PARTICLE SYSTEM =====
+var vaporParticles = [];
+
+function initVapor(logogram) {
+  vaporParticles = [];
+  var count = Math.floor(CONFIG.VAPOR_INTENSITY * 120);
+  var rng = mulberry32(logogram.seed + 9999);
+  for (var i = 0; i < count; i++) {
+    var angle = rng()*Math.PI*2;
+    var dist = logogram.radius * (0.3 + rng()*1.8);
+    vaporParticles.push({
+      x: logogram.cx + Math.cos(angle)*dist,
+      y: logogram.cy + Math.sin(angle)*dist,
+      baseX: logogram.cx + Math.cos(angle)*dist,
+      baseY: logogram.cy + Math.sin(angle)*dist,
+      size: 20 + rng()*60,
+      speed: 0.1 + rng()*0.3,
+      phase: rng()*Math.PI*2,
+      drift: (rng()-0.5)*0.5,
+      alpha: 0.03 + rng()*0.06*CONFIG.VAPOR_INTENSITY
+    });
+  }
+}
+
+function renderVapor(ctx, time, logogram, displayAlpha) {
+  ctx.clearRect(0, 0, W, H);
+  var rng = mulberry32(logogram.seed + 7777);
+
+  for (var i = 0; i < vaporParticles.length; i++) {
+    var vp = vaporParticles[i];
+    var t = time * 0.001;
+    var wobbleX = Math.sin(t*vp.speed + vp.phase)*15*vp.drift;
+    var wobbleY = Math.cos(t*vp.speed*0.7 + vp.phase)*12*vp.drift;
+    var px = vp.baseX + wobbleX;
+    var py = vp.baseY + wobbleY;
+
+    var grad = ctx.createRadialGradient(px, py, 0, px, py, vp.size);
+    grad.addColorStop(0, CONFIG.VAPOR_COLOR + (vp.alpha*displayAlpha).toFixed(3) + ')');
+    grad.addColorStop(1, CONFIG.VAPOR_COLOR + '0.000)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(px, py, vp.size, 0, Math.PI*2);
+    ctx.fill();
+  }
+}
+// ===== STATE MACHINE =====
+var STATE = { IDLE: 0, FORMING: 1, DISPLAYING: 2, COUNTDOWN: 3 };
+var currentState = STATE.IDLE;
+var stateStartTime = 0;
+var currentLogogram = null;
+var animFrameId = null;
+var lastTime = 0;
+var escapeTimeout = null;
+
+// ===== UI ELEMENTS =====
+var promptEl = document.getElementById('prompt');
+var countdownEl = document.getElementById('countdown');
+
+// ===== RANDOM LOGOGRAM (auto-start) =====
+function startRandomLogogram() {
+  var seed = Math.floor(Math.random()*2147483647);
+  currentLogogram = generateLogogram(seed);
+  initVapor(currentLogogram);
+  beginFormationPhase();
+}
+
+function beginFormationPhase() {
+  currentState = STATE.FORMING;
+  stateStartTime = performance.now();
+  promptEl.classList.remove('visible');
+  countdownEl.classList.remove('visible');
+}
+
+function beginDisplayPhase() {
+  currentState = STATE.DISPLAYING;
+  stateStartTime = performance.now();
+}
+
+function beginCountdownPhase() {
+  currentState = STATE.COUNTDOWN;
+  stateStartTime = performance.now();
+  promptEl.textContent = 'TAP TO RETURN TO BETA FIVE COMM-STATION';
+  promptEl.classList.add('visible');
+
+  if (CONFIG.AUTO_RETURN_TO_QRZ) {
+    var remaining = CONFIG.DISPLAY_DURATION;
+    var interval = 100;
+    var countdownMs = remaining;
+    countdownEl.classList.add('visible');
+    var cdInterval = setInterval(function() {
+      countdownMs -= interval;
+      if (countdownMs <= 0) {
+        countdownMs = 0;
+        clearInterval(cdInterval);
+        countdownEl.textContent = '';
+      }
+      countdownEl.textContent = Math.ceil(countdownMs/1000) + 's';
+    }, interval);
+    escapeTimeout = setTimeout(function() {
+      window.location.href = CONFIG.QRZ_URL;
+    }, remaining);
+  }
+}
+
+promptEl.addEventListener('click', function() {
+  if (currentState === STATE.COUNTDOWN) {
+    if (escapeTimeout) { clearTimeout(escapeTimeout); escapeTimeout = null; }
+    countdownEl.classList.remove('visible');
+    window.location.href = CONFIG.QRZ_URL;
+  }
+});
+
+// ===== ANIMATION LOOP =====
+function animate(timestamp) {
+  if (!lastTime) lastTime = timestamp;
+  var dt = (timestamp - lastTime)/1000;
+  lastTime = timestamp;
+  if (dt > 0.1) dt = 0.016;
+
+  var mainCtx = mainCtx;
+  var vaporCtx = vaporCtx;
+
+  if (currentState === STATE.FORMING) {
+    var elapsed = timestamp - stateStartTime;
+    var formationProgress = Math.min(1, elapsed / CONFIG.FORMATION_DURATION);
+    renderLogogram(mainCtx, currentLogogram, formationProgress, 1);
+    renderVapor(vaporCtx, timestamp, currentLogogram, 1);
+    if (elapsed >= CONFIG.FORMATION_DURATION) {
+      beginDisplayPhase();
+    }
+  }
+  else if (currentState === STATE.DISPLAYING) {
+    var elapsed = timestamp - stateStartTime;
+    // Subtle breathing pulse
+    var pulse = 1 + Math.sin(elapsed*0.0015)*0.02;
+    renderLogogram(mainCtx, currentLogogram, 1, pulse);
+    renderVapor(vaporCtx, timestamp, currentLogogram, pulse);
+    if (elapsed >= CONFIG.DISPLAY_DURATION) {
+      beginCountdownPhase();
+    }
+  }
+  else if (currentState === STATE.COUNTDOWN) {
+    renderLogogram(mainCtx, currentLogogram, 1, 1);
+    renderVapor(vaporCtx, performance.now(), currentLogogram, 1);
+  }
+  else if (currentState === STATE.IDLE) {
+    mainCtx.fillStyle = CONFIG.BG_COLOR;
+    mainCtx.fillRect(0, 0, W, H);
+  }
+
+  animFrameId = requestAnimationFrame(animate);
+}
+
+// ===== INIT =====
+mainCtx.fillStyle = CONFIG.BG_COLOR;
+mainCtx.fillRect(0, 0, W, H);
+startRandomLogogram();
+animFrameId = requestAnimationFrame(animate);
+
+console.log('[BETA FIVE] Heptapod Logogram Terminal initialized — K2VG');
+console.log('[BETA FIVE] Rendering engine: Canvas 2D ink-brush strokes');
+console.log('[BETA FIVE] Auto-return to QRZ in ' + CONFIG.DISPLAY_DURATION/1000 + 's after display');
+</script>
+</body>
+</html>
