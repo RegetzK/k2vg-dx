@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-12T16:33:08Z",
+  "timestamp": "2026-12-12T16:43:09Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,58 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "AM150H",
+        "grid": "IM67",
+        "band": null,
+        "freq": 21.075256,
+        "db": -14,
+        "dxcc": "Spain",
+        "dxcc_code": "EA",
+        "timestamp": 1797093613000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "CT7BRV",
+        "grid": "IM58",
+        "band": null,
+        "freq": 21.075971,
+        "db": -18,
+        "dxcc": "Portugal",
+        "dxcc_code": "CT",
+        "timestamp": 1797093558000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "F6BIA",
+        "grid": "JN18",
+        "band": null,
+        "freq": 21.075099,
+        "db": -17,
+        "dxcc": "France",
+        "dxcc_code": "F",
+        "timestamp": 1797093513000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "EA5KB",
+        "grid": "IM99",
+        "band": null,
+        "freq": 21.075573,
+        "db": -18,
+        "dxcc": "Spain",
+        "dxcc_code": "EA",
+        "timestamp": 1797093378000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "EA5ET",
@@ -134,19 +186,6 @@
         "lore": false
       },
       {
-        "call": "F6BIA",
-        "grid": "JN18",
-        "band": null,
-        "freq": 21.076122,
-        "db": -17,
-        "dxcc": "France",
-        "dxcc_code": "F",
-        "timestamp": 1797092322000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "OK1IWS",
         "grid": "JN69",
         "band": null,
@@ -160,19 +199,6 @@
         "lore": false
       },
       {
-        "call": "CT7BRV",
-        "grid": "IM58",
-        "band": null,
-        "freq": 21.075971,
-        "db": -14,
-        "dxcc": "Portugal",
-        "dxcc_code": "CT",
-        "timestamp": 1797092267000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "F4DIA",
         "grid": "JN36",
         "band": null,
@@ -181,19 +207,6 @@
         "dxcc": "France",
         "dxcc_code": "F",
         "timestamp": 1797092102000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "AM150H",
-        "grid": "IM67",
-        "band": null,
-        "freq": 21.075256,
-        "db": -9,
-        "dxcc": "Spain",
-        "dxcc_code": "EA",
-        "timestamp": 1797092083000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
@@ -532,71 +545,6 @@
         "dxcc": "Fed. Rep. of Germany",
         "dxcc_code": "DL",
         "timestamp": 1797090289000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "OK1WCF",
-        "grid": "JO80",
-        "band": null,
-        "freq": 18.101486,
-        "db": -18,
-        "dxcc": "Czech Republic",
-        "dxcc_code": "OK",
-        "timestamp": 1797090043000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "HB9CVT",
-        "grid": "JN47",
-        "band": null,
-        "freq": 18.101268,
-        "db": -16,
-        "dxcc": "Switzerland",
-        "dxcc_code": "HB",
-        "timestamp": 1797090028000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "F5OVQ",
-        "grid": "IN98",
-        "band": null,
-        "freq": 18.101983,
-        "db": -18,
-        "dxcc": "France",
-        "dxcc_code": "F",
-        "timestamp": 1797089998000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "CT1FIU",
-        "grid": "IN50",
-        "band": null,
-        "freq": 18.101107,
-        "db": -17,
-        "dxcc": "Portugal",
-        "dxcc_code": "CT",
-        "timestamp": 1797089998000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "IU8CDL",
-        "grid": "JN70",
-        "band": null,
-        "freq": 18.100551,
-        "db": -17,
-        "dxcc": "Italy",
-        "dxcc_code": "I",
-        "timestamp": 1797089718000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
