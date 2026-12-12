@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-12T18:53:09Z",
+  "timestamp": "2026-12-12T19:03:14Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,19 @@
         "lore": true
       },
       {
+        "call": "YV5IAL",
+        "grid": "FK60",
+        "band": null,
+        "freq": 18.100442,
+        "db": -19,
+        "dxcc": "Venezuela",
+        "dxcc_code": "YV",
+        "timestamp": 1797101882000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "PY6HD",
         "grid": "HH07",
         "band": null,
@@ -90,32 +103,6 @@
         "dxcc": "Azores",
         "dxcc_code": "CU",
         "timestamp": 1797099153000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "EA8YT",
-        "grid": "IL18",
-        "band": null,
-        "freq": 21.07578,
-        "db": -17,
-        "dxcc": "Canary Islands",
-        "dxcc_code": "EA8",
-        "timestamp": 1797098462000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "PY4HGM",
-        "grid": "GH80",
-        "band": null,
-        "freq": 21.075667,
-        "db": -14,
-        "dxcc": "Brazil",
-        "dxcc_code": "PY",
-        "timestamp": 1797098073000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
