@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>BETA FIVE — Heptapod Logogram Terminal</title>
+<style>
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#4a4a4a;font-family:'Courier New',Courier,monospace}
+  canvas#logogramCanvas{display:block;width:100%;height:100%;position:absolute;top:0;left:0}
+  .vignette{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2;
+    background:radial-gradient(ellipse at center,transparent 50%,rgba(30,30,30,0.6) 100%)}
+  .overlay{position:fixed;bottom:8%;left:0;width:100%;text-align:center;z-index:10;
+    display:flex;flex-direction:column;align-items:center;gap:10px}
+  .prompt{color:#ffffff;font-size:clamp(11px,2.2vw,18px);letter-spacing:3px;
+    text-transform:uppercase;cursor:pointer;opacity:0;transition:opacity 1.2s ease;
+    text-shadow:0 0 12px rgba(255,255,255,0.15);padding:12px 24px}
+  .prompt.visible{opacity:1}
+  .prompt:active{opacity:0.5}
+  .countdown{color:#888888;font-size:clamp(10px,1.8vw,14px);letter-spacing:2px;
+    text-transform:uppercase;opacity:0;transition:opacity 1s ease}
+  .countdown.visible{opacity:1}
+
+  /* Translation module */
+  .translation-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+    z-index:20;display:none;flex-direction:column;align-items:center;gap:16px;
+    padding:30px 36px;background:rgba(40,40,40,0.92);border:1px solid rgba(100,100,100,0.25);
+    border-radius:4px;max-width:90vw;min-width:280px}
+  .translation-panel.active{display:flex}
+  .translation-panel input[type="text"]{width:100%;padding:10px 14px;
+    background:rgba(20,20,20,0.8);border:1px solid rgba(120,120,120,0.3);
+    border-radius:3px;color:#ffffff;font-family:'Courier New',Courier,monospace;
+    font-size:clamp(12px,2vw,16px);letter-spacing:1px;outline:none}
+  .translation-panel input[type="text"]::placeholder{color:rgba(180,180,180,0.5)}
+  .translation-panel input[type="text"]:focus{border-color:rgba(160,160,160,0.5)}
+  .translation-panel button{padding:10px 28px;background:rgba(30,30,30,0.85);
+    border:1px solid rgba(120,120,120,0.35);border-radius:3px;color:#ffffff;
+    font-family:'Courier New',Courier,monospace;font-size:clamp(11px,1.8vw,14px);
+    letter-spacing:2px;cursor:pointer;text-transform:uppercase;transition:opacity 0.3s}
+  .translation-panel button:active{opacity:0.5}
+  .translation-label{color:#999;font-size:clamp(10px,1.6vw,13px);letter-spacing:1px;
+    text-transform:uppercase}
+  .escape-hint{color:#666;font-size:clamp(9px,1.4vw,11px);letter-spacing:1px;
+    text-transform:uppercase;margin-top:6px}
+
+  /* Settings panel */
+  .settings-toggle{position:fixed;top:12px;right:12px;z-index:25;
+    color:rgba(150,150,150,0.5);font-size:clamp(9px,1.4vw,12px);letter-spacing:1px;
+    cursor:pointer;text-transform:uppercase;transition:color 0.3s}
+  .settings-toggle:active{color:rgba(200,200,200,0.8)}
+  .settings-panel{position:fixed;top:0;right:-340px;width:320px;height:100%;
+    background:rgba(30,30,30,0.95);z-index:30;padding:50px 20px 20px;
+    overflow-y:auto;transition:right 0.4s ease;border-left:1px solid rgba(80,80,80,0.2)}
+  .settings-panel.open{right:0}
+  .settings-panel label{display:block;color:#aaa;font-size:11px;letter-spacing:1px;
+    text-transform:uppercase;margin-top:14px;margin-bottom:4px}
+  .settings-panel input[type="range"]{width:100%;accent-color:#888}
+  .settings-panel .val{color:#777;font-size:10px;float:right;margin-top:-18px}
+  .settings-panel .close-btn{position:absolute;top:14px;right:14px;color:#888;
+    font-size:18px;cursor:pointer;letter-spacing:0}
+  .settings-panel .close-btn:active{color:#ccc}
+</style>
+</head>
+<body>
+
+<canvas id="logogramCanvas"></canvas>
+<div class="vignette"></div>
+
+<div class="overlay">
+  <div class="prompt" id="prompt">TAP TO RETURN TO BETA FIVE COMM-STATION</div>
+  <div class="countdown" id="countdown"></div>
+</div>
+
+<!-- Translation Module -->
+<div class="translation-panel" id="translationPanel">
+  <div class="translation-label">Enter concept for Heptapod translation</div>
+  <input type="text" id="textInput" placeholder="e.g. K2VG, Greetings, Peace..." maxlength="50" autocomplete="off">
+  <button id="translateBtn">TRANSLATE</button>
+  <div class="escape-hint">TAP ANYWHERE TO ABORT</div>
+</div>
+
+<!-- Settings -->
+<!-- Hidden by default for guests. Triple-click top-left corner to reveal. -->
+<div class="settings-toggle" id="settingsToggle" style="display:none;">[ SETTINGS ]</div>
+<div class="settings-panel" id="settingsPanel">
+  <span class="close-btn" id="settingsClose">&times;</span>
+  <div class="translation-label" style="margin-top:0">Logogram Parameters</div>
+
+  <label>Formation Duration (sec) <span class="val" id="vForm">5.0</span></label>
+  <input type="range" id="pForm" min="2" max="10" step="0.5" value="5">
+
+  <label>Display Duration (sec) <span class="val" id="vDisp">5.0</span></label>
+  <input type="range" id="pDisp" min="2" max="10" step="0.5" value="5">
+
+  <label>Gap Ratio (%) <span class="val" id="vGap">10</span></label>
+  <input type="range" id="pGap" min="0" max="40" step="1" value="10">
+
+  <label>Vapor / Mist Intensity <span class="val" id="vVapor">0.50</span></label>
+  <input type="range" id="pVapor" min="0" max="100" step="1" value="50">
+
+  <label>Wispiness Factor <span class="val" id="vWisp">0.30</span></label>
+  <input type="range" id="pWisp" min="0" max="100" step="1" value="30">
+
+  <label>Fuzziness / Softness <span class="val" id="vFuzz">0.20</span></label>
+  <input type="range" id="pFuzz" min="0" max="100" step="1" value="20">
+
+  <label>Color Range (depth) <span class="val" id="vColor">0.15</span></label>
+  <input type="range" id="pColor" min="0" max="100" step="1" value="15">
+
+  <label>Tendril Count <span class="val" id="vTendril">12</span></label>
+  <input type="range" id="pTendril" min="4" max="30" step="1" value="12">
+
+  <label>Point Complexity <span class="val" id="vPoint">8</span></label>
+  <input type="range" id="pPoint" min="3" max="20" step="1" value="8">
+
+  <label>Enable Translation Module</label>
+  <input type="checkbox" id="pEnableTrans" checked>
+
+  <label>Enable Auto-Return to QRZ</label>
+  <input type="checkbox" id="pAutoReturn" checked>
+</div>
+<script>
+/* ================================================================
+   BETA FIVE — Heptapod Logogram Animation System
+   Film-authentic Arrival (2016) logogram rendering
+   Jos Stam Stable Fluids-inspired particle advection engine
+   ================================================================ */
+
+// ===== USER-ADJUSTABLE CONFIGURATION =====
+var CONFIG = {
+  FORMATION_DURATION: 5000,
+  DISPLAY_DURATION: 5000,
+  GAP_RATIO: 0.10,
+  VAPOR_INTENSITY: 0.5,
+  WISPINESS: 0.3,
+  FUZZINESS: 0.2,
+  COLOR_VARIATION: 0.15,
+  TENDRIL_COUNT: 12,
+  POINT_COMPLEXITY: 8,
+  ENABLE_TRANSLATION_MODULE: true,
+  AUTO_RETURN_TO_QRZ: true,
+  QRZ_URL: 'https://www.qrz.com/db/K2VG',
+  BACKGROUND_COLOR: '#4a4a4a',
+  LOGO_MIN_COLOR: '#000000',
+  LOGO_MAX_COLOR: '#5a5a5a'
+};
+
+// ===== SEEDED PRNG (mulberry32) =====
+function mulberry32(a) {
+  return function() {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  }
+}
+
+// ===== TEXT HASH =====
+function textToHash(str) {
+  var h = 0;
+  for (var i = 0; i < str.length; i++) {
+    h = ((h << 5) - h) + str.charCodeAt(i);
+    h |= 0;
+  }
+  return Math.abs(h);
+}
+
+// ===== COLOR UTILITIES =====
+function hexToRgb(hex) {
+  var r = parseInt(hex.slice(1,3),16);
+  var g = parseInt(hex.slice(3,5),16);
+  var b = parseInt(hex.slice(5,7),16);
+  return [r,g,b];
+}
+
+function rgbToHex(r,g,b) {
+  return '#'+[r,g,b].map(function(c){
+    var hex = Math.max(0,Math.min(255,Math.round(c))).toString(16);
+    return hex.length===1?'0'+hex:hex;
+  }).join('');
+}
+
+function lerpColor(hexA, hexB, t) {
+  var a = hexToRgb(hexA), b = hexToRgb(hexB);
+  return rgbToHex(a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t);
+}
+
+function getLogogramColor(rng, fuzziness) {
+  var t = rng();
+  var stops = [0, 0.15, 0.3, 0.5, 0.7, 0.85, 1.0];
+  var minC = hexToRgb(CONFIG.LOGO_MIN_COLOR);
+  var maxC = hexToRgb(CONFIG.LOGO_MAX_COLOR);
+  var variation = CONFIG.COLOR_VARIATION;
+  for (var i = 0; i < stops.length - 1; i++) {
+    if (t >= stops[i] && t <= stops[i+1]) {
+      var localT = (t - stops[i]) / (stops[i+1] - stops[i]);
+      localT += (rng() - 0.5) * fuzziness * 0.3;
+      localT = Math.max(0, Math.min(1, localT));
+      return rgbToHex(
+        minC[0]+(maxC[0]-minC[0])*localT + (rng()-0.5)*variation*30,
+        minC[1]+(maxC[1]-minC[1])*localT + (rng()-0.5)*variation*30,
+        minC[2]+(maxC[2]-minC[2])*localT + (rng()-0.5)*variation*30
+      );
+    }
+  }
+  return rgbToHex(minC[0]+(maxC[0]-minC[0])*t, minC[1]+(maxC[1]-minC[1])*t, minC[2]+(maxC[2]-minC[2])*t);
+}
+
+// ===== CANVAS SETUP =====
+var canvas = document.getElementById('logogramCanvas');
+var ctx = canvas.getContext('2d');
+var W, H, cx, cy;
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  cx = W / 2;
+  cy = H / 2;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ===== FLUID DYNAMICS — STABLE FLUIDS PARTICLE ADVECTION =====
+var GRID = 64;
+var gridW, gridH;
+var u, v, uPrev, vPrev, pressure;
+
+function fluidInit() {
+  gridW = Math.ceil(W / GRID) + 2;
+  gridH = Math.ceil(H / GRID) + 2;
+  var size = gridW * gridH;
+  u = new Float32Array(size);
+  v = new Float32Array(size);
+  uPrev = new Float32Array(size);
+  vPrev = new Float32Array(size);
+  pressure = new Float32Array(size);
+}
+fluidInit();
+window.addEventListener('resize', fluidInit);
+
+function IX(i, j) { return i + j * gridW; }
+
+function fluidAddForce(x, y, fx, fy, radius) {
+  var gi = Math.floor(x / GRID);
+  var gj = Math.floor(y / GRID);
+  var r = Math.ceil(radius / GRID);
+  for (var j = -r; j <= r; j++) {
+    for (var i = -r; i <= r; i++) {
+      var ni = gi + i, nj = gj + j;
+      if (ni >= 1 && ni < gridW-1 && nj >= 1 && nj < gridH-1) {
+        var dist = Math.sqrt(i*i + j*j);
+        if (dist <= r) {
+          var w = 1 - dist / r;
+          u[IX(ni,nj)] += fx * w;
+          v[IX(ni,nj)] += fy * w;
+        }
+      }
+    }
+  }
+}
+
+function fluidProject() {
+  var h = 1.0 / Math.max(gridW, gridH);
+  var size = gridW * gridH;
+  pressure.fill(0);
+  for (var k = 0; k < 16; k++) {
+    for (var j = 1; j < gridH-1; j++) {
+      for (var i = 1; i < gridW-1; i++) {
+        var div = -0.5 * h * (
+          u[IX(i+1,j)] - u[IX(i-1,j)] +
+          v[IX(i,j+1)] - v[IX(i,j-1)]
+        );
+        pressure[IX(i,j)] = (div +
+          pressure[IX(i-1,j)] + pressure[IX(i+1,j)] +
+          pressure[IX(i,j-1)] + pressure[IX(i,j+1)]
+        ) * 0.25;
+      }
+    }
+  }
+  for (var j = 1; j < gridH-1; j++) {
+    for (var i = 1; i < gridW-1; i++) {
+      u[IX(i,j)] -= 0.5 * (pressure[IX(i+1,j)] - pressure[IX(i-1,j)]) / h;
+      v[IX(i,j)] -= 0.5 * (pressure[IX(i,j+1)] - pressure[IX(i,j-1)]) / h;
+    }
+  }
+}
+
+function fluidAdvect(field, fieldPrev, dt) {
+  var dt0 = dt * Math.max(gridW, gridH);
+  for (var j = 1; j < gridH-1; j++) {
+    for (var i = 1; i < gridW-1; i++) {
+      var x = i - dt0 * field[IX(i,j)];
+      var y = j - dt0 * field[IX(i,j)];
+      x = Math.max(0.5, Math.min(gridW - 1.5, x));
+      y = Math.max(0.5, Math.min(gridH - 1.5, y));
+      var i0 = Math.floor(x), i1 = i0 + 1;
+      var j0 = Math.floor(y), j1 = j0 + 1;
+      var s1 = x - i0, s0 = 1 - s1;
+      var t1 = y - j0, t0 = 1 - t1;
+      field[IX(i,j)] = s0*(t0*fieldPrev[IX(i0,j0)]+t1*fieldPrev[IX(i0,j1)]) +
+                        s1*(t0*fieldPrev[IX(i1,j0)]+t1*fieldPrev[IX(i1,j1)]);
+    }
+  }
+}
+
+function fluidDiffuse(field, fieldPrev, diff, dt) {
+  var a = dt * diff * Math.max(gridW, gridH) * Math.max(gridW, gridH);
+  for (var k = 0; k < 4; k++) {
+    for (var j = 1; j < gridH-1; j++) {
+      for (var i = 1; i < gridW-1; i++) {
+        field[IX(i,j)] = (fieldPrev[IX(i,j)] +
+          a * (field[IX(i-1,j)] + field[IX(i+1,j)] +
+               field[IX(i,j-1)] + field[IX(i,j+1)])) / (1 + 4*a);
+      }
+    }
+  }
+}
+
+function fluidStep(dt) {
+  var tmp;
+  tmp = u; uPrev = tmp;
+  tmp = v; vPrev = tmp;
+  fluidDiffuse(u, uPrev, 0.0001, dt);
+  fluidAdvect(u, uPrev, dt);
+  fluidProject();
+  fluidDiffuse(v, vPrev, 0.0001, dt);
+  fluidAdvect(v, vPrev, dt);
+  fluidProject();
+}
+// ===== INK PARTICLE SYSTEM =====
+var particles = [];
+
+function createParticle(x, y, vx, vy, color, life, size) {
+  return { x:x, y:y, vx:vx, vy:vy, color:color, life:life, maxLife:life, size:size, alpha:1 };
+}
+
+function addInkSources(cx, cy, radius, rng, tendrilCount, pointComplexity, wispiness, fuzziness, hasGap, gapAngle) {
+  particles = [];
+
+  // Ring particles — main circular structure
+  var ringPoints = pointComplexity * 2;
+  for (var i = 0; i < ringPoints; i++) {
+    var angle = (i / ringPoints) * Math.PI * 2;
+    if (hasGap) {
+      var gapSize = 0.1 + rng() * 0.05;
+      var ga = gapAngle;
+      var diff = Math.abs(((angle - ga + Math.PI) % (Math.PI*2)) - Math.PI);
+      var gapDiff = Math.abs(((ga - ga + Math.PI) % (Math.PI*2)) - Math.PI);
+      if (diff < gapSize) continue;
+    }
+    var r = radius * (0.85 + rng() * 0.3);
+    var px = cx + Math.cos(angle) * r;
+    var py = cy + Math.sin(angle) * r;
+    var color = getLogogramColor(rng, fuzziness);
+    var size = 4 + rng() * 12 + fuzziness * 15;
+    var life = 3.0 + rng() * 2.0;
+    var tx = -Math.sin(angle) * (0.3 + rng() * 0.5);
+    var ty = Math.cos(angle) * (0.3 + rng() * 0.5);
+    particles.push(createParticle(px, py, tx, ty, color, life, size));
+  }
+
+  // Tendril particles — branching tendrils from ring
+  for (var t = 0; t < tendrilCount; t++) {
+    var tAngle = (t / tendrilCount) * Math.PI * 2;
+    if (hasGap) {
+      var gapSize = 0.12;
+      var ga = gapAngle;
+      var diff = Math.abs(((tAngle - ga + Math.PI) % (Math.PI*2)) - Math.PI);
+      if (diff < gapSize) continue;
+    }
+    var baseR = radius * (0.9 + rng() * 0.25);
+    var bx = cx + Math.cos(tAngle) * baseR;
+    var by = cy + Math.sin(tAngle) * baseR;
+    var tendrilLen = 30 + rng() * 80 + wispiness * 100;
+    var segments = 4 + Math.floor(rng() * 6);
+    var segLen = tendrilLen / segments;
+    var curX = bx, curY = by;
+    var curAngle = tAngle + (rng() - 0.5) * 0.8;
+    for (var s = 0; s < segments; s++) {
+      var color = getLogogramColor(rng, fuzziness);
+      var size = (3 + rng() * 8) * (1 - s / segments) * (0.5 + wispiness);
+      var life = 2.5 + rng() * 2.5;
+      var dirX = Math.cos(curAngle) * segLen * (0.5 + rng() * 0.5);
+      var dirY = Math.sin(curAngle) * segLen * (0.5 + rng() * 0.5);
+      particles.push(createParticle(curX, curY, dirX*0.1, dirY*0.1, color, life, size));
+      curX += dirX;
+      curY += dirY;
+      curAngle += (rng() - 0.5) * 1.2 * (1 + wispiness);
+    }
+  }
+
+  // Internal wisps — inner structure
+  var wispCount = Math.floor(8 + rng() * 16 * (1 + wispiness));
+  for (var w = 0; w < wispCount; w++) {
+    var wAngle = rng() * Math.PI * 2;
+    var wR = rng() * radius * 0.7;
+    var wx = cx + Math.cos(wAngle) * wR;
+    var wy = cy + Math.sin(wAngle) * wR;
+    var color = getLogogramColor(rng, fuzziness);
+    var size = 2 + rng() * 6 * (1 - wispiness * 0.5);
+    var life = 2 + rng() * 3;
+    var vx = (rng() - 0.5) * 0.5;
+    var vy = (rng() - 0.5) * 0.5;
+    particles.push(createParticle(wx, wy, vx, vy, color, life, size));
+  }
+
+  // Vapor/mist particles
+  var vaporCount = Math.floor(CONFIG.VAPOR_INTENSITY * 200);
+  for (var vp = 0; vp < vaporCount; vp++) {
+    var vAngle = rng() * Math.PI * 2;
+    var vR = radius * (0.5 + rng() * 1.5);
+    var vx2 = cx + Math.cos(vAngle) * vR;
+    var vy2 = cy + Math.sin(vAngle) * vR;
+    var vSize = 10 + rng() * 40;
+    var vLife = 3 + rng() * 4;
+    particles.push(createParticle(vx2, vy2, (rng()-0.5)*0.1, (rng()-0.5)*0.1,
+      '#444444', vLife, vSize));
+  }
+}
+
+// ===== LOGOGRAM GENERATION =====
+function generateLogogram(seed, complexity) {
+  var rng = mulberry32(seed);
+  var tendrilCount = CONFIG.TENDRIL_COUNT + Math.floor(rng() * 8);
+  var pointComplexity = CONFIG.POINT_COMPLEXITY + Math.floor(rng() * 6);
+  var hasGap = rng() < CONFIG.GAP_RATIO;
+  var gapAngle = rng() * Math.PI * 2;
+  var radius = Math.min(W, H) * (0.15 + rng() * 0.12);
+  return {
+    cx: cx + (rng() - 0.5) * W * 0.15,
+    cy: cy + (rng() - 0.5) * H * 0.15,
+    radius: radius,
+    rng: rng,
+    tendrilCount: tendrilCount,
+    pointComplexity: pointComplexity,
+    hasGap: hasGap,
+    gapAngle: gapAngle,
+    complexity: complexity
+  };
+}
+
+// ===== RENDERING =====
+function renderLogogram(logogram, formationProgress, displayAlpha) {
+  var p = Math.min(1, Math.max(0, formationProgress));
+  var alpha = displayAlpha;
+  ctx.fillStyle = CONFIG.BACKGROUND_COLOR;
+  ctx.fillRect(0, 0, W, H);
+  var hazeAlpha = 0.03 + CONFIG.VAPOR_INTENSITY * 0.04;
+  ctx.fillStyle = 'rgba(80,80,80,' + hazeAlpha + ')';
+  ctx.fillRect(0, 0, W, H);
+
+  var scale = p * p * (3 - 2 * p);
+  var currentRadius = logogram.radius * scale;
+  ctx.save();
+  ctx.translate(logogram.cx, logogram.cy);
+  ctx.globalCompositeOperation = 'source-over';
+
+  // Vapor layer first
+  for (var i = 0; i < particles.length; i++) {
+    var pt = particles[i];
+    var ptScale = scale;
+    var px = (pt.x - logogram.cx) * ptScale;
+    var py = (pt.y - logogram.cy) * ptScale;
+    var lifeRatio = pt.life / pt.maxLife;
+    var fade = Math.min(1, (1 - lifeRatio) * 3) * Math.min(1, lifeRatio * 2);
+    var particleAlpha = fade * alpha * 0.15;
+    var isVapor = pt.size > 15 && pt.life > 5;
+    if (isVapor) particleAlpha *= CONFIG.VAPOR_INTENSITY * 0.5;
+    if (particleAlpha > 0.005) {
+      var grad = ctx.createRadialGradient(px, py, 0, px, py, pt.size * ptScale);
+      grad.addColorStop(0, pt.color + Math.floor(particleAlpha * 255).toString(16).padStart(2,'0'));
+      grad.addColorStop(1, pt.color + '00');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(px, py, pt.size * ptScale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Ink layer on top
+  ctx.globalCompositeOperation = 'source-over';
+  for (var i = 0; i < particles.length; i++) {
+    var pt = particles[i];
+    var ptScale = scale;
+    var px = (pt.x - logogram.cx) * ptScale;
+    var py = (pt.y - logogram.cy) * ptScale;
+    var lifeRatio = pt.life / pt.maxLife;
+    var fade = Math.min(1, (1 - lifeRatio) * 3) * Math.min(1, lifeRatio * 2);
+    var isVapor = pt.size > 15 && pt.life > 5;
+    if (isVapor) continue;
+    var particleAlpha = fade * alpha * (0.4 + (1 - pt.size/30) * 0.6);
+    if (particleAlpha > 0.01) {
+      var grad = ctx.createRadialGradient(px, py, 0, px, py, pt.size * ptScale);
+      grad.addColorStop(0, pt.color + Math.floor(Math.min(255, particleAlpha * 255)).toString(16).padStart(2,'0'));
+      grad.addColorStop(0.6, pt.color + Math.floor(Math.min(255, particleAlpha * 128)).toString(16).padStart(2,'0'));
+      grad.addColorStop(1, pt.color + '00');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(px, py, pt.size * ptScale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+// ===== STATE MACHINE =====
+var STATE = {
+  IDLE: 0,
+  FORMING: 1,
+  DISPLAYING: 2,
+  TRANSLATING: 3,
+  COUNTDOWN: 4
+};
+
+var currentState = STATE.FORMING; // Start immediately in forming phase
+var stateStartTime = 0;
+var currentLogogram = null;
+var animFrameId = null;
+var translationActive = false;
+var translationSeed = 0;
+
+// ===== ADMIN/SETTINGS TRIGGER =====
+// Triple-click top-left corner (0,0) to reveal settings
+var clicks = [];
+document.addEventListener('click', function(e) {
+  // Admin Trigger: Triple click in top-left 50x50 area
+  if (e.clientX < 50 && e.clientY < 50) {
+    const now = Date.now();
+    clicks.push(now);
+    // Keep only last 3 clicks within 1 second
+    clicks = clicks.filter(t => now - t < 1000);
+    if (clicks.length >= 3) {
+      const settingsToggle = document.getElementById('settingsToggle');
+      if (settingsToggle.style.display === 'none') {
+        settingsToggle.style.display = 'block';
+        console.log('[BETA FIVE] Admin Access Granted: Settings Revealed');
+      } else {
+        settingsToggle.style.display = 'none';
+        console.log('[BETA FIVE] Admin Access Revoked: Settings Hidden');
+      }
+      clicks = []; // Reset
+    }
+  }
+  
+  // Optional Translation Trigger: Double-click anywhere during DISPLAYING state
+  if (currentState === STATE.DISPLAYING) {
+    const now = Date.now();
+    if (!window._lastDbClick) window._lastDbClick = 0;
+    if (now - window._lastDbClick < 300) {
+      // Double click detected
+      window._lastDbClick = 0;
+      startTranslationMode();
+    } else {
+      window._lastDbClick = now;
+    }
+  }
+});
+
+// ===== UI ELEMENTS =====
+var promptEl = document.getElementById('prompt');
+var countdownEl = document.getElementById('countdown');
+var translationPanel = document.getElementById('translationPanel');
+var textInput = document.getElementById('textInput');
+var translateBtn = document.getElementById('translateBtn');
+var settingsToggle = document.getElementById('settingsToggle');
+var settingsPanel = document.getElementById('settingsPanel');
+var settingsClose = document.getElementById('settingsClose');
+
+// ===== SLIDER BINDINGS =====
+var sliderMap = {
+  pForm: ['FORMATION_DURATION', 'vForm', function(v){ return parseFloat(v).toFixed(1); }],
+  pDisp: ['DISPLAY_DURATION', 'vDisp', function(v){ return parseFloat(v).toFixed(1); }],
+  pGap: ['GAP_RATIO', 'vGap', function(v){ return parseInt(v); }],
+  pVapor: ['VAPOR_INTENSITY', 'vVapor', function(v){ return (parseInt(v)/100).toFixed(2); }],
+  pWisp: ['WISPINESS', 'vWisp', function(v){ return (parseInt(v)/100).toFixed(2); }],
+  pFuzz: ['FUZZINESS', 'vFuzz', function(v){ return (parseInt(v)/100).toFixed(2); }],
+  pColor: ['COLOR_VARIATION', 'vColor', function(v){ return (parseInt(v)/100).toFixed(2); }],
+  pTendril: ['TENDRIL_COUNT', 'vTendril', function(v){ return parseInt(v); }],
+  pPoint: ['POINT_COMPLEXITY', 'vPoint', function(v){ return parseInt(v); }]
+};
+
+for (var key in sliderMap) {
+  (function(k) {
+    var el = document.getElementById(k);
+    var valEl = document.getElementById(sliderMap[k][1]);
+    if (el) {
+      el.addEventListener('input', function() {
+        CONFIG[this.id] = parseFloat(this.value);
+        valEl.textContent = sliderMap[this.id][2](this.value);
+        if (this.id === 'pGap') {
+          CONFIG.GAP_RATIO = parseInt(this.value) / 100;
+        }
+      });
+    }
+  })(key);
+}
+
+document.getElementById('pEnableTrans').addEventListener('change', function() {
+  CONFIG.ENABLE_TRANSLATION_MODULE = this.checked;
+});
+document.getElementById('pAutoReturn').addEventListener('change', function() {
+  CONFIG.AUTO_RETURN_TO_QRZ = this.checked;
+});
+
+settingsToggle.addEventListener('click', function() {
+  settingsPanel.classList.toggle('open');
+});
+settingsClose.addEventListener('click', function() {
+  settingsPanel.classList.remove('open');
+});
+
+// ===== TRANSLATION FLOW =====
+
+function startTranslationMode() {
+  if (!CONFIG.ENABLE_TRANSLATION_MODULE) return;
+  
+  // Pause auto-return if we are in display or countdown
+  if (escapeTimeout) {
+    clearTimeout(escapeTimeout);
+    escapeTimeout = null;
+  }
+  
+  currentState = STATE.TRANSLATING;
+  translationPanel.classList.add('active');
+  textInput.value = '';
+  textInput.focus();
+}
+
+function abortTranslation() {
+  translationPanel.classList.remove('active');
+  translationActive = false;
+  currentState = STATE.DISPLAYING; // Resume display
+  stateStartTime = performance.now(); // Reset timer for full display duration
+  // Restart countdown timer for the remaining display time
+  beginCountdownPhase(); 
+}
+
+// Click outside translation panel to abort
+document.addEventListener('click', function(e) {
+  if (currentState === STATE.TRANSLATING || translationPanel.classList.contains('active')) {
+    if (!translationPanel.contains(e.target) && e.target !== promptEl &&
+        !promptEl.contains(e.target) && e.target.id !== 'settingsToggle' &&
+        !settingsPanel.contains(e.target)) {
+      abortTranslation();
+    }
+  }
+});
+
+translateBtn.addEventListener('click', function(e) {
+  e.stopPropagation();
+  var text = textInput.value.trim();
+  if (!text) return;
+  translationActive = true;
+  translationSeed = textToHash(text);
+  textInput.blur();
+  translationPanel.classList.remove('active');
+  
+  // Restart the whole cycle with new seed
+  beginFormationPhase();
+});
+
+textInput.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') translateBtn.click();
+});
+
+// ===== FORMATION / DISPLAY CYCLE =====
+function beginFormationPhase() {
+  currentState = STATE.FORMING;
+  stateStartTime = performance.now();
+  promptEl.classList.remove('visible');
+  countdownEl.classList.remove('visible');
+  countdownEl.textContent = '';
+  
+  var complexity = translationSeed % 10;
+  currentLogogram = generateLogogram(translationSeed, complexity);
+  addInkSources(
+    currentLogogram.cx, currentLogogram.cy,
+    currentLogogram.radius,
+    currentLogogram.rng,
+    currentLogogram.tendrilCount,
+    currentLogogram.pointComplexity,
+    CONFIG.WISPINESS,
+    CONFIG.FUZZINESS,
+    currentLogogram.hasGap,
+    currentLogogram.gapAngle
+  );
+}
+
+function beginDisplayPhase() {
+  currentState = STATE.DISPLAYING;
+  stateStartTime = performance.now();
+}
+
+function beginCountdownPhase() {
+  currentState = STATE.COUNTDOWN;
+  stateStartTime = performance.now();
+  promptEl.textContent = 'TAP TO RETURN TO BETA FIVE COMM-STATION';
+  promptEl.classList.add('visible');
+  if (CONFIG.AUTO_RETURN_TO_QRZ) {
+    var remaining = CONFIG.DISPLAY_DURATION;
+    var interval = 100;
+    var countdownMs = remaining;
+    countdownEl.classList.add('visible');
+    var cdInterval = setInterval(function() {
+      countdownMs -= interval;
+      if (countdownMs <= 0) {
+        countdownMs = 0;
+        clearInterval(cdInterval);
+        countdownEl.textContent = '';
+      }
+      var secs = Math.ceil(countdownMs / 1000);
+      countdownEl.textContent = secs + 's';
+    }, interval);
+    escapeTimeout = setTimeout(function() {
+      window.location.href = CONFIG.QRZ_URL;
+    }, remaining);
+  } else {
+    countdownEl.textContent = '';
+    countdownEl.classList.remove('visible');
+  }
+}
+
+promptEl.addEventListener('click', function() {
+  if (currentState === STATE.COUNTDOWN) {
+    if (escapeTimeout) { clearTimeout(escapeTimeout); escapeTimeout = null; }
+    countdownEl.classList.remove('visible');
+    window.location.href = CONFIG.QRZ_URL;
+  }
+});
+
+// ===== ANIMATION LOOP =====
+var lastTime = 0;
+
+function animate(timestamp) {
+  if (!lastTime) lastTime = timestamp;
+  var dt = (timestamp - lastTime) / 1000;
+  lastTime = timestamp;
+  if (dt > 0.1) dt = 0.016;
+  fluidStep(dt * 0.5);
+
+  if (currentState === STATE.FORMING) {
+    var elapsed = timestamp - stateStartTime;
+    var formationProgress = Math.min(1, elapsed / CONFIG.FORMATION_DURATION);
+    renderLogogram(currentLogogram, formationProgress, 1);
+    if (elapsed >= CONFIG.FORMATION_DURATION) {
+      beginDisplayPhase();
+    }
+  }
+  else if (currentState === STATE.DISPLAYING) {
+    var elapsed = timestamp - stateStartTime;
+    var pulse = 1 + Math.sin(elapsed * 0.002) * 0.03;
+    renderLogogram(currentLogogram, 1, pulse);
+    if (elapsed >= CONFIG.DISPLAY_DURATION) {
+      beginCountdownPhase();
+    }
+  }
+  else if (currentState === STATE.COUNTDOWN) {
+    renderLogogram(currentLogogram, 1, 1);
+  }
+  else if (currentState === STATE.TRANSLATING) {
+    // Keep rendering the last logogram while in translation mode
+    if (currentLogogram) {
+      renderLogogram(currentLogogram, 1, 1);
+    }
+  }
+  else if (currentState === STATE.IDLE) {
+    ctx.fillStyle = CONFIG.BACKGROUND_COLOR;
+    ctx.fillRect(0, 0, W, H);
+    var hazeAlpha = 0.02 + CONFIG.VAPOR_INTENSITY * 0.02;
+    ctx.fillStyle = 'rgba(70,70,70,' + hazeAlpha + ')';
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  animFrameId = requestAnimationFrame(animate);
+}
+
+// ===== INIT =====
+ctx.fillStyle = CONFIG.BACKGROUND_COLOR;
+ctx.fillRect(0, 0, W, H);
+
+// Start the animation loop immediately
+animFrameId = requestAnimationFrame(animate);
+
+// Auto-start the logogram sequence after 1 second
+setTimeout(function() {
+  console.log('[BETA FIVE] Auto-starting logogram sequence...');
+  translationSeed = textToHash("K2VG");
+  beginFormationPhase();
+}, 1000);
+
+document.addEventListener('touchstart', function(e) {
+  // Prevent double-fire on some devices
+}, { passive: true });
+
+console.log('[BETA FIVE] Heptapod Logogram Terminal initialized — K2VG');
+console.log('[BETA FIVE] Fluid dynamics engine: Jos Stam Stable Fluids — particle advection');
+console.log('[BETA FIVE] Grid resolution:', GRID, '— Mobile-optimized');
+
+// ===== ANIMATION LOOP =====
+var lastTime = 0;
+
+function animate(timestamp) {
+  if (!lastTime) lastTime = timestamp;
+  var dt = (timestamp - lastTime) / 1000;
+  lastTime = timestamp;
+  if (dt > 0.1) dt = 0.016;
+  
+  // Render based on current state
+  if (currentState === STATE.FORMING) {
+    if (currentLogogram && particles.length > 0) {
+      var elapsed = timestamp - stateStartTime;
+      var formationProgress = Math.min(1, elapsed / CONFIG.FORMATION_DURATION);
+      renderLogogram(currentLogogram, formationProgress, 1);
+      if (elapsed >= CONFIG.FORMATION_DURATION) {
+        beginDisplayPhase();
+      }
+    } else {
+      // Wait for logogram to be generated
+      animFrameId = requestAnimationFrame(animate);
+      return;
+    }
+  }
+  else if (currentState === STATE.DISPLAYING) {
+    if (currentLogogram) {
+      var elapsed = timestamp - stateStartTime;
+      var pulse = 1 + Math.sin(elapsed * 0.002) * 0.03;
+      renderLogogram(currentLogogram, 1, pulse);
+      if (elapsed >= CONFIG.DISPLAY_DURATION) {
+        beginCountdownPhase();
+      }
+    }
+  }
+  else if (currentState === STATE.COUNTDOWN) {
+    if (currentLogogram) {
+      renderLogogram(currentLogogram, 1, 1);
+    }
+  }
+  else if (currentState === STATE.TRANSLATING) {
+    if (currentLogogram) {
+      renderLogogram(currentLogogram, 1, 1);
+    }
+  }
+  else if (currentState === STATE.IDLE) {
+    ctx.fillStyle = CONFIG.BACKGROUND_COLOR;
+    ctx.fillRect(0, 0, W, H);
+    var hazeAlpha = 0.02 + CONFIG.VAPOR_INTENSITY * 0.02;
+    ctx.fillStyle = 'rgba(70,70,70,' + hazeAlpha + ')';
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  animFrameId = requestAnimationFrame(animate);
+}
+</script>
+</body>
+</html>
