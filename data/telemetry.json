@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-12T17:13:09Z",
+  "timestamp": "2026-12-12T17:23:08Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -194,71 +194,6 @@
         "dxcc": "Spain",
         "dxcc_code": "EA",
         "timestamp": 1797092628000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "HC1MD/2",
-        "grid": "EI97",
-        "band": null,
-        "freq": 21.074531,
-        "db": -18,
-        "dxcc": "Ecuador",
-        "dxcc_code": "HC",
-        "timestamp": 1797092388000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "OK1IWS",
-        "grid": "JN69",
-        "band": null,
-        "freq": 21.075905,
-        "db": -20,
-        "dxcc": "Czech Republic",
-        "dxcc_code": "OK",
-        "timestamp": 1797092312000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "G4PMZ",
-        "grid": "IO91",
-        "band": null,
-        "freq": 21.075635,
-        "db": -12,
-        "dxcc": "England",
-        "dxcc_code": "G",
-        "timestamp": 1797092082000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "ON8WR",
-        "grid": "JO11",
-        "band": null,
-        "freq": 18.100706,
-        "db": -17,
-        "dxcc": "Belgium",
-        "dxcc_code": "ON",
-        "timestamp": 1797092053000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "GW0SGL",
-        "grid": "IO81",
-        "band": null,
-        "freq": 18.101313,
-        "db": -19,
-        "dxcc": "Wales",
-        "dxcc_code": "GW",
-        "timestamp": 1797092008000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
