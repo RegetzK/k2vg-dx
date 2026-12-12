@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-12T20:34:02Z",
+  "timestamp": "2026-12-12T20:43:13Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -134,11 +134,11 @@
         "lore": false
       },
       {
-        "call": "WA7LNW",
-        "grid": "DM37",
+        "call": "NT6Q",
+        "grid": "DM13",
         "band": null,
-        "freq": 28.07585,
-        "db": -8,
+        "freq": 28.075979,
+        "db": -13,
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1797105840000,
@@ -147,11 +147,11 @@
         "lore": false
       },
       {
-        "call": "NT6Q",
-        "grid": "DM13",
+        "call": "WA7LNW",
+        "grid": "DM37",
         "band": null,
-        "freq": 28.075979,
-        "db": -13,
+        "freq": 28.07585,
+        "db": -8,
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1797105840000,
@@ -173,6 +173,19 @@
         "lore": false
       },
       {
+        "call": "AI4UC/T",
+        "grid": "FM19",
+        "band": null,
+        "freq": 28.075695,
+        "db": -12,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1797105780000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "VE6SLP",
         "grid": "DO33",
         "band": null,
@@ -186,14 +199,14 @@
         "lore": false
       },
       {
-        "call": "AI4UC/T",
-        "grid": "FM19",
+        "call": "LU1IDC",
+        "grid": "GG22",
         "band": null,
-        "freq": 28.075695,
-        "db": -12,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1797105780000,
+        "freq": 28.075758,
+        "db": -8,
+        "dxcc": "Argentina",
+        "dxcc_code": "LU",
+        "timestamp": 1797105765000,
         "direction": "tx",
         "status": "SPOTTED",
         "lore": false
@@ -219,19 +232,6 @@
         "db": -16,
         "dxcc": "United States",
         "dxcc_code": "K",
-        "timestamp": 1797105765000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "LU1IDC",
-        "grid": "GG22",
-        "band": null,
-        "freq": 28.075758,
-        "db": -8,
-        "dxcc": "Argentina",
-        "dxcc_code": "LU",
         "timestamp": 1797105765000,
         "direction": "tx",
         "status": "SPOTTED",
