@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-12T17:53:07Z",
+  "timestamp": "2026-12-12T18:03:08Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,32 @@
         "lore": true
       },
       {
+        "call": "EA8YT",
+        "grid": "IL18",
+        "band": null,
+        "freq": 21.07578,
+        "db": -17,
+        "dxcc": "Canary Islands",
+        "dxcc_code": "EA8",
+        "timestamp": 1797098462000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "PY4HGM",
+        "grid": "GH80",
+        "band": null,
+        "freq": 21.075667,
+        "db": -14,
+        "dxcc": "Brazil",
+        "dxcc_code": "PY",
+        "timestamp": 1797098073000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "CT7BRV",
         "grid": "IM58",
         "band": null,
@@ -77,32 +103,6 @@
         "dxcc": "Spain",
         "dxcc_code": "EA",
         "timestamp": 1797096252000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "EA5ET",
-        "grid": "IM99",
-        "band": null,
-        "freq": 21.07533,
-        "db": -14,
-        "dxcc": "Spain",
-        "dxcc_code": "EA",
-        "timestamp": 1797094693000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "EA4FVT",
-        "grid": "IN80",
-        "band": null,
-        "freq": 21.075303,
-        "db": -15,
-        "dxcc": "Spain",
-        "dxcc_code": "EA",
-        "timestamp": 1797094558000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
