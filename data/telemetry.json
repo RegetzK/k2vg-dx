@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-12T18:23:08Z",
+  "timestamp": "2026-12-12T18:33:09Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,19 @@
         "lore": true
       },
       {
+        "call": "HC5RF",
+        "grid": "FI07",
+        "band": null,
+        "freq": 21.075623,
+        "db": -19,
+        "dxcc": "Ecuador",
+        "dxcc_code": "HC",
+        "timestamp": 1797100108000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "CU2DX",
         "grid": "HM77",
         "band": null,
@@ -90,32 +103,6 @@
         "dxcc": "Brazil",
         "dxcc_code": "PY",
         "timestamp": 1797098073000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "CT7BRV",
-        "grid": "IM58",
-        "band": null,
-        "freq": 21.075971,
-        "db": -18,
-        "dxcc": "Portugal",
-        "dxcc_code": "CT",
-        "timestamp": 1797096588000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "AM150H",
-        "grid": "IM67",
-        "band": null,
-        "freq": 21.075256,
-        "db": -19,
-        "dxcc": "Spain",
-        "dxcc_code": "EA",
-        "timestamp": 1797096252000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
