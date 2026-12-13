@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-13T18:23:03Z",
+  "timestamp": "2026-12-13T18:33:02Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,32 +54,6 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
-      },
-      {
-        "call": "CU2DX",
-        "grid": "HM77",
-        "band": null,
-        "freq": 18.100688,
-        "db": -18,
-        "dxcc": "Azores",
-        "dxcc_code": "CU",
-        "timestamp": 1797182907000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "CT3MD",
-        "grid": "IM13",
-        "band": null,
-        "freq": 18.100981,
-        "db": -17,
-        "dxcc": "Madeira Islands",
-        "dxcc_code": "CT3",
-        "timestamp": 1797182592000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
       }
     ]
   }
