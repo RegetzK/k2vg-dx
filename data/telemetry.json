@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-13T14:53:11Z",
+  "timestamp": "2026-12-13T15:03:11Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -329,19 +329,6 @@
         "lore": false
       },
       {
-        "call": "KQ4ORY",
-        "grid": "EL98",
-        "band": null,
-        "freq": 14.075697,
-        "db": 23,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1797171765000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "GM0UDL",
         "grid": "IO77",
         "band": null,
@@ -349,6 +336,19 @@
         "db": -23,
         "dxcc": "Scotland",
         "dxcc_code": "GM",
+        "timestamp": 1797171765000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "KQ4ORY",
+        "grid": "EL98",
+        "band": null,
+        "freq": 14.075697,
+        "db": 23,
+        "dxcc": "United States",
+        "dxcc_code": "K",
         "timestamp": 1797171765000,
         "direction": "tx",
         "status": "SPOTTED",
@@ -563,6 +563,32 @@
         "lore": false
       },
       {
+        "call": "K7CO",
+        "grid": "dn40",
+        "band": null,
+        "freq": 14.075693,
+        "db": -5,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1797171735000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "VE4EV",
+        "grid": "EN19",
+        "band": null,
+        "freq": 14.075696,
+        "db": -20,
+        "dxcc": "Canada",
+        "dxcc_code": "VE",
+        "timestamp": 1797171735000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "K9IMM",
         "grid": "EN52",
         "band": null,
@@ -589,26 +615,13 @@
         "lore": false
       },
       {
-        "call": "K7CO",
-        "grid": "dn40",
+        "call": "K3GMQ",
+        "grid": "FN20",
         "band": null,
-        "freq": 14.075693,
-        "db": -5,
+        "freq": 14.075694,
+        "db": -21,
         "dxcc": "United States",
         "dxcc_code": "K",
-        "timestamp": 1797171735000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "VE4EV",
-        "grid": "EN19",
-        "band": null,
-        "freq": 14.075696,
-        "db": -20,
-        "dxcc": "Canada",
-        "dxcc_code": "VE",
         "timestamp": 1797171735000,
         "direction": "tx",
         "status": "SPOTTED",
@@ -646,19 +659,6 @@
         "band": null,
         "freq": 14.07569,
         "db": -9,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1797171735000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "K3GMQ",
-        "grid": "FN20",
-        "band": null,
-        "freq": 14.075694,
-        "db": -21,
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1797171735000,
