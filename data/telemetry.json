@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-13T12:43:02Z",
+  "timestamp": "2026-12-13T12:53:02Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,19 +54,6 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
-      },
-      {
-        "call": "CU8MD",
-        "grid": "HM49",
-        "band": null,
-        "freq": 10.13713,
-        "db": -18,
-        "dxcc": "Azores",
-        "dxcc_code": "CU",
-        "timestamp": 1797162433000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
       }
     ]
   }
