@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c6c8c7">
+<title>Beta Five — Logogram</title>
+<style>
+:root {
+  --ether: #c6c8c7;
+  --prompt: #343737;
+}
+* { box-sizing: border-box; }
+html, body {
+  width: 100%; height: 100%;
+  margin: 0; overflow: hidden;
+  background: var(--ether);
+}
+body {
+  position: fixed; inset: 0;
+  font-family: "Courier New", Courier, monospace;
+  -webkit-font-smoothing: antialiased;
+  touch-action: manipulation;
+}
+#stage {
+  position: absolute; inset: 0;
+  opacity: 1;
+  transition: opacity 700ms ease;
+}
+#art { display: block; width: 100%; height: 100%; }
+#returnLink {
+  position: absolute; z-index: 2;
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  padding: 13px 8px;
+  color: var(--prompt);
+  text-align: center;
+  font-size: clamp(11px, 2.6vw, 15px);
+  line-height: 1.35;
+  letter-spacing: .045em;
+  text-decoration: none;
+  opacity: 0; visibility: hidden;
+  transition: opacity 800ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+#returnLink.visible { opacity: .92; visibility: visible; }
+#returnLink:focus-visible { outline: 2px solid #303333; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  #stage, #returnLink { transition-duration: 1ms; }
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="art" aria-label="An animated abstract ink logogram"></canvas>
+  <a id="returnLink" href="https://www.qrz.com/db/K2VG">
+    [ TAP/CLICK HERE TO RETURN TO BETA FIVE COMM-STATION ]
+  </a>
+</div>
+<script>
+"use strict";
+
+/*
+ * Heptapod logogram — in-film look.
+ * Based on Steve Quinn's heptapod repo (MIT).
+ * Key visual changes for film accuracy:
+ *   - Blots are LARGE, multi-deposit, coffee-stain splotches
+ *   - Ring is a thin pen-stroke, barely visible
+ *   - Formation = condensation (diffuse → sharp)
+ *   - Dissolve = diffusion (sharp → diffuse, ink in water)
+ *   - Tendrils taper and end in a small round knob
+ *   - Interior is nearly empty
+ */
+const CONFIG = {
+  timing: { form: 5000, hold: 5000, dissolve: 5000, navigationFade: 700 },
+  navigation: { url: "https://www.qrz.com/db/K2VG", autoRedirect: true, clickNavigatesTop: false },
+  gap: { probability: 0.35, maxCount: 2, spanMin: 0.06, spanMax: 0.22 },
+  geometry: {
+    sectors: 12,
+    ringSegments: 256,
+    radiusFraction: 0.27,
+    ringWidthMin: 0.7,   // THIN — in-film ring is a pen line
+    ringWidthMax: 1.6,
+    ringWobble: 0.02,
+    clusterMin: 1,       // 1–3 blots is the in-film range
+    clusterMax: 3,
+    tendrilMin: 2,       // Fewer tendrils, more like the film
+    tendrilMax: 7
+  },
+  atmosphere: {
+    background: [198, 200, 199],
+    smokeAlpha: 0.14,
+    wispsMin: 30,
+    wispsMax: 60,
+    residualAlpha: 0.12,
+    grainAlpha: 0.02
+  },
+  performance: { maxDpr: 1.6, maxParticles: 100 }
+};
+
+const canvas = document.getElementById("art");
+const ctx = canvas.getContext("2d", { alpha: false });
+const stage = document.getElementById("stage");
+const returnLink = document.getElementById("returnLink");
+const TAU = Math.PI * 2;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const mix = (a, b, t) => a + (b - a) * t;
+const rand = (lo = 0, hi = 1) => lo + Math.random() * (hi - lo);
+const int = (lo, hi) => Math.floor(rand(lo, hi + 1));
+const smooth = (a, b, x) => {
+  const t = clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+const ease = t => .5 - .5 * Math.cos(Math.PI * clamp(t, 0, 1));
+
+let W = 1, H = 1, DPR = 1, startedAt = performance.now();
+let raf = 0, redirectTimer = 0, done = false, glyph;
+
+function makeRandom(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s += 0x6D2B79F5;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function freshSeed() {
+  if (window.crypto && window.crypto.getRandomValues)
+    return window.crypto.getRandomValues(new Uint32Array(1))[0];
+  return (Math.random() * 0xFFFFFFFF) >>> 0;
+}
+
+function createGlyph(seed) {
+  const r = makeRandom(seed);
+  const G = CONFIG.geometry;
+  const sectors = Array.from({ length: G.sectors }, () => ({
+    weight: Math.pow(r(), .6),
+    phase: r() * TAU
+  }));
+
+  // 1–3 large blots (in-film range)
+  const clusters = [];
+  const nCluster = int(G.clusterMin, G.clusterMax);
+  for (let i = 0; i < nCluster; i++) {
+    clusters.push({
+      angle: r() * TAU,
+      span: rand(.18, .55),       // wider span = bigger blot
+      strength: rand(.7, 1),
+      mass: rand(.9, 1.6),
+      // Pre-generate the multi-deposit structure for this blot
+      deposits: makeDeposits(r, int(8, 22))
+    });
+  }
+
+  const gaps = [];
+  if (r() < CONFIG.gap.probability) {
+    const count = int(1, CONFIG.gap.maxCount);
+    for (let i = 0; i < count; i++)
+      gaps.push({ angle: r() * TAU, span: rand(CONFIG.gap.spanMin, CONFIG.gap.spanMax) });
+  }
+
+  const tendrils = [];
+  const totalTendrils = int(G.tendrilMin, G.tendrilMax);
+  for (let i = 0; i < totalTendrils; i++) {
+    const home = clusters[int(0, clusters.length - 1)];
+    tendrils.push({
+      angle: home.angle + rand(-home.span * .7, home.span * .7),
+      length: rand(.04, .22),
+      curve: rand(-.3, .3),
+      width: rand(.3, 1.1),
+      alpha: rand(.3, .7),
+      phase: r() * TAU,
+      cluster: home
+    });
+  }
+
+  return {
+    seed, r, sectors, clusters, gaps, tendrils,
+    ringStart: r() * TAU,
+    ringWidth: rand(G.ringWidthMin, G.ringWidthMax),
+    radius: rand(.95, 1.05),
+    complexity: rand(.8, 1.3),
+    vapor: rand(.5, 1.2),
+    smoke: makeSmoke(r, int(CONFIG.atmosphere.wispsMin, CONFIG.atmosphere.wispsMax))
+  };
+}
+
+/* Each blot is built from many small overlapping deposits — the "coffee stain" look */
+function makeDeposits(r, count) {
+  const deposits = [];
+  for (let i = 0; i < count; i++) {
+    deposits.push({
+      ox: (r() - .5) * 1.6,   // offset from blot center (in blot-radius units)
+      oy: (r() - .5) * 1.2,
+      size: rand(.3, 1.0),    // relative to blot base size
+      alpha: rand(.3, .9),
+      stretch: rand(.5, 1.4), // elongation factor
+      rotation: r() * TAU
+    });
+  }
+  return deposits;
+}
+
+function makeSmoke(r, count) {
+  const result = [];
+  for (let i = 0; i < count; i++) {
+    const angle = r() * TAU;
+    const distance = Math.sqrt(r()) * .8;
+    result.push({
+      x: Math.cos(angle) * distance,
+      y: Math.sin(angle) * distance,
+      size: rand(.03, .18),
+      alpha: rand(.02, .12),
+      driftX: rand(-.08, .08),
+      driftY: rand(-.1, .06),
+      phase: r() * TAU,
+      frequency: rand(.3, 1.4)
+    });
+  }
+  return result;
+}
+
+function resizeCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  W = Math.max(1, rect.width);
+  H = Math.max(1, rect.height);
+  DPR = Math.min(window.devicePixelRatio || 1, CONFIG.performance.maxDpr);
+  canvas.width = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener("resize", resizeCanvas, { passive: true });
+window.addEventListener("orientationchange", resizeCanvas, { passive: true });
+resizeCanvas();
+glyph = createGlyph(freshSeed());
+
+/* Near-black ink palette — the film uses very dark ink on light grey */
+const INK = {
+  deep:  [18, 22, 22],
+  dark:  [35, 42, 42],
+  mid:   [60, 70, 70],
+  smoke: [90, 100, 100],
+  pale:  [140, 150, 148]
+};
+function rgba(rgb, alpha) {
+  return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${clamp(alpha, 0, 1)})`;
+}
+function blendColor(a, b, t) {
+  return [
+    Math.round(mix(a[0], b[0], t)),
+    Math.round(mix(a[1], b[1], t)),
+    Math.round(mix(a[2], b[2], t))
+  ];
+}
+
+function sceneGeometry() {
+  const unit = Math.min(W, H);
+  return {
+    cx: W * .5,
+    cy: H * .465,
+    unit,
+    radius: unit * CONFIG.geometry.radiusFraction
+  };
+}
+function clearEther() {
+  const [r, g, b] = CONFIG.atmosphere.background;
+  ctx.fillStyle = `rgb(${r},${g},${b})`;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function drawAtmosphere(time, reveal, dissolve) {
+  const geo = sceneGeometry();
+  const radius = geo.unit * .65;
+  const fade = reveal * (1 - dissolve);
+
+  ctx.save();
+  for (const p of glyph.smoke) {
+    const drift = time * p.frequency;
+    const px = geo.cx + (p.x + Math.sin(drift + p.phase) * p.driftX) * radius;
+    const py = geo.cy + (p.y + Math.cos(drift * .8 + p.phase) * p.driftY) * radius;
+    const size = geo.unit * p.size * (.7 + .3 * Math.sin(drift + p.phase));
+    const alpha = p.alpha * glyph.vapor * (.3 + .7 * reveal) * (1 - dissolve * .85);
+    const grad = ctx.createRadialGradient(px, py, 0, px, py, size);
+    grad.addColorStop(0, rgba(INK.smoke, alpha * .4));
+    grad.addColorStop(.5, rgba(INK.smoke, alpha * .15));
+    grad.addColorStop(1, rgba(INK.smoke, 0));
+    ctx.fillStyle = grad;
+    ctx.fillRect(px - size, py - size, size * 2, size * 2);
+  }
+  const vignette = ctx.createRadialGradient(
+    geo.cx, geo.cy, geo.unit * .2,
+    geo.cx, geo.cy, geo.unit * .8
+  );
+  vignette.addColorStop(0, "rgba(30,38,38,0)");
+  vignette.addColorStop(1, `rgba(40,52,52,${.06 * fade})`);
+  ctx.fillStyle = vignette;
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+}
+
+function ringProfile(angle) {
+  const wrapped = ((angle % TAU) + TAU) % TAU;
+  const position = wrapped / TAU * glyph.sectors.length;
+  const index = Math.floor(position);
+  const fraction = position - index;
+  const a = glyph.sectors[index].weight;
+  const b = glyph.sectors[(index + 1) % glyph.sectors.length].weight;
+  const sf = fraction * fraction * (3 - 2 * fraction);
+  return mix(a, b, sf);
+}
+function isInGap(angle) {
+  return glyph.gaps.some(gap => {
+    let d = Math.abs(angle - gap.angle) % TAU;
+    d = Math.min(d, TAU - d);
+    return d < gap.span * .5;
+  });
+}
+function clusterInfluence(angle, cluster) {
+  let d = Math.abs(angle - cluster.angle) % TAU;
+  d = Math.min(d, TAU - d);
+  return 1 - smooth(cluster.span * .3, cluster.span, d);
+}
+
+/* THIN ring — barely more than a pen line. The in-film ring is delicate. */
+function drawRing(geo, reveal, dissolve) {
+  const segments = CONFIG.geometry.ringSegments;
+  const start = glyph.ringStart;
+  const step = TAU / segments;
+  let drawing = false;
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  for (let i = 0; i <= segments; i++) {
+    const angle = start + i * step;
+    if (isInGap(angle)) { drawing = false; continue; }
+
+    const wobble = Math.sin(angle * 4.2 + glyph.seed * .000001) * CONFIG.geometry.ringWobble
+                 + Math.sin(angle * 11.3 + 2.1) * CONFIG.geometry.ringWobble * .3;
+    const profile = ringProfile(angle);
+    let clusterMass = 0;
+    for (const c of glyph.clusters) clusterMass += clusterInfluence(angle, c) * c.mass;
+
+    const radius = geo.radius * (glyph.radius + wobble);
+    const x = geo.cx + Math.cos(angle) * radius;
+    const y = geo.cy + Math.sin(angle) * radius;
+
+    // Ring is thin: width varies slightly but stays in pen-stroke range
+    const width = glyph.ringWidth * (.6 + profile * .5 + clusterMass * .25);
+    const alpha = reveal * (.25 + profile * .35 + clusterMass * .1) * (1 - dissolve);
+
+    ctx.strokeStyle = rgba(INK.dark, alpha);
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    if (drawing) { ctx.lineTo(x, y); ctx.stroke(); }
+    else { ctx.moveTo(x, y); drawing = true; }
+  }
+  ctx.restore();
+}
+
+/*
+ * THE KEY FUNCTION: Large, irregular, multi-deposit ink splotches.
+ * Formation: blots start large and diffuse (ink spreading), condense to sharp.
+ * Dissolve: blots expand back out and fade (ink in water).
+ */
+function drawBlots(geo, reveal, dissolve, time) {
+  ctx.save();
+  ctx.globalCompositeOperation = "source-over";
+
+  // Condensation factor: 0 = fully diffuse, 1 = fully sharp
+  // During formation: 0→1. During dissolve: 1→0 (reverses).
+  const condensation = reveal * (1 - dissolve);
+  // Blot size: large when diffuse, compact when sharp
+  const sizeScale = 1 + (1 - condensation) * 1.8;
+  // Alpha: low when diffuse, high when sharp
+  const alphaScale = .3 + condensation * .7;
+
+  for (const cluster of glyph.clusters) {
+    const radius = geo.radius * glyph.radius;
+    const cx = geo.cx + Math.cos(cluster.angle) * radius;
+    const cy = geo.cy + Math.sin(cluster.angle) * radius;
+
+    // Base blot size — LARGE, like a coffee stain
+    const baseSize = geo.unit * (.035 + cluster.mass * .03) * glyph.complexity * sizeScale;
+    const alpha = cluster.strength * alphaScale;
+
+    // Draw each deposit as an overlapping soft ellipse
+    for (const dep of cluster.deposits) {
+      const depX = cx + dep.ox * baseSize * .6;
+      const depY = cy + dep.oy * baseSize * .5;
+      const depSize = baseSize * dep.size * (.7 + .3 * Math.sin(time * .5 + dep.rotation));
+
+      const grad = ctx.createRadialGradient(depX, depY, 0, depX, depY, depSize);
+      grad.addColorStop(0, rgba(INK.deep, alpha * dep.alpha));
+      grad.addColorStop(.4, rgba(INK.dark, alpha * dep.alpha * .6));
+      grad.addColorStop(.75, rgba(INK.mid, alpha * dep.alpha * .2));
+      grad.addColorStop(1, rgba(INK.mid, 0));
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(depX, depY, depSize * dep.stretch, depSize, dep.rotation, 0, TAU);
+      ctx.fill();
+    }
+
+    // A few satellite flecks near the blot edge (like ink splatter)
+    const fleckR = makeRandom((glyph.seed ^ Math.imul(glyph.clusters.indexOf(cluster) + 7, 0x5A3C1)) >>> 0);
+    const nFlecks = int(3, 8);
+    for (let i = 0; i < nFlecks; i++) {
+      const fa = cluster.angle + (fleckR() * 2 - 1) * cluster.span * 1.2;
+      const fd = radius * (.92 + fleckR() * .2);
+      const fx = geo.cx + Math.cos(fa) * fd;
+      const fy = geo.cy + Math.sin(fa) * fd;
+      const fs = baseSize * (.06 + fleckR() * .14);
+      ctx.fillStyle = rgba(INK.dark, alpha * (.15 + fleckR() * .3));
+      ctx.beginPath();
+      ctx.ellipse(fx, fy, fs, fs * .7, fa, 0, TAU);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+/*
+ * Tendrils: thin filaments that taper and end in a small round knob.
+ * In the film they look like ink threads that pulled from the blot.
+ */
+function drawTendrils(geo, reveal, dissolve, time) {
+  ctx.save();
+  ctx.lineCap = "round";
+
+  // Tendrils extend outward during formation, retract during dissolve
+  const extend = reveal * (1 - dissolve);
+
+  for (const f of glyph.tendrils) {
+    const a = f.angle;
+    const ringR = geo.radius * glyph.radius;
+    const influence = clusterInfluence(a, f.cluster);
+    const length = geo.unit * f.length * (.3 + .7 * extend) * glyph.complexity;
+    const x0 = geo.cx + Math.cos(a) * ringR;
+    const y0 = geo.cy + Math.sin(a) * ringR;
+    const dir = a + f.curve;
+    const x1 = x0 + Math.cos(dir) * length;
+    const y1 = y0 + Math.sin(dir) * length;
+    const bend = length * f.curve * 1.5;
+    const cpx = (x0 + x1) * .5 - Math.sin(a) * bend;
+    const cpy = (y0 + y1) * .5 + Math.cos(a) * bend;
+    const alpha = extend * f.alpha * (.4 + influence * .6);
+
+    // Tapered filament: wider at base, thinner at tip
+    ctx.strokeStyle = rgba(INK.dark, alpha * .6);
+    ctx.lineWidth = f.width * 2.2;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.quadraticCurveTo(cpx, cpy, x1, y1);
+    ctx.stroke();
+
+    ctx.strokeStyle = rgba(INK.deep, alpha);
+    ctx.lineWidth = f.width * .8;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.quadraticCurveTo(cpx, cpy, x1, y1);
+    ctx.stroke();
+
+    // Terminal knob — the small round bead at the tip (very in-film)
+    const knobSize = f.width * 1.8 * (.5 + .5 * extend);
+    ctx.fillStyle = rgba(INK.deep, alpha * .8);
+    ctx.beginPath();
+    ctx.arc(x1, y1, knobSize, 0, TAU);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/*
+ * Minimal edge texture — just a few broken strokes for hand-formed feel.
+ * Much less than before; the film logograms are relatively clean.
+ */
+function drawEdgeTexture(geo, reveal, dissolve) {
+  const r = makeRandom(glyph.seed ^ 0x2C9277B5);
+  const count = Math.round(40 * glyph.complexity); // reduced from 120
+
+  ctx.save();
+  ctx.lineCap = "round";
+  const alpha = reveal * (1 - dissolve);
+
+  for (let i = 0; i < count; i++) {
+    const angle = r() * TAU;
+    if (isInGap(angle)) continue;
+    const base = geo.radius * glyph.radius;
+    const drift = (r() - .5) * geo.unit * .012;
+    const inner = base + drift;
+    const length = geo.unit * (.002 + r() * .012);
+    const x0 = geo.cx + Math.cos(angle) * inner;
+    const y0 = geo.cy + Math.sin(angle) * inner;
+    const x1 = geo.cx + Math.cos(angle) * (inner + length);
+    const y1 = geo.cy + Math.sin(angle) * (inner + length);
+    const weight = .2 + r() * .8;
+    const darkness = r();
+    const color = blendColor(INK.mid, INK.deep, darkness);
+    const a = alpha * (.05 + r() * .15);
+
+    ctx.strokeStyle = rgba(color, a);
+    ctx.lineWidth = weight;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* Render one frame */
+function renderScene(formation, dissolve, elapsedSeconds) {
+  const reveal = ease(formation);
+  const dissolveEase = ease(dissolve);
+  const geo = sceneGeometry();
+
+  clearEther();
+  drawAtmosphere(elapsedSeconds, reveal, dissolveEase);
+  drawRing(geo, reveal, dissolveEase);
+  drawBlots(geo, reveal, dissolveEase, elapsedSeconds);
+  drawEdgeTexture(geo, reveal, dissolveEase);
+  drawTendrils(geo, reveal, dissolveEase, elapsedSeconds);
+}
+
+function onReturnClick(event) { event.preventDefault(); goHome(); }
+function onPageHide() { cleanup(); }
+
+function animate(now) {
+  if (done) return;
+  const elapsed = Math.max(0, now - startedAt);
+  const formMs = CONFIG.timing.form;
+  const holdMs = CONFIG.timing.hold;
+  const dissolveMs = CONFIG.timing.dissolve;
+  const totalMs = formMs + holdMs + dissolveMs;
+
+  const formation = clamp(elapsed / formMs, 0, 1);
+  let dissolve = 0;
+  if (elapsed >= formMs + holdMs)
+    dissolve = clamp((elapsed - formMs - holdMs) / dissolveMs, 0, 1);
+
+  renderScene(formation, dissolve, elapsed / 1000);
+
+  if (elapsed >= formMs) returnLink.classList.add("visible");
+  if (elapsed < totalMs) raf = requestAnimationFrame(animate);
+}
+
+function cleanup() {
+  if (raf) cancelAnimationFrame(raf);
+  if (redirectTimer) clearTimeout(redirectTimer);
+  returnLink.removeEventListener("click", onReturnClick);
+  window.removeEventListener("pagehide", onPageHide);
+}
+
+function goHome() {
+  if (done) return;
+  done = true;
+  cleanup();
+  stage.style.transition = `opacity ${CONFIG.timing.navigationFade}ms ease`;
+  stage.style.opacity = "0";
+  window.setTimeout(() => {
+    const destination = CONFIG.navigation.url;
+    if (CONFIG.navigation.clickNavigatesTop) {
+      try { window.top.location.href = destination; return; } catch (_) {}
+    }
+    window.location.href = destination;
+  }, CONFIG.timing.navigationFade);
+}
+
+returnLink.href = CONFIG.navigation.url;
+returnLink.addEventListener("click", onReturnClick);
+window.addEventListener("pagehide", onPageHide, { once: true });
+
+startedAt = performance.now();
+raf = requestAnimationFrame(animate);
+
+if (CONFIG.navigation.autoRedirect) {
+  const totalDuration = CONFIG.timing.form + CONFIG.timing.hold + CONFIG.timing.dissolve;
+  redirectTimer = window.setTimeout(goHome, totalDuration);
+}
+</script>
+</body>
+</html>   
