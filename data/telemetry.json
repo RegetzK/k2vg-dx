@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-15T11:03:03Z",
+  "timestamp": "2026-12-15T11:13:03Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -64,19 +64,6 @@
         "dxcc": "Azores",
         "dxcc_code": "CU",
         "timestamp": 1797332397000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "IK4LZH",
-        "grid": "JN54",
-        "band": null,
-        "freq": 10.1364,
-        "db": -19,
-        "dxcc": "Italy",
-        "dxcc_code": "I",
-        "timestamp": 1797329307000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
