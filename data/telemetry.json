@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-15T21:33:03Z",
+  "timestamp": "2026-12-15T21:43:06Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,32 @@
         "lore": true
       },
       {
+        "call": "KD6FOZ",
+        "grid": "CM95",
+        "band": null,
+        "freq": 18.101691,
+        "db": -15,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1797370110000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "AE5AU",
+        "grid": "EM34",
+        "band": null,
+        "freq": 18.101697,
+        "db": 7,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1797370110000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "KD2M",
         "grid": "EL87",
         "band": null,
@@ -74,19 +100,6 @@
         "band": null,
         "freq": 18.101693,
         "db": -19,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1797370110000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "KD6FOZ",
-        "grid": "CM95",
-        "band": null,
-        "freq": 18.101691,
-        "db": -15,
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1797370110000,
@@ -126,6 +139,19 @@
         "band": null,
         "freq": 18.101693,
         "db": -18,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1797370095000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "AC0G/B1A",
+        "grid": "EM38",
+        "band": null,
+        "freq": 18.101693,
+        "db": -3,
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1797370095000,
