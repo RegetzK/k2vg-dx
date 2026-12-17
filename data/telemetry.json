@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-17T10:13:22Z",
+  "timestamp": "2026-12-17T10:23:22Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -13,7 +13,7 @@
     "flare_risk": "N/A"
   },
   "telemetry": {
-    "status": "DEGRADED",
+    "status": "ONLINE",
     "dx_tracks": [
       {
         "call": "NCC-1701",
@@ -54,6 +54,19 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "SM2LIY",
+        "grid": "KP04",
+        "band": null,
+        "freq": 7.076338,
+        "db": -15,
+        "dxcc": "Sweden",
+        "dxcc_code": "SM",
+        "timestamp": 1797502468000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       }
     ]
   }
