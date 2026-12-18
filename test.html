@@ -3,1104 +3,1194 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>K2VG BETA 5 Console — Desktop</title>
+<title>ASTROGATOR // OVER-RIDE</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{
-  background:#000000;
-  color:#f4f4f4;
-  font-family:'Century Gothic','AppleGothic','Futura',sans-serif;
-  min-height:100vh;
-  padding:16px 20px;
-  position:relative;
-}
-body::after{
-  content:'';
-  position:fixed;
-  top:0;left:0;right:0;bottom:0;
-  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,102,0.03) 2px,rgba(0,255,102,0.03) 4px);
-  pointer-events:none;
-  z-index:999;
-}
-.station-header{
-  color:#ffffff;
-  font-size:14px;
-  font-weight:bold;
-  letter-spacing:1px;
-  text-align:center;
-  margin-bottom:8px;
-  line-height:1.3;
-}
-.wd-warn{
-  color:#ff3333;
-  font-size:14px;
-  font-weight:bold;
-  letter-spacing:1px;
-  text-align:center;
-  margin-bottom:14px;
-  line-height:1.4;
-  animation:warnFade 2.5s infinite ease-in-out;
-  -webkit-backface-visibility:hidden;
-  -webkit-transform:translateZ(0);
-}
-@keyframes warnFade{0%,100%{opacity:1}0%,100%{opacity:1}50%{opacity:0.3}}
-@keyframes degradedPulse{0%,100%{opacity:1}50%{opacity:0.3}}
-@keyframes cyanPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.03);opacity:0.85}}
-.controls{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:16px;
-  margin-bottom:12px;
-  padding:8px 12px;
-  background:#12141c;
-  border:1px solid #1f2937;
-  border-radius:6px;
-}
-.controls label{
-  font-size:10px;
-  color:#666;
-  text-transform:uppercase;
-  letter-spacing:1px;
-}
-.controls select{
-  background:#0b0c10;
-  color:#00ff66;
-  border:1px solid #0066cc;
-  border-radius:4px;
-  padding:4px 8px;
-  font-family:monospace;
-  font-size:12px;
-}
-.controls input[type=range]{
-  width:100px;
-  accent-color:#ffcc00;
-}
-.controls button{
-  background:#ffcc00;
-  color:#000;
-  border:none;
-  border-radius:4px;
-  padding:5px 12px;
-  font-size:10px;
-  font-weight:bold;
-  letter-spacing:1px;
-  text-transform:uppercase;
-  cursor:pointer;
-  font-family:monospace;
-}
-.controls button:hover{background:#f1c40f}
-.controls button.polling{background:#00ff66;color:#000}
-.controls button.armed{background:#00ff66;color:#000}
+/* ============================================================
+   ASTROGATOR — Miller's Planet Easter Egg
+   K2VG BETA FIVE // Interstellar (2014)
+   Single self-contained file. No external dependencies.
+   ============================================================ */
 
-/* === MERGED CONSOLE TABLE (sticky header, lore + telemetry in one table) === */
-tr.lore td{border-color:#0a3d1f;}
-tr.lore td:nth-child(1),
-tr.lore td:nth-child(2),
-tr.lore td:nth-child(5){color:#00ff66;font-weight:bold;}
-tr.lore td:nth-child(3),
-tr.lore td:nth-child(4){color:#7cffb2;}
-tr.lore td:last-child{color:#00e5ff;font-weight:bold;}
+/* --- Reset & Base --- */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
 
-/* === TELEMETRY TABLE (sticky header, scrollable body) === */
-.telemetry-wrap{
-  position:relative;
-  max-height:calc(8 * 22px); /* ~176px = 8 rows threshold */
-  overflow-y:auto;
-  overflow-x:auto;
-  -webkit-overflow-scrolling:touch;
-  border:1px solid #00ff66;
-  scrollbar-width:thin;
-  scrollbar-color:#00ff66 #0b0c10;
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: 'Courier New', Courier, monospace;
+  -webkit-font-smoothing: antialiased;
 }
-.telemetry-wrap::-webkit-scrollbar{
-  width:8px;
-  height:8px;
+
+/* --- Wave Canvas (full viewport) --- */
+#waveCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  display: block;
 }
-.telemetry-wrap::-webkit-scrollbar-track{
-  background:#0b0c10;
-  border-radius:4px;
+
+/* --- Dark Overlay --- */
+#overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0);
+  z-index: 5;
+  pointer-events: none;
+  transition: background 3s ease-in-out;
 }
-.telemetry-wrap::-webkit-scrollbar-thumb{
-  background:#00ff66;
-  border-radius:4px;
+
+#overlay.active {
+  background: rgba(0, 0, 5, 0.85);
 }
-.telemetry-wrap::-webkit-scrollbar-thumb:hover{
-  background:#00cc52;
+
+#overlay.fade-out {
+  background: rgba(0, 0, 0, 0);
+  transition: background 3s ease-in-out;
 }
-/* Bottom fade clue: "more below" */
-.telemetry-wrap::after{
-  content:'';
-  position:absolute;
-  bottom:0;left:0;right:0;
-  height:30px;
-  background:linear-gradient(transparent,#000 80%);
-  pointer-events:none;
-  opacity:0;
-  transition:opacity 0.3s ease;
-  z-index:2;
+
+/* --- ASTROGATOR Panel (yellow, centered) --- */
+#panel {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+  background: #c8b400;
+  border: 2px solid #e6d200;
+  border-radius: 4px;
+  padding: 18px 32px;
+  min-width: 280px;
+  text-align: center;
+  box-shadow: 0 0 20px rgba(200, 180, 0, 0.3),
+              inset 0 0 8px rgba(0, 0, 0, 0.2);
+  transition: opacity 2s ease, transform 2s ease;
 }
-.telemetry-wrap.has-overflow::after{
-  opacity:1;
+
+#panel.dimmed {
+  opacity: 0.7;
+  box-shadow: 0 0 12px rgba(200, 180, 0, 0.15),
+              inset 0 0 12px rgba(0, 0, 0, 0.4);
 }
-.telemetry-wrap table{
-  border-collapse:collapse;
-  width:100%;
-  font-family:monospace;
-  font-size:14px;
-  min-width:610px; /* 8 cols × ~76px minimum */
+
+#panel.submerged {
+  opacity: 0.15;
+  transform: translate(-50%, -50%) scale(0.95);
+  filter: blur(1px);
 }
-.telemetry-wrap th{
-  position:sticky;
-  top:0;
-  z-index:10;
-  border-bottom:2px solid #00ff66;
-  border-top:none;
-  border-left:none;
-  border-right:none;
-  color:#00ff66;
-  font-size:11px;
-  letter-spacing:1px;
-  text-transform:uppercase;
-  background:#0b0c10;
-  padding:4px 6px;
-  white-space:nowrap;
-  cursor:col-resize;
-  user-select:none;
-  -webkit-user-select:none;
+
+#panel.hidden {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.9);
 }
-.telemetry-wrap th:hover{
-  background:#12141c;
+
+#panel-label {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #1a1a00;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  opacity: 0.7;
 }
-.telemetry-wrap td{
-  border:1px solid #1f2937;
-  padding:2px 6px;
-  text-align:left;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  max-width:160px;
-  line-height:18px;
+
+#panel-text {
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: #0a0a00;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
-.telemetry-wrap tbody tr:hover{
-  background:#12141c;
+
+/* --- Panel bob animation (Phase 2) --- */
+@keyframes panelBob {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+  25%      { transform: translate(-50%, -50%) translateY(-4px); }
+  50%      { transform: translate(-50%, -50%) translateY(2px); }
+  75%      { transform: translate(-50%, -50%) translateY(-2px); }
 }
-/* Lore rows (in telemetry table, below header) */
-tr.lore td{
-  color:#00ff66;
-  font-weight:bold;
+
+#panel.bobbing {
+  animation: panelBob 4s ease-in-out infinite;
 }
-tr.lore td:last-child{
-  color:#00e5ff;
+
+/* --- Physics Text Display (Phase 3) --- */
+#physicsText {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 25;
+  text-align: center;
+  color: rgba(255, 255, 255, 0);
+  transition: color 2s ease;
+  pointer-events: none;
+  line-height: 2.2;
 }
-/* Telemetry rows */
-tr.telemetry td{
-  color:#f4f4f4;
+
+#physicsText.visible {
+  color: rgba(255, 255, 255, 0.92);
 }
-tr.telemetry td.snr{
-  color:#ffcc00;
+
+#physicsText.fade-out {
+  color: rgba(255, 255, 255, 0);
+  transition: color 2.5s ease;
 }
-/* ZL magenta highlight (on top of region color) */
-tr.zl td{
-  color:#ff00ff;
-  font-weight:bold;
+
+.phys-line {
+  font-size: clamp(12px, 2.5vw, 18px);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  font-weight: normal;
 }
-/* Region color tags */
-td.region-AS{color:#00e5ff;font-weight:bold;}
-td.region-AF{color:#ffab40;font-weight:bold;}
-td.region-OC{color:#69f0ae;font-weight:bold;}
-td.region-EU{color:#ea80fc;font-weight:bold;}
-td.region-SA{color:#ff8a65;font-weight:bold;}
-td.region-NA{color:#78909c;}
-td.region-???{color:#78909c;}
-/* Age coloring for UTC column */
-td.utc-green{color:#69f0ae;}
-td.utc-amber{color:#ffab40;}
-td.utc-red{color:#ff5252;font-weight:bold;}
-.empty-state{
-  color:#666666;
-  text-align:center;
-  font-size:14px;
-  font-style:italic;
-  padding:8px 4px;
+
+.phys-line .value {
+  font-weight: bold;
+  color: #a8d4ff;
 }
-.status-bar{
-  display:flex;
-  justify-content:space-between;
-  margin-top:6px;
-  font-family:monospace;
-  font-size:10px;
-  color:#666666;
+
+.phys-divider {
+  width: 60px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.3);
+  margin: 12px auto;
 }
-.status-bar .live{color:#00ff66}
-.status-bar .degraded{color:#ff0000;font-weight:bold;animation:degradedPulse 1.2s infinite ease-in-out;text-shadow:0 0 8px rgba(255,0,0,0.7)}
-.status-bar .stale{color:#ff6b6b;font-weight:bold;animation:degradedPulse 1.2s infinite ease-in-out;text-shadow:0 0 8px rgba(255,107,107,0.7)}
-.snr-note{
-  font-family:monospace;
-  font-size:9px;
-  color:rgba(244,244,244,0.4);
-  text-align:center;
-  margin-top:8px;
-  letter-spacing:0.5px;
+
+/* --- Gravitational Lensing Distortion (Phase 3) --- */
+@keyframes lensWarp {
+  0%   { transform: translate(-50%, -50%) perspective(800px) rotateX(0deg) rotateY(0deg) scaleX(1); }
+  25%  { transform: translate(-50%, -50%) perspective(800px) rotateX(0.8deg) rotateY(0.4deg) scaleX(1.003); }
+  50%  { transform: translate(-50%, -50%) perspective(800px) rotateX(-0.5deg) rotateY(-0.6deg) scaleX(0.998); }
+  75%  { transform: translate(-50%, -50%) perspective(800px) rotateX(0.3deg) rotateY(0.7deg) scaleX(1.002); }
+  100% { transform: translate(-50%, -50%) perspective(800px) rotateX(0deg) rotateY(0deg) scaleX(1); }
 }
-.prime-directive{
-  color:#e74c3c;
-  font-size:9px;
-  text-align:center;
-  margin-top:4px;
-  font-family:monospace;
-  letter-spacing:1px;
+
+#physicsText.lensing {
+  animation: lensWarp 6s ease-in-out infinite;
 }
-@media(max-width:600px){
-  body{padding:10px 8px}
-  .station-header{font-size:12px}
-  .wd-warn{font-size:12px}
-  .controls{flex-wrap:wrap;gap:8px;padding:6px 8px}
-  .controls input[type=range]{width:70px}
-  .controls button{padding:4px 8px;font-size:9px}
-  .controls select{font-size:11px;padding:3px 6px}
-  .telemetry-wrap table{font-size:11px;min-width:500px}
-  .telemetry-wrap th{font-size:9px;padding:3px 4px}
-  .telemetry-wrap td{font-size:10px;padding:1px 4px;max-width:120px}
-  .status-bar{font-size:9px}
-  .snr-note{font-size:8px}
+
+/* --- Stardate Counter (Phase 4) --- */
+#stardate {
+  position: fixed;
+  bottom: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  text-align: center;
+  color: rgba(255, 255, 255, 0);
+  transition: color 1.5s ease;
+  pointer-events: none;
+}
+
+#stardate.visible {
+  color: rgba(200, 220, 255, 0.85);
+}
+
+#stardate.fade-out {
+  color: rgba(255, 255, 255, 0);
+  transition: color 2s ease;
+}
+
+#stardate-label {
+  font-size: 9px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  opacity: 0.6;
+  margin-bottom: 4px;
+}
+
+#stardate-value {
+  font-size: clamp(16px, 3vw, 24px);
+  font-weight: bold;
+  letter-spacing: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+#stardate-delta {
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-top: 6px;
+  opacity: 0;
+  transition: opacity 1s ease;
+  color: #ff6b6b;
+}
+
+#stardate-delta.visible {
+  opacity: 0.8;
+}
+/* --- Fade-in utility for initial load --- */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes fadeInSlow {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.fade-in {
+  animation: fadeIn 1s ease forwards;
+}
+
+.fade-in-slow {
+  animation: fadeInSlow 3s ease forwards;
+}
+
+/* --- Subtle ambient glow behind panel (Phase 1-2) --- */
+#panel::after {
+  content: '';
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  right: -20px;
+  bottom: -20px;
+  border-radius: 8px;
+  background: radial-gradient(ellipse at center,
+    rgba(200, 180, 0, 0.08) 0%,
+    transparent 70%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+
+#panel.dimmed::after {
+  opacity: 1;
+}
+
+/* --- Blue tint bleed (Phase 1 transition) --- */
+#blueTint {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(ellipse at 50% 80%,
+    rgba(20, 40, 120, 0.15) 0%,
+    transparent 60%);
+  z-index: 8;
+  opacity: 0;
+  transition: opacity 4s ease;
+  pointer-events: none;
+}
+
+#blueTint.active {
+  opacity: 1;
+}
+
+/* --- Ripple effect on panel border (Phase 2 hint) --- */
+@keyframes borderRipple {
+  0%   { border-color: #e6d200; }
+  25%  { border-color: #a8c8e6; }
+  50%  { border-color: #e6d200; }
+  75%  { border-color: #8ab4d4; }
+  100% { border-color: #e6d200; }
+}
+
+#panel.rippling {
+  animation: borderRipple 3s ease-in-out infinite;
+}
+
+/* --- Wave crest foam particles (canvas handles, but CSS fallback glow) --- */
+#foamGlow {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 30%;
+  background: linear-gradient(to top,
+    rgba(180, 220, 255, 0.03) 0%,
+    transparent 100%);
+  z-index: 11;
+  opacity: 0;
+  transition: opacity 3s ease;
+  pointer-events: none;
+}
+
+#foamGlow.active {
+  opacity: 1;
+}
+
+/* --- "TIMELINE LOCKED" return text (Phase 5) --- */
+#returnText {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 30;
+  font-size: clamp(10px, 2vw, 14px);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: rgba(200, 180, 0, 0);
+  transition: color 2s ease;
+  pointer-events: none;
+}
+
+#returnText.visible {
+  color: rgba(200, 180, 0, 0.9);
+}
+
+/* --- Responsive adjustments --- */
+@media (max-width: 600px) {
+  #panel {
+    min-width: 220px;
+    padding: 14px 20px;
+  }
+
+  #panel-text {
+    font-size: 12px;
+    letter-spacing: 1.5px;
+  }
+
+  .phys-line {
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+
+  #stardate-value {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 380px) {
+  #panel {
+    min-width: 180px;
+    padding: 12px 16px;
+  }
+
+  #panel-text {
+    font-size: 11px;
+  }
+
+  .phys-line {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+  }
+}
+
+/* --- Reduced motion preference --- */
+@media (prefers-reduced-motion: reduce) {
+  #panel.bobbing {
+    animation: none;
+  }
+
+  #physicsText.lensing {
+    animation: none;
+  }
+
+  #panel.rippling {
+    animation: none;
+  }
+}
+
+/* --- Print / accessibility --- */
+@media print {
+  #waveCanvas, #overlay, #blueTint, #foamGlow {
+    display: none;
+  }
+}
+
+/* --- Selection color (matches theme) --- */
+::selection {
+  background: rgba(200, 180, 0, 0.3);
+  color: #fff;
+}
+
+/* --- Scrollbar (if ever visible) --- */
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* --- Loading state (brief flash before canvas init) --- */
+body.loading {
+  background: #000;
+}
+
+body.loading::after {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: #000;
+  z-index: 99999;
 }
 </style>
 </head>
-<body>
-<div class="station-header">(SL9) BETA FIVE QUANTUM DECODING SUBSPACE &amp; TERRESTRIAL DXCC MONITORING &amp; REAL-TIME REPORTS</div>
-<div class="wd-warn">⚠ SECURITY LEVEL 9 (SL9) — AUTHORIZED EYES ONLY ⚠<br>UNAUTHORIZED ACCESS WILL BE REPORTED TO STARFLEET SECURITY</div>
+<body class="loading">
 
-<div class="controls">
-  <label>Refresh:</label>
-  <select id="refreshInterval">
-    <option value="300000" selected>5 min</option>
-    <option value="240000">4 min</option>
-    <option value="180000">3 min</option>
-    <option value="120000">2 min</option>
-    <option value="60000">1 min</option>
-  </select>
-  <label>Volume:</label>
-  <input type="range" id="volSlider" min="0" max="100" value="50">
-  <button id="armAudio">Arm Audio</button>
-  <button id="testAlert">Test Alert</button>
-  <button id="pollNow">Poll Now</button>
+<!-- Full-viewport canvas for wave simulation -->
+<canvas id="waveCanvas"></canvas>
+
+<!-- Dark overlay (fades in/out) -->
+<div id="overlay"></div>
+
+<!-- Blue ambient tint (Phase 1-2) -->
+<div id="blueTint"></div>
+
+<!-- Foam glow at bottom (Phase 2-3) -->
+<div id="foamGlow"></div>
+
+<!-- ASTROGATOR Panel -->
+<div id="panel">
+  <div id="panel-label">Astrogator // Over-Ride</div>
+  <div id="panel-text">TIMELINE LOCKED</div>
 </div>
 
-<div class="telemetry-wrap" id="telemetryScroll">
-
-<table>
-  <thead>
-    <tr>
-      <th data-col="call" style="width:100px">CALL</th>
-      <th data-col="grid" style="width:70px">GRID</th>
-      <th data-col="band" style="width:55px">BAND</th>
-      <th data-col="snr" style="width:55px">SNR</th>
-      <th data-col="dxcc" style="width:140px">DXCC</th>
-      <th data-col="region" style="width:55px">REGION</th>
-      <th data-col="utc" style="width:140px">UTC</th>
-      <th data-col="status" style="width:100px">STATUS</th>
-    </tr>
-  </thead>
-  <tbody id="telemetryBody">
-  <tr class="lore"><td>NCC-1701</td><td>GSO-FM05</td><td>ALL</td><td>LOCK</td><td>USS ENTERPRISE</td><td>—</td><td>—</td><td>UPLINK ACTIVE</td></tr>
-  <tr class="lore"><td>N/A</td><td>40 ERIDANI A</td><td>ALL</td><td>STATIC</td><td>VULCAN</td><td>—</td><td>—</td><td>MONITORING 🖖</td></tr>
-  <tr class="lore"><td>IC/MIL/GOV COMMS</td><td>ALL</td><td>ALL</td><td>SCAN</td><td>EARTH</td><td>—</td><td>—</td><td>MONITORED</td></tr>
-  <tr class="lore"><td>CIV WEB/DARK WEB/COMMS</td><td>ALL</td><td>ALL</td><td>SCAN</td><td>EARTH</td><td>—</td><td>—</td><td>MONITORED</td></tr>
-  <!-- telemetry rows injected here by JS -->
-  </tbody>
-</table>
-<div class="status-bar">
-  <span id="status">INITIALIZING...</span>
-  <span id="timestamp">--:--:--Z</span>
+<!-- Physics readout (Phase 3) -->
+<div id="physicsText">
+  <div class="phys-line">t = <span class="value">1 hour</span></div>
+  <div class="phys-line">&Delta; = <span class="value">7 years</span></div>
+  <div class="phys-divider"></div>
+  <div class="phys-line">Gargantua: <span class="value">100M M<sub>&#9737;</sub></span></div>
+  <div class="phys-line">Dilation: <span class="value">~60,000:1</span></div>
 </div>
 
-<div class="snr-note">// SNR RANGE -35 TO +24 dB: ACCOUNTS FOR MULTI-CYCLE INTEGRATION GAIN (~3-5 dB) & QUANTUM DECODING VS SINGLE-PASS DECODERS</div>
+<!-- Stardate counter (Phase 4) -->
+<div id="stardate">
+  <div id="stardate-label">Stardate</div>
+  <div id="stardate-value">2026.354</div>
+  <div id="stardate-delta">&Delta; -0.001</div>
+</div>
 
-<div class="prime-directive">PRIME DIRECTIVE EXCEPTION ACTIVE // INTERVENTION AUTHORIZED</div>
+<!-- "TIMELINE LOCKED" return (Phase 5) -->
+<div id="returnText">TIMELINE LOCKED</div>
 
 <script>
-let audioCtx=null;
-let audioArmed=false;
-function playAlert(){
-  const vol=document.getElementById('volSlider').value/100;
-  if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-  const freqs=[880,880,1320];
-  const dur=0.15;
-  const gap=0.05;
-  freqs.forEach((f,i)=>{
-    const osc=audioCtx.createOscillator();
-    const gain=audioCtx.createGain();
-    osc.type='sine';
-    osc.frequency.value=f;
-    gain.gain.value=vol*0.6;
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    const t=audioCtx.currentTime+i*(dur+gap);
-    osc.start(t);
-    osc.stop(t+dur);
-  });
-}
-var ztMsg=function(text){
-  var d=document.createElement('div');
-  d.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(204,0,0,0.95);z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:none';
-  d.innerHTML='<div style="color:#fff;font-family:monospace;font-size:18px;letter-spacing:3px;text-align:center"><span style="animation:degradedPulse 0.5s infinite">⚠ UNAUTHORIZED ACCESS ATTEMPT DETECTED ⚠</span><br><br><span style="font-size:12px;color:#ffcc00">'+text+'</span></div>';
-  document.body.appendChild(d);
-  setTimeout(function(){d.remove();},4000);
-};
-document.getElementById('pollNow').addEventListener('click',function(e){e.preventDefault();if(window.K2VGAudio)K2VGAudio.klaxon();ztMsg('ADMIN FUNCTION ONLY // INCIDENT LOGGED // GARY SEVEN NOTIFIED');});
-document.getElementById('armAudio').addEventListener('click',function(e){e.preventDefault();if(window.K2VGAudio)K2VGAudio.klaxon();ztMsg('AUDIO SYSTEM LOCKED // ADMIN CLEARANCE REQUIRED // INCIDENT LOGGED');});
-document.getElementById('testAlert').addEventListener('click',function(e){e.preventDefault();if(window.K2VGAudio)K2VGAudio.klaxon();ztMsg('ALERT SYSTEM LOCKED // ADMIN CLEARANCE REQUIRED // STARFLEET SECURITY NOTIFIED');});
-document.addEventListener('contextmenu',function(e){e.preventDefault();if(window.K2VGAudio)K2VGAudio.klaxon();ztMsg('UNAUTHORIZED INSPECTION ATTEMPT // ADMIN PRIVILEDGES REQUIRED // REPORTED TO STARFLEET SECURITY');}); 
-document.getElementById('refreshInterval').addEventListener('change',function(e){this.value='300000';if(window.K2VGAudio)K2VGAudio.klaxon();ztMsg('REFRESH RATE LOCKED // ADMIN OVERRIDE DENIED');});   
-document.getElementById('volSlider').addEventListener('input',function(e){if(window.K2VGAudio)K2VGAudio.klaxon();ztMsg('VOLUME CONTROL LOCKED // ADMIN FUNCTION ONLY // VIOLATION LOGGED');});   
-document.addEventListener('keydown',function(e){
-  if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&['I','J','C'].includes(e.key))){
-    e.preventDefault();
-    ztMsg('"I\'M AFRAID I CAN\'T LET YOU DO THAT, COMMANDER." — BETA FIVE');
-  }
-});
-const SNR_MIN=-35;
-const SNR_MAX=24;
-const MAX_ROWS=20;
-const STALE_THRESHOLD_MS=3600000;
-const SCROLL_ROW_HEIGHT=22;
-let refreshTimer=null;
-
-// ===== ALERT STATE =====
-const seenKeys=new Set();
-let firstLoadDone=false;
-
-// ===== DXCC PREFIX → COUNTRY (ported from k2vg_dx_tracker.py) =====
-const PREFIX_COUNTRY={
-"K":"United States","W":"United States","N":"United States",
-"AA":"United States","AB":"United States","AC":"United States","AD":"United States","AE":"United States","AF":"United States","AG":"United States","AH":"United States","AI":"United States","AJ":"United States","AK":"United States","AL":"United States",
-"KA":"United States","KB":"United States","KC":"United States","KD":"United States","KE":"United States","KF":"United States","KG":"United States","KI":"United States","KJ":"United States","KK":"United States","KL":"United States","KM":"United States","KN":"United States","KO":"United States","KP":"United States","KQ":"United States","KR":"United States","KS":"United States","KT":"United States","KU":"United States","KV":"United States","KW":"United States","KX":"United States","KY":"United States","KZ":"United States",
-"WA":"United States","WB":"United States","WC":"United States","WD":"United States","WE":"United States","WF":"United States","WG":"United States","WH":"United States","WI":"United States","WJ":"United States","WK":"United States","WL":"United States","WM":"United States","WN":"United States","WO":"United States","WP":"United States","WQ":"United States","WR":"United States","WS":"United States","WT":"United States","WU":"United States","WV":"United States","WW":"United States","WX":"United States","WY":"United States","WZ":"United States",
-"NA":"United States","NB":"United States","NC":"United States","ND":"United States","NE":"United States","NF":"United States","NG":"United States","NH":"United States","NI":"United States","NJ":"United States","NK":"United States","NL":"United States","NM":"United States","NN":"United States","NO":"United States","NP":"United States","NQ":"United States","NR":"United States","NS":"United States","NT":"United States","NU":"United States","NV":"United States","NW":"United States","NX":"United States","NY":"United States","NZ":"United States",
-"VE":"Canada","VF":"Canada","VG":"Canada","VH":"Canada","VI":"Canada","VA":"Canada","VO":"Canada","VY":"Canada",
-"XE":"Mexico","XF":"Mexico","XG":"Mexico","XH":"Mexico",
-"CU":"Cuba","CV":"Haiti","CW":"Dominican Republic","BV":"Bermuda",
-"PY":"Brazil","PP":"Brazil","PQ":"Brazil","PR":"Brazil","PS":"Brazil","PT":"Brazil","PU":"Brazil","PV":"Brazil","PW":"Brazil","PX":"Brazil","PZ":"Brazil",
-"LU":"Argentina","LW":"Argentina","LV":"Argentina","LO":"Argentina","LP":"Argentina","LQ":"Argentina","LR":"Argentina","LS":"Argentina","LT":"Argentina",
-"CE":"Chile","CX":"Chile","HC":"Peru","OA":"Peru","OB":"Peru","OC":"Peru","OD":"Peru",
-"HK":"Colombia","HI":"Colombia","YV":"Venezuela","TC":"Ecuador",
-"OE":"Austria","OF":"Finland","OG":"Finland","OH":"Finland","OI":"Finland","OJ":"Finland","YL":"Finland","YO":"Finland",
-"EA":"Spain","EB":"Spain","EC":"Spain","ED":"Spain","EE":"Spain","EF":"Spain","EG":"Spain","EH":"Spain","LE":"Spain","LF":"Spain","LG":"Spain","LH":"Spain","LI":"Spain","LJ":"Spain","LK":"Spain","LL":"Spain","LM":"Spain","LN":"Spain",
-"EI":"Ireland","EJ":"Ireland",
-"F":"France","FA":"France","FB":"France","FC":"France","FD":"France","FE":"France","FF":"France","FG":"France","FH":"France","FI":"France","FJ":"France","FL":"France","FM":"France","FN":"France","FP":"France","FQ":"France","FR":"France","FS":"France","FT":"France","FU":"France","FV":"France","FX":"France","FY":"France","FZ":"France",
-"G":"United Kingdom","GB":"United Kingdom","GD":"United Kingdom","GI":"Gibraltar","GM":"Gibraltar","GN":"Gibraltar","GO":"Gibraltar","GP":"Gibraltar","GQ":"Gibraltar","GR":"Gibraltar","GS":"Gibraltar","GT":"Gibraltar","GU":"Gibraltar","GV":"Gibraltar","GW":"Gibraltar","GX":"Gibraltar","GY":"Gibraltar","GZ":"Gibraltar",
-"HA":"Hungary","HE":"Hungary","HF":"Hungary","HG":"Hungary","HH":"Hungary","HB":"Peru",
-"IA":"Italy","IB":"Italy","IC":"Italy","ID":"Italy","IE":"Italy","IF":"Italy","IG":"Italy","IH":"Italy","II":"Italy","IJ":"Italy","IK":"Italy","IL":"Italy","IM":"Italy","IN":"Italy","IO":"Italy","IP":"Italy","IQ":"Italy","IR":"Italy","IT":"Italy","IU":"Italy","IV":"Italy","IW":"Italy","IX":"Italy","IY":"Italy","IZ":"Italy","IS":"Iceland",
-"LA":"Liechtenstein","LB":"Liechtenstein","LC":"Liechtenstein","LD":"Liechtenstein",
-"LX":"Luxembourg","LY":"Luxembourg","LZ":"Luxembourg",
-"MA":"Malta","MB":"Malta","MC":"Malta","MD":"Malta","ME":"Malta","MF":"Malta","MG":"Malta","MH":"Malta","MI":"Malta","MJ":"Malta","MK":"Malta","ML":"Malta","MM":"Malta","MN":"Malta","MO":"Malta","MP":"Malta","MQ":"Malta","MR":"Malta","MS":"Malta","MT":"Malta","MU":"Malta","MV":"Malta","MW":"Malta","MX":"Malta","MY":"Malta","MZ":"Malta",
-"OK":"Czech Republic","OM":"Slovakia","ON":"Slovakia","OO":"Slovakia","OP":"Slovakia","OR":"Slovakia","OS":"Slovakia","OT":"Slovakia","OU":"Slovakia","OV":"Slovakia","OW":"Slovakia","OX":"Slovakia","OY":"Slovakia","OZ":"Slovakia",
-"PA":"Netherlands","PB":"Netherlands","PC":"Netherlands","PD":"Netherlands","PE":"Netherlands","PF":"Netherlands","PG":"Netherlands","PH":"Netherlands","PI":"Netherlands","PK":"Netherlands",
-"PL":"Poland","PM":"Poland","PN":"Poland","PO":"Poland","SP":"Poland","SQ":"Poland","SR":"Poland","SS":"Poland","ST":"Poland","SU":"Poland",
-"RA":"Russia","RB":"Russia","RC":"Russia","RD":"Russia","RE":"Russia","RF":"Russia","RG":"Russia","RH":"Russia","RI":"Russia","RJ":"Russia","RK":"Russia","RL":"Russia","RM":"Russia","RN":"Russia","RO":"Russia","RP":"Russia","RQ":"Russia","RR":"Russia","RS":"Russia","RT":"Russia","RU":"Russia","RV":"Russia","RW":"Russia","RX":"Russia","RY":"Russia","RZ":"Russia",
-"UA":"Russia","UB":"Russia","UC":"Russia","UD":"Russia","UE":"Russia","UF":"Russia","UG":"Russia","UH":"Russia","UI":"Russia","UJ":"Russia","UK":"Russia","UL":"Russia","UM":"Russia","UN":"Russia","UO":"Russia","UP":"Russia","UQ":"Russia","UR":"Russia","US":"Russia","UT":"Russia","UU":"Russia","UV":"Russia","UW":"Russia","UX":"Russia","UY":"Russia","UZ":"Russia",
-"SM":"Sweden","SN":"Sweden","SO":"Sweden","SV":"Sweden","SW":"Sweden","SX":"Sweden","SY":"Sweden","SZ":"Sweden",
-"TA":"Turkey","TB":"Turkey","TD":"Turkey","TE":"Turkey","TF":"Turkey","TG":"Turkey","TH":"Turkey","TJ":"Turkey","TK":"Turkey","TL":"Turkey","TM":"Turkey","TN":"Turkey","TO":"Turkey","TP":"Turkey","TQ":"Turkey","TR":"Turkey","TS":"Turkey","TT":"Turkey","TU":"Turkey","TV":"Turkey","TW":"Turkey","TX":"Turkey","TY":"Turkey","TZ":"Turkey",
-"YU":"Serbia",
-"ET":"Ethiopia","ZA":"Algeria","7O":"Sudan","7P":"Sudan","7Q":"Sudan","7X":"Sudan","S5":"Sudan","8Q":"Uganda","9G":"Kenya","9H":"Kenya","9J":"Kenya","9L":"Kenya","9Q":"Kenya","9U":"Kenya","9X":"Kenya","C5":"Mauritania","C9":"Mauritania","D2":"DR Congo","D4":"DR Congo","D6":"DR Congo",
-"ZS":"South Africa","ZR":"South Africa","ZT":"South Africa","ZU":"South Africa","ZV":"South Africa","ZW":"South Africa","ZX":"South Africa","ZY":"South Africa","ZZ":"South Africa",
-"VK":"Australia","VJ":"Australia","VL":"Australia","ZL":"New Zealand","ZM":"New Zealand","ZK":"New Zealand","YJ":"Fiji","KH":"Hawaii","FK":"Norway","FO":"Norway","FW":"Norway",
-"JA":"Japan","JB":"Japan","JC":"Japan","JD":"Japan","JE":"Japan","JF":"Japan","JG":"Japan","JH":"Japan","JI":"Japan","JJ":"Japan","JK":"Japan","JL":"Japan","JM":"Japan","JN":"Japan","JO":"Japan","JP":"Japan","JQ":"Japan","JR":"Japan","JS":"Japan","JT":"Japan","JU":"Japan","JV":"Japan","JW":"Japan","JX":"Japan","JY":"Japan","JZ":"Japan",
-"7J":"Japan","7K":"Japan","7L":"Japan","7M":"Japan","7N":"Japan",
-"DU":"Germany","BA":"China","BB":"China","BC":"China","BD":"China","BY":"China","BS":"China","BT":"China",
-"HS":"Thailand","HZ":"Thailand","HL":"South Korea","HM":"South Korea","VT":"Vietnam","VU":"India",
-"YA":"Pakistan","XW":"Pakistan","XU":"Pakistan",
-"YB":"Indonesia","YC":"Indonesia","YD":"Indonesia","YE":"Indonesia","YF":"Indonesia","YG":"Indonesia","YH":"Indonesia","YI":"Indonesia","YK":"Indonesia","YM":"Indonesia","YN":"Indonesia","YP":"Indonesia","YQ":"Indonesia","YR":"Indonesia","YS":"Indonesia","YT":"Indonesia","YW":"Indonesia","YX":"Indonesia","YY":"Indonesia","YZ":"Indonesia",
-"9M":"Malaysia","9V":"Malaysia","9W":"Malaysia","9K":"Malaysia","A4":"Jordan","A6":"Kuwait","A7":"Lebanon","A9":"Lebanon","A5":"Oman","AP":"India","4J":"Bahrain","4L":"Qatar","4S":"Qatar","4X":"Qatar","9N":"Nepal"
-};
-
-function callsignToCountry(call){
-  if(!call)return'—';
-  try{
-    call=call.toUpperCase().split('/')[0].trim();
-    if(!call)return'—';
-    for(const len of[3,2,1]){
-      if(call.length>=len){
-        const c=PREFIX_COUNTRY[call.substring(0,len)];
-        if(c)return c;
-      }
-    }
-    return'—';
-  }catch(e){return'—';}
-}
-
-// ===== DXCC NAME → CONTINENT (ported from DXCC_REGION_MAP) =====
-const DXCC_REGION_MAP={
-"United States":"NA","Canada":"NA","Mexico":"NA","Cuba":"NA","Haiti":"NA","Dominican Republic":"NA","Puerto Rico":"NA","Jamaica":"NA","Bahamas":"NA","Turks and Caicos":"NA","US Virgin Islands":"NA","British Virgin Islands":"NA","Aruba":"NA","Bermuda":"NA","Guam":"NA","Saint Kitts and Nevis":"NA","Antigua and Barbuda":"NA","Saint Lucia":"NA","Grenada":"NA","Barbados":"NA","Trinidad and Tobago":"NA","Hawaii":"NA",
-"Brazil":"SA","Argentina":"SA","Chile":"SA","Peru":"SA","Colombia":"SA","Venezuela":"SA","Ecuador":"SA","Bolivia":"SA","Paraguay":"SA","Uruguay":"SA","Guyana":"SA","Suriname":"SA","Falkland Islands":"SA","French Guiana":"SA",
-"Germany":"EU","France":"EU","Italy":"EU","Spain":"EU","United Kingdom":"EU","Netherlands":"EU","Poland":"EU","Sweden":"EU","Norway":"EU","Denmark":"EU","Finland":"EU","Iceland":"EU","Ireland":"EU","Portugal":"EU","Austria":"EU","Switzerland":"EU","Belgium":"EU","Czech Republic":"EU","Czechia":"EU","Slovakia":"EU","Hungary":"EU","Romania":"EU","Bulgaria":"EU","Greece":"EU","Croatia":"EU","Serbia":"EU","Montenegro":"EU","Albania":"EU","Slovenia":"EU","Lithuania":"EU","Latvia":"EU","Estonia":"EU","Belarus":"EU","Ukraine":"EU","Moldova":"EU","Russia":"EU","Turkey":"EU","Cyprus":"EU","Malta":"EU","Luxembourg":"EU","Liechtenstein":"EU","Gibraltar":"EU",
-"Australia":"OC","New Zealand":"OC","Fiji":"OC","Papua New Guinea":"OC","Solomon Islands":"OC","Vanuatu":"OC","Samoa":"OC","Tonga":"OC","Kiribati":"OC","Tuvalu":"OC","Nauru":"OC","Marshall Islands":"OC","Micronesia":"OC","Palau":"OC","American Samoa":"OC","Cook Islands":"OC","French Polynesia":"OC","New Caledonia":"OC",
-"South Africa":"AF","Kenya":"AF","Egypt":"AF","Nigeria":"AF","Ghana":"AF","Tanzania":"AF","Ethiopia":"AF","Sudan":"AF","Uganda":"AF","Morocco":"AF","Algeria":"AF","Tunisia":"AF","Libya":"AF","Mauritania":"AF","Mali":"AF","Senegal":"AF","Guinea":"AF","Sierra Leone":"AF","Liberia":"AF","Cameroon":"AF","DR Congo":"AF","Congo":"AF","Angola":"AF","Zambia":"AF","Zimbabwe":"AF","Botswana":"AF","Namibia":"AF","Mozambique":"AF","Madagascar":"AF","Mauritius":"AF","Seychelles":"AF",
-"Japan":"AS","India":"AS","China":"AS","Indonesia":"AS","Philippines":"AS","Thailand":"AS","Vietnam":"AS","South Korea":"AS","North Korea":"AS","Malaysia":"AS","Singapore":"AS","Pakistan":"AS","Bangladesh":"AS","Sri Lanka":"AS","Myanmar":"AS","Cambodia":"AS","Laos":"AS","Mongolia":"AS","Kazakhstan":"AS","Iran":"AS","Iraq":"AS","Saudi Arabia":"AS","United Arab Emirates":"AS","Qatar":"AS","Bahrain":"AS","Oman":"AS","Yemen":"AS","Jordan":"AS","Kuwait":"AS","Lebanon":"AS","Israel":"AS","Nepal":"AS","Maldives":"AS"
-};
-
-// ===== ITU PREFIX → CONTINENT FALLBACK (condensed ranges) =====
-const ITU_PREFIX_REGION={
-"AA":"NA","AB":"NA","AC":"NA","AD":"NA","AE":"NA","AF":"NA","AG":"NA","AH":"NA","AI":"NA","AJ":"NA","AK":"NA","AL":"NA","AM":"NA","AN":"NA","AO":"NA","AP":"NA","AQ":"NA","AR":"NA","AT":"NA","AU":"NA","AV":"NA","AW":"NA","AX":"NA",
-"KA":"NA","KB":"NA","KC":"NA","KD":"NA","KE":"NA","KF":"NA","KG":"NA","KI":"NA","KJ":"NA","KK":"NA","KL":"NA","KM":"NA","KN":"NA","KO":"NA","KP":"NA","KQ":"NA","KR":"NA","KS":"NA","KT":"NA","KU":"NA","KV":"NA","KW":"NA","KX":"NA","KY":"NA","KZ":"NA",
-"WA":"NA","WB":"NA","WC":"NA","WD":"NA","WE":"NA","WF":"NA","WG":"NA","WH":"NA","WI":"NA","WJ":"NA","WK":"NA","WL":"NA","WM":"NA","WN":"NA","WO":"NA","WP":"NA","WQ":"NA","WR":"NA","WS":"NA","WT":"NA","WU":"NA","WV":"NA","WW":"NA","WX":"NA","WY":"NA","WZ":"NA",
-"NA":"NA","NB":"NA","NC":"NA","ND":"NA","NE":"NA","NF":"NA","NG":"NA","NH":"NA","NI":"NA","NJ":"NA","NK":"NA","NL":"NA","NM":"NA","NN":"NA","NO":"NA","NP":"NA","NQ":"NA","NR":"NA","NS":"NA","NT":"NA","NU":"NA","NV":"NA","NW":"NA","NX":"NA","NY":"NA","NZ":"NA",
-"VE":"NA","VF":"NA","VG":"NA","VH":"NA","VI":"NA","VA":"NA","VO":"NA","VY":"NA",
-"XE":"NA","XF":"NA","XG":"NA","XH":"NA",
-"CU":"NA","CV":"NA","CW":"NA","BV":"NA",
-"AY":"SA","AZ":"SA","CA":"SA","CB":"SA","CC":"SA","CD":"SA","CE":"SA","CF":"SA","CG":"SA","CH":"SA","CI":"SA","CJ":"SA","CK":"SA","CL":"SA","CM":"SA","CN":"SA","CO":"SA","CP":"SA","CQ":"SA","CR":"SA","CS":"SA","CT":"SA","CX":"SA","HC":"SA","HD":"SA","HJ":"SA","HK":"SA","OA":"SA","OB":"SA","OC":"SA","OD":"SA","OE":"SA","OF":"SA","OG":"SA","PJ":"SA","PP":"SA","PQ":"SA","PR":"SA","PS":"SA","PT":"SA","PU":"SA","PV":"SA","PW":"SA","PX":"SA","PY":"SA","PZ":"SA","SA":"SA","SB":"SA","SC":"SA","SD":"SA","SE":"SA","SF":"SA","SG":"SA","SH":"SA","SI":"SA","SJ":"SA","SK":"SA","SL":"SA","TI":"SA","YV":"SA",
-"BA":"AS","BB":"AS","BC":"AS","BD":"AS","BY":"AS","DU":"AS","HL":"AS","HM":"AS","HS":"AS","HZ":"AS","JA":"AS","JB":"AS","JC":"AS","JD":"AS","JE":"AS","JF":"AS","JG":"AS","JH":"AS","JI":"AS","JJ":"AS","JK":"AS","JL":"AS","JM":"AS","JN":"AS","JO":"AS","JP":"AS","JQ":"AS","JR":"AS","JS":"AS","JT":"AS","JU":"AS","JV":"AS","JW":"AS","JX":"AS","JY":"AS","JZ":"AS","KH":"OC","VT":"AS","VU":"AS","YA":"AS","YB":"AS","YC":"AS","YD":"AS","YE":"AS","YF":"AS","YG":"AS","YH":"AS","YI":"AS","YK":"AS","YM":"AS","YN":"AS","YP":"AS","YQ":"AS","YR":"AS","YS":"AS","YT":"AS","YW":"AS","YX":"AS","YY":"AS","YZ":"AS","BE":"EU","BF":"EU","BG":"EU","BH":"EU","BI":"EU","BJ":"EU","BK":"EU","BL":"EU","BM":"EU","BN":"EU","BO":"EU","BP":"EU","BQ":"EU","BR":"EU","BS":"EU","BT":"EU","BU":"EU","BV":"EU","BW":"EU","BX":"EU","BZ":"EU","CY":"EU","CZ":"EU","DA":"EU","DB":"EU","DC":"EU","DD":"EU","DE":"EU","DF":"EU","DG":"EU","DH":"EU","DI":"EU","DJ":"EU","DK":"EU","DL":"EU","DM":"EU","DN":"EU","DO":"EU","DP":"EU","DQ":"EU","DR":"EU","DS":"EU","DT":"EU","DV":"EU","DW":"EU","DX":"EU","DY":"EU","DZ":"EU","EA":"EU","EB":"EU","EC":"EU","ED":"EU","EE":"EU","EF":"EU","EG":"EU","EH":"EU","EI":"EU","EJ":"EU","EK":"EU","EL":"EU","EM":"EU","EN":"EU","EO":"EU","EP":"EU","EQ":"EU","ER":"EU","ES":"EU","ET":"AF","EU":"EU","EV":"EU","EW":"EU","EX":"EU","EY":"EU","EZ":"EU","FA":"EU","FB":"EU","FC":"EU","FD":"EU","FE":"EU","FF":"EU","FG":"EU","FH":"EU","FI":"EU","FJ":"EU","FL":"EU","FM":"EU","FN":"EU","FP":"EU","FQ":"EU","FR":"EU","FS":"EU","FT":"EU","FU":"EU","FV":"EU","FX":"EU","FY":"EU","FZ":"EU","FK":"OC","FO":"OC","FW":"OC","HA":"EU","HB":"EU","HE":"EU","HF":"EU","HG":"EU","HH":"EU","HI":"OC","IA":"EU","IB":"EU","IC":"EU","ID":"EU","IE":"EU","IF":"EU","IG":"EU","IH":"EU","II":"EU","IJ":"EU","IK":"EU","IL":"EU","IM":"EU","IN":"EU","IO":"EU","IP":"EU","IQ":"EU","IR":"EU","IS":"EU","IT":"EU","IU":"EU","IV":"EU","IW":"EU","IX":"EU","IY":"EU","IZ":"EU","LA":"EU","LB":"EU","LC":"EU","LE":"EU","LF":"EU","LG":"EU","LH":"EU","LI":"EU","LJ":"EU","LK":"EU","LL":"EU","LM":"EU","LN":"EU","LV":"EU","LW":"EU","LX":"EU","LY":"EU","LZ":"EU","MA":"EU","MB":"EU","MC":"EU","MD":"EU","ME":"EU","MF":"EU","MG":"EU","MH":"EU","MI":"EU","MJ":"EU","MK":"EU","ML":"EU","MM":"EU","MN":"EU","MO":"EU","MP":"EU","MQ":"EU","MR":"EU","MS":"EU","MT":"EU","MU":"EU","MV":"EU","MW":"EU","MX":"EU","MY":"EU","MZ":"EU","OH":"EU","OI":"EU","OJ":"EU","OK":"EU","OM":"EU","ON":"EU","OO":"EU","OP":"EU","OR":"EU","OS":"EU","OT":"EU","OU":"EU","OV":"EU","OW":"EU","OX":"EU","OY":"EU","OZ":"EU","PA":"EU","PB":"EU","PC":"EU","PD":"EU","PE":"EU","PF":"EU","PG":"EU","PH":"EU","PI":"EU","PK":"EU","PL":"EU","PM":"EU","PN":"EU","PO":"EU","RA":"EU","RB":"EU","RC":"EU","RD":"EU","RE":"EU","RF":"EU","RG":"EU","RH":"EU","RI":"EU","RJ":"EU","RK":"EU","RL":"EU","RM":"EU","RN":"EU","RO":"EU","RP":"EU","RQ":"EU","RR":"EU","RS":"EU","RT":"EU","RU":"EU","RV":"EU","RW":"EU","RX":"EU","RY":"EU","RZ":"EU","SM":"EU","SN":"EU","SO":"EU","SP":"EU","SQ":"EU","SR":"EU","SS":"EU","ST":"EU","SU":"EU","SV":"EU","SW":"EU","SX":"EU","SY":"EU","SZ":"EU","TA":"EU","TB":"EU","TC":"EU","TD":"EU","TE":"EU","TF":"EU","TG":"EU","TH":"EU","TJ":"EU","TK":"EU","TL":"EU","TM":"EU","TN":"EU","TO":"EU","TP":"EU","TQ":"EU","TR":"EU","TS":"EU","TT":"EU","TU":"EU","TV":"EU","TW":"EU","TX":"EU","TY":"EU","TZ":"EU","UA":"EU","UB":"EU","UC":"EU","UD":"EU","UE":"EU","UF":"EU","UG":"EU","UH":"EU","UI":"EU","UJ":"EU","UK":"EU","UL":"EU","UM":"EU","UN":"EU","UO":"EU","UP":"EU","UQ":"EU","UR":"EU","US":"EU","UT":"EU","UU":"EU","UV":"EU","UW":"EU","UX":"EU","UY":"EU","UZ":"EU","YL":"EU","YO":"EU","YU":"EU","ZA":"AF","ZB":"EU","ZC":"EU","ZD":"EU","ZE":"EU","ZF":"EU","ZG":"EU","ZH":"EU","ZI":"EU","ZJ":"EU","ZN":"EU","ZO":"EU","ZP":"EU","ZQ":"EU","ZR":"AF","ZS":"AF","ZT":"AF","ZU":"AF","ZV":"AF","ZW":"AF","ZX":"AF","ZY":"AF","ZZ":"AF","ZK":"OC","ZL":"OC","ZM":"OC","VJ":"OC","VK":"OC","VL":"OC","YJ":"OC","GA":"AF","GB":"AF","GC":"AF","GD":"AF","GE":"AF","GF":"AF","GG":"AF","GH":"AF","GI":"AF","GJ":"AF","GK":"AF","GL":"AF","GM":"AF","GN":"AF","GO":"AF","GP":"AF","GQ":"AF","GR":"AF","GS":"AF","GT":"AF","GU":"AF","GV":"AF","GW":"AF","GX":"AF","GY":"AF","GZ":"AF"
-};
-
-function callsignToRegion(call){
-  if(!call)return'???';
-  try{
-    call=call.toUpperCase().split('/')[0].trim();
-    if(!call)return'???';
-    for(const len of[2,1]){
-      if(call.length>=len){
-        const r=ITU_PREFIX_REGION[call.substring(0,len)];
-        if(r)return r;
-      }
-    }
-    return'???';
-  }catch(e){return'???';}
-}
-
-function dxccToRegion(name){
-  if(!name)return'???';
-  return DXCC_REGION_MAP[name.trim()]||'???';
-}
-
-function resolveRegion(spot){
-  if(spot.region)return spot.region;
-  if(spot.dxcc){const r=dxccToRegion(spot.dxcc);if(r!=='???')return r;}
-  return callsignToRegion(spot.call);
-}
-
-function resolveDxcc(spot){
-  if(spot.dxcc)return spot.dxcc;
-  return callsignToCountry(spot.call);
-}
-
-function formatDxccDisplay(spot){
-  const name=resolveDxcc(spot);
-  const code=spot.dxcc_code||'';
-  if(name==='—')return'—';
-  if(code&&code!=='—')return name+' ['+code+']';
-  return name;
-}
-
-// ===== BAND HELPERS =====
-function bandFromFreq(mhz){
-  if(mhz>=1.8&&mhz<2)return'🌑 160M';
-  if(mhz>=3.5&&mhz<4)return'🌑 80M';
-  if(mhz>=5.3&&mhz<5.4)return'🌑 60M';
-  if(mhz>=7&&mhz<7.3)return'☀️ 40M';
-  if(mhz>=10.1&&mhz<10.15)return'☀️ 30M';
-  if(mhz>=14&&mhz<14.35)return'☀️ 20M';
-  if(mhz>=18&&mhz<18.16)return'☀️ 17M';
-  if(mhz>=21&&mhz<21.45)return'⚡ 15M';
-  if(mhz>=24.89&&mhz<24.99)return'⚡ 12M';
-  if(mhz>=28&&mhz<29.7)return'⚡ 10M';
-  if(mhz>=50&&mhz<54)return'⚡ 6M';
-  return Math.round(mhz)+'M';
-}
-
-function isZL(grid){
-  return grid&&(grid.startsWith('RF')||grid.startsWith('RE')||grid.startsWith('QF')||grid.startsWith('QG'));
-}
-
-function getEmptyStateMsg(){
-  const hour=new Date().getHours();
-  if(hour>=6&&hour<18)return'// SCANNING IONOSPHERIC LAYERS // SOLAR FLUX NOMINAL //';
-  if(hour>=18||hour<6)return'// MONITORING NIGHTSIDE PROPAGATION // D-LAYER COLLAPSED //';
-  return'// TERMINATOR CROSSING DETECTED // OPTIMIZE FOR DX //';
-}
-
-// ===== COLUMN WIDTH PERSISTENCE =====
-const COL_WIDTHS_KEY='k2vg_col_widths';
-function saveColWidths(){
-  const ths=document.querySelectorAll('.telemetry-wrap th');
-  const w={};
-  ths.forEach(th=>{
-    const key=th.getAttribute('data-col');
-    if(key)w[key]=th.style.width;
-  });
-  try{localStorage.setItem(COL_WIDTHS_KEY,JSON.stringify(w));}catch(e){}
-}
-function loadColWidths(){
-  try{
-    const raw=localStorage.getItem(COL_WIDTHS_KEY);
-    if(!raw)return;
-    const w=JSON.parse(raw);
-    const ths=document.querySelectorAll('.telemetry-wrap th');
-    ths.forEach(th=>{
-      const key=th.getAttribute('data-col');
-      if(key&&w[key])th.style.width=w[key];
-    });
-  }catch(e){}
-}
-
-// ===== COLUMN DRAG-RESIZE =====
-let dragTh=null,dragStartX=0,dragStartW=0;
-function initColResize(){
-  const ths=document.querySelectorAll('.telemetry-wrap th');
-  ths.forEach(th=>{
-    th.addEventListener('mousedown',function(e){
-      dragTh=this;
-      dragStartX=e.clientX;
-      dragStartW=this.offsetWidth;
-      document.body.style.cursor='col-resize';
-      document.body.style.userSelect='none';
-    });
-  });
-  document.addEventListener('mousemove',function(e){
-    if(!dragTh)return;
-    const diff=e.clientX-dragStartX;
-    const newW=Math.max(40,dragStartW+diff);
-    dragTh.style.width=newW+'px';
-  });
-  document.addEventListener('mouseup',function(){
-    if(dragTh){saveColWidths();dragTh=null;}
-    document.body.style.cursor='';
-    document.body.style.userSelect='';
-  });
-}
-
-// ===== AGE COLORING =====
-function utcAgeClass(ts){
-  if(!ts)return'';
-  try{
-    const then=new Date(ts).getTime();
-    const now=Date.now();
-    const diff=(now-then)/1000;
-    if(diff<=900)return'utc-green';
-    if(diff<=3600)return'utc-amber';
-    return'utc-red';
-  }catch(e){return'';}
-}
-
-function formatUtc(ts){
-  if(!ts)return'—';
-  try{
-    const d=new Date(ts);
-    if(isNaN(d.getTime()))return'—';
-    const h=String(d.getUTCHours()).padStart(2,'0');
-    const m=String(d.getUTCMinutes()).padStart(2,'0');
-    const s=String(d.getUTCSeconds()).padStart(2,'0');
-    return h+':'+m+':'+s+'Z';
-  }catch(e){return'—';}
-}
-
-
-function getStardate(){
-  const now=new Date();
-  const start=new Date(now.getFullYear(),0,1);
-  const dayOfYear=Math.floor((now-start)/86400000)+1;
-  return (now.getFullYear()-2267).toFixed(1)+'.'+dayOfYear.toFixed(1);
-}
-
-// ===== MAIN LOAD =====
-async function load(){
-  try{
-    const r=await fetch('../data/telemetry.json?t='+Date.now());
-    if(!r.ok)throw r.status;
-    const d=await r.json();
-    const tb=document.getElementById('telemetryBody');
-    tb.querySelectorAll('tr.telemetry').forEach(r=>r.remove());
-    const loreRows=[...tb.querySelectorAll('tr.lore')];
-    const tracks=d.telemetry.dx_tracks||[];
-    const filtered=tracks.filter(t=>!t.lore&&t.db>=SNR_MIN&&t.db<=SNR_MAX);
-    filtered.sort(function(a,b){
-      if(!a.timestamp&&b.timestamp)return 1;
-      if(a.timestamp&&!b.timestamp)return -1;
-      if(!a.timestamp&&!b.timestamp)return 0;
-      return new Date(b.timestamp)-new Date(a.timestamp);
-    });
-    const sliced=filtered.slice(0,MAX_ROWS);
-
-    const currentKeys=new Set(sliced.map(t=>(t.call||'')+'|'+(t.band||bandFromFreq(t.freq))));
-    let hadNew=false;
-    for(const t of sliced){
-      const key=(t.call||'')+'|'+(t.band||bandFromFreq(t.freq));
-      if(!seenKeys.has(key))hadNew=true;
-    }
-
-    for(const t of sliced){
-      const region=resolveRegion(t);
-      const zl=isZL(t.grid)?' zl':'';
-      const tr=document.createElement('tr');
-      tr.className='telemetry'+zl;
-
-      const callTd=document.createElement('td');
-      callTd.textContent=t.call||'—';
-      tr.appendChild(callTd);
-
-      const gridTd=document.createElement('td');
-      gridTd.textContent=t.grid||'—';
-      tr.appendChild(gridTd);
-
-      const bandTd=document.createElement('td');
-      bandTd.textContent=t.band||bandFromFreq(t.freq)||'—';
-      tr.appendChild(bandTd);
-
-      const snrTd=document.createElement('td');
-      snrTd.className='snr';
-      snrTd.textContent=t.db!==null&&t.db!==undefined?t.db+'dB':'—';
-      tr.appendChild(snrTd);
-
-      const dxccTd=document.createElement('td');
-      dxccTd.textContent=formatDxccDisplay(t);
-      tr.appendChild(dxccTd);
-
-      const regionTd=document.createElement('td');
-      regionTd.className='region-'+region;
-      regionTd.textContent=region;
-      tr.appendChild(regionTd);
-
-      const utcTd=document.createElement('td');
-      utcTd.className=utcAgeClass(t.timestamp);
-      utcTd.textContent=formatUtc(t.timestamp);
-      tr.appendChild(utcTd);
-
-      const statusTd=document.createElement('td');
-      statusTd.textContent=t.status||'—';
-      tr.appendChild(statusTd);
-
-      if(loreRows.length){loreRows[loreRows.length-1].after(tr);}else{tb.appendChild(tr);}
-         }
-         seenKeys.clear();
-
-    currentKeys.forEach(k=>seenKeys.add(k));
-
-    if(!sliced.length){
-      const tr=document.createElement('tr');
-      tr.className='telemetry';
-      const td=document.createElement('td');
-      td.colSpan=8;
-      td.className='empty-state';
-      td.textContent=getEmptyStateMsg()+'// STANDING BY...';
-      if(loreRows.length){loreRows[loreRows.length-1].after(tr);}else{tb.appendChild(tr);}
-    }
-
-    // Overflow fade detection
-    const wrap=document.getElementById('telemetryScroll');
-    if(wrap){
-      updateOverflowFade();
-    }
-
-    const now=Date.now();
-    const lastUpdate=new Date(d.timestamp).getTime();
-    const stalenessMinutes=(now-lastUpdate)/60000;
-    const statusEl=document.getElementById('status');
-    const timestampEl=document.getElementById('timestamp');
-    timestampEl.textContent='STARDATE '+getStardate()+' // '+(d.timestamp||'--:--:--Z');
-    if(d.telemetry.status==='ONLINE'&&stalenessMinutes<=60){
-      statusEl.textContent='ONLINE';statusEl.className='live';
-    }else if(stalenessMinutes>60){
-      statusEl.textContent='DATA STALE ('+stalenessMinutes.toFixed(1)+'m)';statusEl.className='stale';
-    }else if(d.telemetry.status==='DEGRADED'){
-      statusEl.textContent='SUPERVISOR INTERVENTION REQUIRED';statusEl.className='degraded';
-    }else{
-      statusEl.textContent=d.telemetry.status||'ONLINE';statusEl.className='live';
-    }
-    const zlPresent=sliced.some(t=>isZL(t.grid));
-    if(zlPresent){statusEl.textContent='TARGET LOCKED // REPORT TO GARY SEVEN';statusEl.className='live';}
-
-    if(!firstLoadDone){
-      firstLoadDone=true;
-    }else if(hadNew&&audioArmed){
-      playAlert();
-    }
-  }catch(e){
-    document.getElementById('status').textContent='DEGRADED';
-    document.getElementById('status').className='degraded';
-  }
-}
-function updateOverflowFade(){
-  const w=document.getElementById('telemetryScroll');
-  if(!w)return;
-  const more=w.scrollHeight-w.scrollTop-w.clientHeight>2;
-  w.classList.toggle('has-overflow',more);
-}
-document.getElementById('telemetryScroll').addEventListener('scroll',updateOverflowFade);
-window.addEventListener('resize',updateOverflowFade);
-
-
-function scheduleRefresh(){
-  if(refreshTimer)clearTimeout(refreshTimer);
-  refreshTimer=setTimeout(load, parseInt(document.getElementById('refreshInterval').value)||300000);
-}
-
-
-scheduleRefresh();
-loadColWidths();
-initColResize();
-</script>
-<div style="text-align:center; margin-top:16px">
-  <a href="https://www.qrz.com/db/K2VG" target="_top" style="display:inline-block; background:#00e5ff; color:#000000; font-family:monospace; font-size:12px; font-weight:bold; letter-spacing:2px; text-decoration:none; border:1px solid #00e5ff; padding:10px 24px; border-radius:4px; box-shadow:0 0 12px rgba(0,229,255,0.5), 0 0 28px rgba(0,229,255,0.3); animation:cyanPulse 1.5s infinite ease-in-out; -webkit-backface-visibility:hidden; -webkit-transform:translateZ(0); will-change:transform,opacity;">[   <span style="color:#ffff00 !important;font-size:12px;font-weight:bold;animation:clickFlash 0.8s infinite alternate;-webkit-backface-visibility:hidden;-webkit-transform:translateZ(0)">CLICK HERE</span>   ] // RETURN TO BETA FIVE COMM-STATION</a>
-</div>
-<script src="../audio.js"></script>
-
-<!-- ===== GHOST IN THE MACHINE — refined geometry + responsive scaling ===== -->
-<div id="ghostHost"></div>
-<script>
-(function(){
 'use strict';
 
-var ghostCount=0, permanentDrift=false;
+/* ============================================================
+   ASTROGATOR — Miller's Planet Easter Egg
+   Phase state machine, timing, and trigger logic
+   ============================================================ */
 
-var DIGITS=[
-  /* E1 — compact body, isolated slash at upper-left */
-  {segs:[
-    ['top',    24,  4, 52,16,  0],
-    ['ul',     13, 22, 14,52, 16],
-    ['ur',     76, 20, 14,54,-16],
-    ['mid',    24, 84, 56,16,  0],
-    ['ll',     16,108, 14,48, 16],
-    ['lr',     72,106, 14,52,-16],
-    ['bot',    20,164, 60,16,  0],
-    ['shard',   0, 24, 12,22, 16]
-  ]},
+// --- Timing constants (ms) ---
+const TIMING = {
+  PHASE1_START:    0,      // Trigger / overlay fade-in
+  PHASE1_END:      3000,   // 3s
+  PHASE2_START:    3000,   // Wave begins rising
+  PHASE2_END:      10000,  // 10s
+  PHASE3_START:    10000,  // Peak / physics text
+  PHASE3_END:      30000,  // 30s
+  PHASE4_START:    30000,  // Stardate drift
+  PHASE4_END:      40000,  // 40s
+  PHASE5_START:    40000,  // Resolution
+  PHASE5_END:      45000,  // 45s total
+  OVERLAY_FADE:    3000,   // Overlay fade duration
+  TEXT_FADE:       2000,   // Text fade duration
+  STARDATE_TICK:   80,     // ms per stardate tick
+  STARDATE_TOTAL:  50,     // Total ticks (0.001 / 50 = 0.00002 per tick)
+};
 
-  /* E2 — 3 crown bars, 3 bars beneath, 1 lower bar,
-     and 4 distinct lower-half pieces */
-  {segs:[
-    ['crownL', 38, 10, 14,28,-28],
-    ['crownC', 74,  2, 14,34,  0],
-    ['crownR',110, 10, 14,28, 28],
+// --- Wave parameters ---
+const WAVE = {
+  // Sine wave layers: { amplitude, frequency, speed, phase }
+  layers: [
+    { amp: 28, freq: 0.003, speed: 0.4, phase: 0 },     // Primary swell
+    { amp: 14, freq: 0.007, speed: 0.7, phase: 1.2 },   // Secondary
+    { amp: 7,  freq: 0.013, speed: 1.1, phase: 2.8 },   // Tertiary
+    { amp: 3,  freq: 0.021, speed: 1.8, phase: 4.1 },   // Detail
+  ],
+  // Water colors
+  deepColor:    [8, 12, 42],     // Deep indigo (bottom)
+  midColor:     [15, 25, 80],    // Mid blue
+  surfaceColor: [30, 50, 120],   // Surface blue
+  foamColor:    [220, 240, 255], // White foam
+  foamAlpha:    0.7,
+  // Water level targets (fraction of canvas height from bottom)
+  levelPhase2:  0.35,   // Wave rises to 35% of viewport
+  levelPhase3:  0.82,   // Water fills 82% of viewport
+  levelPhase4:  0.20,   // Water recedes to 20%
+  levelPhase5:  0.0,    // Water fully drained
+};
 
-    ['barL',   31, 45, 14,30,-16],
-    ['barC',   74, 45, 14,30,  0],
-    ['barR',  117, 45, 14,30, 16],
-    ['barLow', 74,124, 14,32,  0],
+// --- Stardate ---
+const STARDATE = {
+  base: 2026.354,       // Starting stardate
+  shift: -0.001,        // Total shift
+  displayStart: 2026.354,
+  displayEnd: 2026.353, // 0.001 less
+};
 
-    ['mid',    38, 88, 74,15,  0],
-    ['ll',     36,116, 14,38, 16],
-    ['lr',    100,116, 14,38,-16],
-    ['bot',    38,170, 74,15,  0]
-  ]},
+// --- Phase state ---
+const PHASE = {
+  IDLE:     'idle',
+  PHASE1:   'phase1',
+  PHASE2:   'phase2',
+  PHASE3:   'phase3',
+  PHASE4:   'phase4',
+  PHASE5:   'phase5',
+  DONE:     'done',
+};
 
-  /* E3 — tighter upper bowl; detached upright pip at lower-right */
-  {segs:[
-    ['top',    24,  4, 54,16,  0],
-    ['ul',     12, 22, 14,50, 16],
-    ['ur',     78, 20, 14,52,-16],
-    ['mid',    24, 84, 56,16,  0],
-    ['lr',     73,101, 14,52,-16],
-    ['bot',    20,164, 60,16,  0],
-    ['ll',     16,121, 14,38, 16],
-    ['capL',   10,  4, 14,18, 16],
-    ['capR',   82,  2, 14,18,-16],
-    ['pip',   120,168, 10,20,  0]
-  ]}
-];
+// --- DOM References ---
+const canvas       = document.getElementById('waveCanvas');
+const ctx          = canvas.getContext('2d');
+const overlay      = document.getElementById('overlay');
+const blueTint     = document.getElementById('blueTint');
+const foamGlow     = document.getElementById('foamGlow');
+const panel        = document.getElementById('panel');
+const panelText    = document.getElementById('panel-text');
+const physicsText  = document.getElementById('physicsText');
+const stardateEl   = document.getElementById('stardate');
+const stardateVal  = document.getElementById('stardate-value');
+const stardateDelta= document.getElementById('stardate-delta');
+const returnText   = document.getElementById('returnText');
 
-var css=[
-  '#ghOv{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;',
-  ' z-index:99998;display:flex;align-items:center;justify-content:center;',
-  ' overflow:hidden;box-sizing:border-box;',
-  ' padding:env(safe-area-inset-top) env(safe-area-inset-right)',
-  ' env(safe-area-inset-bottom) env(safe-area-inset-left);',
-  ' background:#000;user-select:none;-webkit-tap-highlight-color:transparent}',
+// --- State ---
+let state = {
+  phase: PHASE.IDLE,
+  startTime: 0,
+  elapsed: 0,
+  waterLevel: 0,        // Current water level (0 = bottom, 1 = top)
+  targetLevel: 0,       // Target water level for easing
+  animFrame: null,
+  stardateCurrent: STARDATE.displayStart,
+  stardateTickCount: 0,
+  stardateTimer: null,
+  completed: false,
+};
 
-  '#ghGroup{position:relative;display:flex;flex:0 0 auto;gap:10px;',
-  ' width:max-content;height:248px;transform:scale(var(--ghScale,1));',
-  ' transform-origin:center center;z-index:2}',
-
-  '.ghD{position:relative;flex:0 0 auto;height:248px;',
-  ' transform:skewX(-10deg);transform-origin:center center}',
-
-  '.ghD i{position:absolute;display:block;background:#c1121f;opacity:.10;',
-  ' transition:opacity .07s linear;transform-origin:center center}',
-
-  '.ghD i.h{clip-path:polygon(14% 0,86% 0,100% 50%,86% 100%,14% 100%,0 50%)}',
-  '.ghD i.v{clip-path:polygon(50% 0,100% 14%,100% 86%,50% 100%,0 86%,0 14%)}',
-
-  '.ghD i.on{background:#ff2a2a;opacity:1;',
-  ' box-shadow:0 0 12px #ff2a2a,0 0 26px rgba(255,42,42,.6),',
-  ' 0 0 50px rgba(255,42,42,.25)}',
-  '.ghD i.ember{background:#5a0d12;opacity:.45;box-shadow:none}',
-  '.ghD i.flicker{animation:ghFlick .12s steps(1) infinite}',
-  '@keyframes ghFlick{0%,100%{opacity:1}50%{opacity:.2}}',
-
-  '#ghRain{position:absolute;inset:0;z-index:1;opacity:0;',
-  ' font:15px/1.1 monospace;color:rgba(0,255,70,.55);white-space:pre;',
-  ' pointer-events:none;transition:opacity .15s;text-shadow:0 0 6px rgba(0,255,70,.6);',
-  ' display:flex;align-items:center;justify-content:center}',
-  '#ghRain.vis{opacity:1}'
-].join('\n');
-
-var st=document.createElement('style');
-st.textContent=css;
-document.head.appendChild(st);
-
-function fitOverlay(ov,group){
-  var vv=window.visualViewport;
-  var w=vv?vv.width:document.documentElement.clientWidth;
-  var h=vv?vv.height:document.documentElement.clientHeight;
-  var baseW=group.offsetWidth;
-  var scale=Math.min(1,(w-32)/baseW,(h-32)/248);
-  ov.style.setProperty('--ghScale',String(Math.max(.1,scale)));
+// --- Canvas sizing ---
+function resizeCanvas() {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = window.innerWidth * dpr;
+  canvas.height = window.innerHeight * dpr;
+  canvas.style.width = window.innerWidth + 'px';
+  canvas.style.height = window.innerHeight + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-function mkDigit(def){
-  var d=document.createElement('div');
-  d.className='ghD';
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
 
-  var minX=Infinity,maxX=-Infinity;
-
-  def.segs.forEach(function(s){
-    var angle=(s[5]||0)*Math.PI/180;
-    var halfW=s[3]/2,halfH=s[4]/2;
-    var extentX=Math.abs(Math.cos(angle))*halfW+
-                Math.abs(Math.sin(angle))*halfH;
-    minX=Math.min(minX,s[1]+halfW-extentX);
-    maxX=Math.max(maxX,s[1]+halfW+extentX);
-  });
-
-  def.segs.forEach(function(s,idx){
-    var i=document.createElement('i');
-    var orientation=s[3]>=s[4]?'h':'v';
-
-    i.className=orientation;
-    i.setAttribute('data-s','s'+idx);
-    i.style.left=(s[1]-minX)+'px';
-    i.style.top=s[2]+'px';
-    i.style.width=s[3]+'px';
-    i.style.height=s[4]+'px';
-    i.style.transform='rotate('+(s[5]||0)+'deg)';
-    i._idx=idx;
-    d.appendChild(i);
-  });
-
-  d.style.width=(maxX-minX)+'px';
-  return d;
+// --- Easing functions ---
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
-function setDig(d,litIdx,mode){
-  Array.prototype.forEach.call(d.children,function(i){
-    i.className=i.className.replace(/\s?(on|ember|flicker)/g,'');
-    if(litIdx.indexOf(i._idx)>-1){
-      i.classList.add(mode==='ember'?'ember':'on');
+function easeOutQuad(t) {
+  return 1 - (1 - t) * (1 - t);
+}
+
+function easeInQuad(t) {
+  return t * t;
+}
+
+function lerp(a, b, t) {
+  return a + (b - a) * t;
+}
+
+// --- Phase transition helper ---
+function getPhaseProgress() {
+  const e = state.elapsed;
+  if (e < TIMING.PHASE1_END) return { phase: PHASE.PHASE1, t: e / TIMING.PHASE1_END };
+  if (e < TIMING.PHASE2_END) return { phase: PHASE.PHASE2, t: (e - TIMING.PHASE2_START) / (TIMING.PHASE2_END - TIMING.PHASE2_START) };
+  if (e < TIMING.PHASE3_END) return { phase: PHASE.PHASE3, t: (e - TIMING.PHASE3_START) / (TIMING.PHASE3_END - TIMING.PHASE3_START) };
+  if (e < TIMING.PHASE4_END) return { phase: PHASE.PHASE4, t: (e - TIMING.PHASE4_START) / (TIMING.PHASE4_END - TIMING.PHASE4_START) };
+  if (e < TIMING.PHASE5_END) return { phase: PHASE.PHASE5, t: (e - TIMING.PHASE5_START) / (TIMING.PHASE5_END - TIMING.PHASE5_START) };
+  return { phase: PHASE.DONE, t: 1 };
+}
+
+// --- Water level target per phase ---
+function getTargetWaterLevel(phase, t) {
+  switch (phase) {
+    case PHASE.PHASE1:
+      return 0; // No water yet
+    case PHASE.PHASE2:
+      return lerp(0, WAVE.levelPhase2, easeInOutCubic(t));
+    case PHASE.PHASE3:
+      // Rise from levelPhase2 to levelPhase3 over first 20% of phase, then hold
+      if (t < 0.2) return lerp(WAVE.levelPhase2, WAVE.levelPhase3, easeInOutCubic(t / 0.2));
+      return WAVE.levelPhase3;
+    case PHASE.PHASE4:
+      return lerp(WAVE.levelPhase3, WAVE.levelPhase4, easeInOutCubic(t));
+    case PHASE.PHASE5:
+      return lerp(WAVE.levelPhase4, 0, easeInOutCubic(t));
+    default:
+      return 0;
+  }
+}
+
+// --- Panel text cycling (handled by parent, but we show final state) ---
+function setPanelText(text) {
+  panelText.textContent = text;
+}
+
+// --- Trigger: auto-start on load ---
+function startSequence() {
+  if (state.completed) return;
+  state.startTime = performance.now();
+  state.phase = PHASE.PHASE1;
+  document.body.classList.remove('loading');
+
+  // Phase 1: overlay fades in
+  requestAnimationFrame(() => {
+    overlay.classList.add('active');
+    panel.classList.add('dimmed');
+  });
+
+  // Begin animation loop
+  animate();
+}
+
+// --- Main animation loop ---
+function animate() {
+  const now = performance.now();
+  state.elapsed = now - state.startTime;
+  const { phase, t } = getPhaseProgress();
+
+  // Update state
+  state.phase = phase;
+  state.targetLevel = getTargetWaterLevel(phase, t);
+
+  // Smooth water level (lerp toward target for fluid motion)
+  state.waterLevel = lerp(state.waterLevel, state.targetLevel, 0.02);
+
+  // Render wave
+  renderWave(now);
+
+  // Phase-specific DOM updates
+  handlePhaseTransitions(phase, t);
+
+  // Continue or stop
+  if (phase !== PHASE.DONE) {
+    state.animFrame = requestAnimationFrame(animate);
+  } else {
+    finishSequence();
+  }
+}
+/* ============================================================
+   WAVE RENDERING — Canvas-based multi-sine wave simulation
+   Deep indigo water, white foam at crest, slow massive swell
+   ============================================================ */
+
+// --- Compute wave surface Y at a given X ---
+function waveSurfaceY(x, time) {
+  let y = 0;
+  const t = time * 0.001; // Convert ms to seconds for wave math
+  for (const layer of WAVE.layers) {
+    y += layer.amp * Math.sin(x * layer.freq + t * layer.speed + layer.phase);
+  }
+  return y;
+}
+
+// --- Compute foam intensity at a point (higher at wave peaks) ---
+function foamIntensity(x, time) {
+  const t = time * 0.001;
+  // Foam appears where the wave slope changes rapidly (crests)
+  let intensity = 0;
+  for (const layer of WAVE.layers) {
+    const cos = Math.cos(x * layer.freq + t * layer.speed + layer.phase);
+    intensity += Math.abs(cos) * (layer.amp / 28); // Normalize by primary amp
+  }
+  // Map to 0..1, bias toward peaks
+  intensity = Math.pow(intensity / WAVE.layers.length, 1.5);
+  return intensity;
+}
+
+// --- Render a single frame of the wave ---
+function renderWave(time) {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const waterLevel = state.waterLevel;
+
+  // Clear canvas
+  ctx.clearRect(0, 0, w, h);
+
+  // If no water, skip rendering
+  if (waterLevel < 0.005) return;
+
+  // Water surface Y (from top of canvas)
+  const baseY = h - (waterLevel * h);
+
+  // --- Draw water body ---
+  ctx.beginPath();
+  ctx.moveTo(0, h); // Bottom-left
+
+  // Build wave path from left to right
+  const step = 4; // Pixels per step (balance quality/perf)
+  for (let x = 0; x <= w; x += step) {
+    const waveOffset = waveSurfaceY(x, time);
+    const y = baseY + waveOffset;
+    if (x === 0) ctx.lineTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+
+  ctx.lineTo(w, h); // Bottom-right
+  ctx.closePath();
+
+  // Gradient fill: deep at bottom, lighter at surface
+  const grad = ctx.createLinearGradient(0, baseY - 40, 0, h);
+  const [dr, dg, db] = WAVE.deepColor;
+  const [sr, sg, sb] = WAVE.surfaceColor;
+  grad.addColorStop(0, `rgba(${sr}, ${sg}, ${sb}, 0.95)`);
+  grad.addColorStop(0.3, `rgba(${Math.floor((sr+dr)/2)}, ${Math.floor((sg+dg)/2)}, ${Math.floor((sb+db)/2)}, 0.97)`);
+  grad.addColorStop(1, `rgba(${dr}, ${dg}, ${db}, 1)`);
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // --- Draw wave surface line (brighter edge) ---
+  ctx.beginPath();
+  for (let x = 0; x <= w; x += step) {
+    const waveOffset = waveSurfaceY(x, time);
+    const y = baseY + waveOffset;
+    if (x === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = `rgba(${WAVE.surfaceColor[0]+40}, ${WAVE.surfaceColor[1]+40}, ${WAVE.surfaceColor[2]+40}, 0.6)`;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // --- Draw foam at crests ---
+  renderFoam(w, baseY, time);
+
+  // --- Subtle underwater caustic effect (light patterns) ---
+  renderCaustics(w, h, baseY, time);
+}
+
+// --- Render foam particles along the wave crest ---
+function renderFoam(w, baseY, time) {
+  const t = time * 0.001;
+  const foamStep = 8; // Pixels between foam checks
+  const foamParticles = [];
+
+  // Pre-compute foam positions
+  for (let x = 0; x <= w; x += foamStep) {
+    const intensity = foamIntensity(x, time);
+    if (intensity > 0.4) {
+      const waveOffset = waveSurfaceY(x, time);
+      const y = baseY + waveOffset;
+      foamParticles.push({ x, y, intensity });
     }
-  });
+  }
+
+  // Draw foam as small semi-transparent circles
+  const [fr, fg, fb] = WAVE.foamColor;
+  for (const p of foamParticles) {
+    const size = 1.5 + p.intensity * 3;
+    const alpha = p.intensity * WAVE.foamAlpha * 0.5;
+
+    // Main foam dot
+    ctx.beginPath();
+    ctx.arc(p.x, p.y - 2, size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${fr}, ${fg}, ${fb}, ${alpha})`;
+    ctx.fill();
+
+    // Secondary smaller dot (spray)
+    if (p.intensity > 0.7) {
+      const sprayY = p.y - 6 - Math.random() * 4;
+      ctx.beginPath();
+      ctx.arc(p.x + (Math.random() - 0.5) * 4, sprayY, size * 0.4, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${fr}, ${fg}, ${fb}, ${alpha * 0.5})`;
+      ctx.fill();
+    }
+  }
+
+  // Foam line along the very top of the wave
+  ctx.beginPath();
+  for (let x = 0; x <= w; x += foamStep) {
+    const intensity = foamIntensity(x, time);
+    const waveOffset = waveSurfaceY(x, time);
+    const y = baseY + waveOffset - 1;
+    if (x === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = `rgba(${fr}, ${fg}, ${fb}, 0.25)`;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
 }
 
-function chaosPaint(digits,p,mode){
-  digits.forEach(function(d){
-    Array.prototype.forEach.call(d.children,function(i){
-      i.className=i.className.replace(/\s?(on|ember|flicker)/g,'');
-      if(Math.random()<p)i.classList.add(mode==='ember'?'ember':'on');
-    });
-  });
+// --- Subtle underwater light caustics (slow-moving patterns) ---
+function renderCaustics(w, h, baseY, time) {
+  if (state.waterLevel < 0.1) return; // Only visible when water is substantial
+
+  const t = time * 0.001;
+  const causticAlpha = 0.03 * state.waterLevel; // Very subtle
+
+  ctx.save();
+  ctx.globalAlpha = causticAlpha;
+
+  // Draw a few slow-moving light bands underwater
+  for (let i = 0; i < 3; i++) {
+    const bandY = baseY + 30 + i * 40 + Math.sin(t * 0.2 + i * 2) * 10;
+    const bandX = Math.sin(t * 0.15 + i) * w * 0.2;
+
+    ctx.beginPath();
+    ctx.ellipse(w/2 + bandX, bandY, w * 0.3, 8 + i * 4, 0, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(100, 150, 255, ${0.5 - i * 0.15})`;
+    ctx.fill();
+  }
+
+  ctx.restore();
 }
 
-function garbleDigit(d){
-  Array.prototype.forEach.call(d.children,function(i){
-    i.className=i.className.replace(/\s?(on|ember|flicker)/g,'');
-    if(Math.random()<.5)i.classList.add('on');
-  });
+// --- Background rendering (above water) ---
+function renderBackground() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+
+  // Very dark blue-black sky (Miller's Planet atmosphere)
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+  skyGrad.addColorStop(0, '#020208');
+  skyGrad.addColorStop(0.5, '#040410');
+  skyGrad.addColorStop(1, '#060618');
+
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, w, h);
 }
+/* ============================================================
+   PHASE TRANSITIONS — DOM state changes, text, stardate
+   ============================================================ */
 
-function flickerDigit(d){
-  Array.prototype.forEach.call(d.children,function(i){
-    i.classList.add('flicker');
-  });
-}
+// --- Track which phase-specific actions have fired (avoid re-triggering) ---
+const fired = {
+  phase1: false,
+  phase2: false,
+  phase3: false,
+  phase4: false,
+  phase5: false,
+};
 
-function powerSag(){
-  try{
-    var c=new (window.AudioContext||window.webkitAudioContext)();
-    var o=c.createOscillator(),g=c.createGain();
-    o.type='sine';
-    o.frequency.setValueAtTime(55,c.currentTime);
-    o.frequency.exponentialRampToValueAtTime(28,c.currentTime+2.5);
-    g.gain.setValueAtTime(.0001,c.currentTime);
-    g.gain.exponentialRampToValueAtTime(.22,c.currentTime+.12);
-    g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+2.8);
-    o.connect(g);
-    g.connect(c.destination);
-    o.start();
-    o.stop(c.currentTime+2.9);
-  }catch(e){}
-}
+function handlePhaseTransitions(phase, t) {
+  // --- PHASE 1: Overlay active, panel dimmed, blue tint ---
+  if (phase === PHASE.PHASE1) {
+    if (!fired.phase1) {
+      fired.phase1 = true;
+      // Already handled in startSequence()
+    }
+    // Blue tint fades in during phase 1
+    if (t > 0.5) {
+      blueTint.classList.add('active');
+    }
+  }
 
-var _rainGrid=null,_rainCols=40,_rainRows=40;
-var _rainGl='ｦｱｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉ0123456789';
+  // --- PHASE 2: Wave rising, panel bobs, border ripples ---
+  if (phase === PHASE.PHASE2) {
+    if (!fired.phase2) {
+      fired.phase2 = true;
+      panel.classList.add('bobbing', 'rippling');
+      foamGlow.classList.add('active');
+      setPanelText('1 HOUR = 7 YEARS');
+    }
+    // As wave gets higher, panel starts to submerge
+    if (t > 0.7) {
+      panel.classList.remove('bobbing');
+      panel.classList.add('submerged');
+    }
+  }
 
-function initRain(){
-  _rainGrid=[];
-  for(var r=0;r<_rainRows;r++){
-    _rainGrid.push([]);
-    for(var c=0;c<_rainCols;c++){
-      _rainGrid[r].push(Math.random()<.3
-        ?_rainGl[Math.floor(Math.random()*_rainGl.length)]
-        :' ');
+  // --- PHASE 3: Peak, physics text, lensing ---
+  if (phase === PHASE.PHASE3) {
+    if (!fired.phase3) {
+      fired.phase3 = true;
+      panel.classList.remove('bobbing', 'rippling');
+      panel.classList.add('submerged');
+
+      // Show physics text after a brief pause
+      setTimeout(() => {
+        physicsText.classList.add('visible');
+        // Add lensing after text is visible
+        setTimeout(() => {
+          physicsText.classList.add('lensing');
+        }, 1500);
+      }, 2000); // 2s into phase 3 (12s total)
+    }
+
+    // Fade out physics text near end of phase 3
+    if (t > 0.85) {
+      physicsText.classList.remove('lensing');
+      physicsText.classList.add('fade-out');
+    }
+  }
+
+  // --- PHASE 4: Stardate counter, water receding ---
+  if (phase === PHASE.PHASE4) {
+    if (!fired.phase4) {
+      fired.phase4 = true;
+      panel.classList.add('hidden');
+      startStardateCounter();
+    }
+  }
+
+  // --- PHASE 5: Resolution ---
+  if (phase === PHASE.PHASE5) {
+    if (!fired.phase5) {
+      fired.phase5 = true;
+      stopStardateCounter();
+
+      // Show "TIMELINE LOCKED" return
+      setTimeout(() => {
+        returnText.classList.add('visible');
+      }, 1000);
+
+      // Fade out stardate
+      stardateEl.classList.add('fade-out');
+      blueTint.classList.remove('active');
+      foamGlow.classList.remove('active');
+
+      // Fade out overlay
+      setTimeout(() => {
+        overlay.classList.remove('active');
+        overlay.classList.add('fade-out');
+      }, 1500);
     }
   }
 }
 
-function stepRain(){
-  _rainGrid.pop();
-  var top=[];
-  for(var c=0;c<_rainCols;c++){
-    top.push(Math.random()<.3
-      ?_rainGl[Math.floor(Math.random()*_rainGl.length)]
-      :' ');
-  }
-  _rainGrid.unshift(top);
-  return _rainGrid.map(function(row){return row.join(' ');}).join('\n');
+// --- Stardate counter logic ---
+function startStardateCounter() {
+  stardateEl.classList.add('visible');
+  state.stardateCurrent = STARDATE.displayStart;
+  state.stardateTickCount = 0;
+
+  const tickAmount = Math.abs(STARDATE.shift) / TIMING.STARDATE_TOTAL;
+
+  state.stardateTimer = setInterval(() => {
+    state.stardateTickCount++;
+    state.stardateCurrent -= tickAmount;
+
+    // Clamp to end value
+    if (state.stardateCurrent <= STARDATE.displayEnd) {
+      state.stardateCurrent = STARDATE.displayEnd;
+    }
+
+    stardateVal.textContent = state.stardateCurrent.toFixed(3);
+
+    // Show delta indicator when counter stops
+    if (state.stardateTickCount >= TIMING.STARDATE_TOTAL) {
+      clearInterval(state.stardateTimer);
+      state.stardateTimer = null;
+      stardateDelta.classList.add('visible');
+    }
+  }, TIMING.STARDATE_TICK);
 }
 
-function glyphRain(){
-  if(!_rainGrid)initRain();
-  return stepRain();
+function stopStardateCounter() {
+  if (state.stardateTimer) {
+    clearInterval(state.stardateTimer);
+    state.stardateTimer = null;
+  }
 }
 
-function showGhost(done){
-  ghostCount++;
+// --- Finish sequence ---
+function finishSequence() {
+  state.completed = true;
+  if (state.animFrame) {
+    cancelAnimationFrame(state.animFrame);
+    state.animFrame = null;
+  }
+  stopStardateCounter();
 
-  var ov=document.createElement('div');
-  ov.id='ghOv';
+  // Final cleanup
+  panel.classList.remove('bobbing', 'rippling', 'submerged', 'dimmed');
+  panel.classList.add('hidden');
+  physicsText.classList.remove('visible', 'lensing');
+  stardateEl.classList.remove('visible');
+  stardateDelta.classList.remove('visible');
+  returnText.classList.remove('visible');
+  blueTint.classList.remove('active');
+  foamGlow.classList.remove('active');
+  overlay.classList.remove('active');
+  overlay.classList.add('fade-out');
 
-  var group=document.createElement('div');
-  group.id='ghGroup';
+  // Clear canvas
+  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
-  var d1=mkDigit(DIGITS[0]);
-  var d2=mkDigit(DIGITS[1]);
-  var d3=mkDigit(DIGITS[2]);
-  var digits=[d1,d2,d3];
+  // Notify parent
+  notifyParent();
 
-  digits.forEach(function(d){group.appendChild(d);});
+  // Fade out return text after a moment
+  setTimeout(() => {
+    returnText.classList.remove('visible');
+  }, 2500);
+}
 
-  var rain=document.createElement('div');
-  rain.id='ghRain';
-  ov.appendChild(rain);
-  ov.appendChild(group);
-  document.body.appendChild(ov);
+// --- Notify parent iframe ---
+function notifyParent() {
+  try {
+    window.parent.postMessage({
+      type: 'ASTROGATOR_DONE',
+      stardateShift: STARDATE.shift,
+      stardateFinal: STARDATE.displayEnd,
+      timestamp: Date.now()
+    }, '*');
+  } catch (e) {
+    // Standalone mode — no parent
+    console.log('[ASTROGATOR] Sequence complete. Stardate shifted by', STARDATE.shift);
+  }
+}
 
-  fitOverlay(ov,group);
-  var resizeHandler=function(){fitOverlay(ov,group);};
-  window.addEventListener('resize',resizeHandler);
-  if(window.visualViewport){
-    window.visualViewport.addEventListener('resize',resizeHandler);
+// --- Listen for parent commands (optional control) ---
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'ASTROGATOR_START') {
+    startSequence();
+  }
+  if (e.data && e.data.type === 'ASTROGATOR_ABORT') {
+    // Emergency stop
+    if (state.animFrame) cancelAnimationFrame(state.animFrame);
+    stopStardateCounter();
+    state.completed = true;
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    document.body.classList.add('loading');
+  }
+});
+/* ============================================================
+   INITIALIZATION & LIFECYCLE
+   ============================================================ */
+
+// --- Determine trigger mode ---
+// Mode 1: Auto-start (iframe swapped in by parent on 3rd click)
+// Mode 2: Wait for postMessage (parent controls timing)
+// Mode 3: Standalone (opened directly — auto-start with delay)
+
+function determineMode() {
+  const params = new URLSearchParams(window.location.search);
+  const mode = params.get('mode');
+
+  if (mode === 'manual') {
+    // Wait for parent postMessage
+    console.log('[ASTROGATOR] Manual mode — waiting for trigger');
+    return;
   }
 
-  var busy=false,rainTimer=null;
-
-  function startRain(){
-    if(rainTimer)return;
-    rain.classList.add('vis');
-    rainTimer=setInterval(function(){rain.textContent=glyphRain();},90);
+  if (window.parent !== window) {
+    // Inside an iframe — auto-start (parent already decided to show us)
+    console.log('[ASTROGATOR] iframe mode — auto-starting');
+    startSequence();
+  } else {
+    // Standalone — brief delay then start
+    console.log('[ASTROGATOR] Standalone mode — starting in 1s');
+    setTimeout(startSequence, 1000);
   }
+}
 
-  function stopRain(){
-    if(rainTimer){clearInterval(rainTimer);rainTimer=null;}
-    rain.classList.remove('vis');
+// --- Error handling wrapper ---
+function safeStart() {
+  try {
+    determineMode();
+  } catch (err) {
+    console.error('[ASTROGATOR] Fatal error:', err);
+    // Fail gracefully — show static panel
+    document.body.classList.remove('loading');
+    panel.classList.remove('dimmed');
+    setPanelText('TIMELINE LOCKED');
   }
+}
 
-  function feedback(){
-    if(busy)return;
-    busy=true;
-    startRain();
-    setTimeout(function(){stopRain();busy=false;},1400);
+// --- Performance monitoring (dev only) ---
+let perfWarnings = 0;
+function checkPerformance(dt) {
+  if (dt > 100) { // Frame took >100ms
+    perfWarnings++;
+    if (perfWarnings === 5) {
+      console.warn('[ASTROGATOR] Performance degradation detected. Reducing wave detail.');
+      // Reduce wave resolution
+      WAVE.layers.pop(); // Remove detail layer
+      perfWarnings = 0;
+    }
   }
+}
 
-  ov.addEventListener('click',feedback);
-  ov.addEventListener('touchstart',feedback,{passive:true});
+// --- Reduced motion: simplify animation ---
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (prefersReducedMotion) {
+  // Reduce wave layers and slow everything
+  WAVE.layers = WAVE.layers.slice(0, 2); // Keep only 2 layers
+  WAVE.layers.forEach(l => l.speed *= 0.5);
+  console.log('[ASTROGATOR] Reduced motion mode active');
+}
 
-  function T(){
-    var n=new Date();
-    if(permanentDrift)n=new Date(n.getTime()-90000);
-    return [
-      String(n.getHours()%12||12),
-      String(n.getMinutes()),
-      String(n.getSeconds())
-    ];
-  }
+// --- Visibility change: pause when tab hidden ---
+let paused = false;
+let pauseOffset = 0;
 
-  function paint(mode){
-    var t=T();
-    var h=String(+t[0]%10);
-    setDig(d1,[+h%DIGITS[0].segs.length],mode);
-    setDig(d2,[+t[1]%DIGITS[1].segs.length],mode);
-    setDig(d3,[+t[2]%DIGITS[2].segs.length],mode);
-  }
-
-  function paintAll(){
-    digits.forEach(function(d){
-      Array.prototype.forEach.call(d.children,function(i){
-        i.classList.remove('ember','flicker');
-        i.classList.add('on');
-      });
-    });
-  }
-
-  var beats=[
-    {ms:1000,f:function(){paintAll();}},
-    {ms:200,f:function(){paint();chaosPaint([d1],.2);}},
-    {ms:240,f:function(){paint();chaosPaint([d2],.25);}},
-    {ms:320,f:function(){paint();chaosPaint([d3],.35);}},
-    {ms:400,f:function(){paint();chaosPaint([d2,d3],.4);}},
-    {ms:520,f:function(){paint('ember');flickerDigit(d3);}},
-    {ms:640,f:function(){paint('ember');flickerDigit(d2);chaosPaint([d1,d2,d3],.45,'ember');}},
-    {ms:800,f:function(){garbleDigit(d3);chaosPaint([d1,d2],.5,'ember');}},
-    {ms:960,f:function(){garbleDigit(d2);chaosPaint([d1],.55,'ember');}},
-    {ms:1120,f:function(){garbleDigit(d1);chaosPaint([d1,d2,d3],.6);}},
-    {ms:1280,f:function(){chaosPaint([d1,d2,d3],.45);}},
-    {ms:1440,f:function(){chaosPaint([d1,d2,d3],.3);}},
-    {ms:1600,f:function(){chaosPaint([d1,d2,d3],.15,'ember');}},
-    {ms:1760,f:function(){chaosPaint([d1,d2,d3],0);}},
-    {ms:1920,f:function(){}},
-    {ms:1000,f:function(){}}
-  ];
-
-  var i=0;
-  function step(){
-    if(i>=beats.length){
-      stopRain();
-      window.removeEventListener('resize',resizeHandler);
-      if(window.visualViewport){
-        window.visualViewport.removeEventListener('resize',resizeHandler);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && !state.completed && state.phase !== PHASE.IDLE) {
+    paused = true;
+    pauseOffset = performance.now() - state.startTime;
+    if (state.animFrame) cancelAnimationFrame(state.animFrame);
+    if (state.stardateTimer) clearInterval(state.stardateTimer);
+    console.log('[ASTROGATOR] Paused (tab hidden)');
+  } else if (!document.hidden && paused) {
+    paused = false;
+    state.startTime = performance.now() - pauseOffset;
+    console.log('[ASTROGATOR] Resumed');
+    if (state.phase !== PHASE.DONE) {
+      // Resume stardate if in phase 4
+      if (state.phase === PHASE.PHASE4 && !state.stardateTimer) {
+        startStardateCounter();
       }
-      ov.remove();
-      if(ghostCount>=3)permanentDrift=true;
-      if(done)done();
-      return;
+      animate();
     }
-    beats[i].f();
-    setTimeout(step,beats[i].ms);
-    i++;
   }
+});
 
-  powerSag();
-  step();
+// --- Before unload: cleanup ---
+window.addEventListener('beforeunload', () => {
+  if (state.animFrame) cancelAnimationFrame(state.animFrame);
+  stopStardateCounter();
+});
+
+// --- Debug: keyboard shortcut (press 'a' to restart) ---
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'a' && e.shiftKey) {
+    // Shift+A to restart (dev only)
+    console.log('[ASTROGATOR] Restarting (Shift+A)');
+    // Reset state
+    Object.assign(state, {
+      phase: PHASE.IDLE,
+      startTime: 0,
+      elapsed: 0,
+      waterLevel: 0,
+      targetLevel: 0,
+      animFrame: null,
+      stardateCurrent: STARDATE.displayStart,
+      stardateTickCount: 0,
+      stardateTimer: null,
+      completed: false,
+    });
+    Object.keys(fired).forEach(k => fired[k] = false);
+
+    // Reset DOM
+    overlay.classList.remove('active', 'fade-out');
+    blueTint.classList.remove('active');
+    foamGlow.classList.remove('active');
+    panel.classList.remove('dimmed', 'bobbing', 'rippling', 'submerged', 'hidden');
+    physicsText.classList.remove('visible', 'lensing', 'fade-out');
+    stardateEl.classList.remove('visible', 'fade-out');
+    stardateDelta.classList.remove('visible');
+    returnText.classList.remove('visible');
+    setPanelText('TIMELINE LOCKED');
+    stardateVal.textContent = STARDATE.displayStart.toFixed(3);
+
+    // Restart
+    setTimeout(startSequence, 500);
+  }
+});
+
+// --- Launch ---
+document.addEventListener('DOMContentLoaded', safeStart);
+
+// Fallback if DOMContentLoaded already fired
+if (document.readyState !== 'loading') {
+  safeStart();
 }
 
-function ghostLock(msg){
-  showGhost(function(){ztMsg(msg);});
-}
-
-function bind(id,msg){
-  var b=document.getElementById(id);
-  if(!b)return;
-  b.addEventListener('click',function(e){
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    ghostLock(msg);
-  },true);
-}
-
-bind('pollNow','ADMIN FUNCTION ONLY // INCIDENT LOGGED // GARY SEVEN NOTIFIED');
-bind('armAudio','AUDIO SYSTEM LOCKED // ADMIN CLEARANCE REQUIRED // INCIDENT LOGGED');
-bind('testAlert','ALERT SYSTEM LOCKED // ADMIN CLEARANCE REQUIRED // STARFLEET SECURITY NOTIFIED');
-})();
+console.log('[ASTROGATOR] Initialized. Mode:',
+  window.parent !== window ? 'iframe' : 'standalone');
+console.log('[ASTROGATOR] Physics: 1h = 7y, Gargantua 100M M☉, ~60,000:1 dilation');
+console.log('[ASTROGATOR] Shift+A to restart (dev)');
 </script>
-<!-- ===== END GHOST IN THE MACHINE ===== -->
-
-
 </body>
 </html>
