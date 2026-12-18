@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-18T17:23:13Z",
+  "timestamp": "2026-12-18T17:33:19Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -337,19 +337,6 @@
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1797612645000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "W0ARR",
-        "grid": "EN21",
-        "band": null,
-        "freq": 18.101688,
-        "db": -11,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1797610995000,
         "direction": "tx",
         "status": "SPOTTED",
         "lore": false
