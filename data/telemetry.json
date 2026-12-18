@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-18T17:33:19Z",
+  "timestamp": "2026-12-18T17:43:21Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -238,6 +238,19 @@
         "lore": false
       },
       {
+        "call": "N6TV",
+        "grid": "CM97",
+        "band": null,
+        "freq": 18.101664,
+        "db": -10,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1797612645000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "N1VF/R",
         "grid": "CM97",
         "band": null,
@@ -277,11 +290,24 @@
         "lore": false
       },
       {
-        "call": "N6TV",
-        "grid": "CM97",
+        "call": "N7OR",
+        "grid": "CN85",
         "band": null,
-        "freq": 18.101664,
-        "db": -10,
+        "freq": 18.101693,
+        "db": -20,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1797612645000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "K1RA-4",
+        "grid": "FM18",
+        "band": null,
+        "freq": 18.101694,
+        "db": -19,
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1797612645000,
@@ -308,32 +334,6 @@
         "band": null,
         "freq": 18.101716,
         "db": -6,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1797612645000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "N7OR",
-        "grid": "CN85",
-        "band": null,
-        "freq": 18.101693,
-        "db": -20,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1797612645000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "K1RA-4",
-        "grid": "FM18",
-        "band": null,
-        "freq": 18.101694,
-        "db": -19,
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1797612645000,
