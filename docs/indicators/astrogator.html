@@ -6,69 +6,63 @@
 <meta name="theme-color" content="#02030a">
 <title>ASTROGATOR // OVER-RIDE</title>
 <style>
-* { box-sizing:border-box }
-html,body { width:100%;height:100%;margin:0;overflow:hidden;background:#02030a }
-body { font-family:"Courier New",monospace;color:#dce8f5 }
-canvas { position:fixed;inset:0;width:100%;height:100%;display:block }
-#panel,#captions,#clock,#status,#returnBtn {
-  position:fixed;z-index:3;pointer-events:none
-}
-#panel {
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#02030a}
+body{font-family:"Courier New",monospace;color:#dce8f5}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#panel,#captions,#clock,#status,#returnBtn{position:fixed;z-index:3;pointer-events:none}
+#panel{
   top:12px;left:50%;transform:translateX(-50%);
-  padding:7px 12px;max-width:calc(100vw - 24px);
+  padding:12px 18px;max-width:calc(100vw - 24px);
   background:#c8b400;color:#171600;border:1px solid #f0dc27;
-  border-radius:3px;text-align:center;white-space:nowrap;
+  border-radius:3px;text-align:center;white-space:normal;
   box-shadow:0 0 16px #c8b43355;transition:opacity 1s;
-  font-size:clamp(9px,1.7vw,12px);letter-spacing:1.2px
+  font-size:clamp(27px,5.1vw,36px);letter-spacing:1.2px
 }
-#panel small { display:block;font-size:8px;letter-spacing:2px;opacity:.75 }
-#panel.dim { opacity:.62 }
-#captions { inset:0 }
-.caption {
-  position:absolute;max-width:40vw;font-size:clamp(8px,1.3vw,11px);
+#panel small{display:block;font-size:24px;letter-spacing:2px;opacity:.75}
+#panel.dim{opacity:.62}
+#captions{inset:0}
+.caption{
+  position:absolute;max-width:40vw;font-size:clamp(24px,3.9vw,33px);
   letter-spacing:1px;line-height:1.5;text-transform:uppercase;
   color:#a9c9ee;opacity:0;transition:opacity .7s;text-shadow:0 1px 5px #000
 }
-.caption.on { opacity:.86 }
-#capA { top:7%;left:4% }
-#capB { top:7%;right:4%;text-align:right }
-#capC { bottom:12%;left:4% }
-#capD { bottom:12%;right:4%;text-align:right }
-#clock {
-  left:50%;bottom:5%;transform:translateX(-50%);text-align:center;
+.caption.on{opacity:.86}
+#capA{top:7%;left:4%}
+#capB{top:7%;right:4%;text-align:right}
+#capC{bottom:17%;left:4%}
+#capD{bottom:17%;right:4%;text-align:right}
+#clock{
+  left:50%;bottom:9%;transform:translateX(-50%);text-align:center;
   opacity:0;transition:opacity .7s;text-shadow:0 1px 5px #000
 }
-#clock.on { opacity:1 }
-#clock-label { font-size:9px;letter-spacing:2px;color:#b9d5ff }
-#clock-value { margin-top:4px;font-size:clamp(17px,3vw,24px);font-weight:bold;letter-spacing:2px }
-#clock-note { margin-top:3px;font-size:8px;letter-spacing:1px;color:#ff9b8e }
-#status {
+#clock.on{opacity:1}
+#clock-label{font-size:27px;letter-spacing:2px;color:#b9d5ff}
+#clock-value{margin-top:4px;font-size:clamp(51px,9vw,72px);font-weight:bold;letter-spacing:2px}
+#clock-note{margin-top:3px;font-size:24px;letter-spacing:1px;color:#ff9b8e}
+#status{
   top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;
-  font-size:clamp(10px,2vw,14px);letter-spacing:2px;color:#d8c540;
+  font-size:clamp(30px,6vw,42px);letter-spacing:2px;color:#d8c540;
   opacity:0;transition:opacity .7s
 }
-#status.on { opacity:.9 }
-#returnBtn {
-  z-index:5;pointer-events:auto;right:12px;bottom:12px;
-  padding:7px 10px;background:#060912dd;border:1px solid #526078;
-  color:#d0d8e4;font:10px "Courier New",monospace;letter-spacing:.7px;
-  cursor:pointer
+#status.on{opacity:.9}
+#returnBtn{
+  z-index:5;pointer-events:auto;left:50%;transform:translateX(-50%);
+  bottom:12px;padding:12px 16px;background:#060912dd;border:1px solid #526078;
+  color:#d0d8e4;font:30px "Courier New",monospace;letter-spacing:.7px;
+  cursor:pointer;text-align:center;width:max-content;max-width:94vw
 }
-#returnBtn:hover { color:#fff;border-color:#c8b400 }
-#replay {
-  position:fixed;z-index:5;left:12px;bottom:12px;opacity:0;
-  pointer-events:none;padding:7px 10px;background:#060912dd;
-  border:1px solid #526078;color:#d0d8e4;
-  font:10px "Courier New",monospace;cursor:pointer
-}
-#replay.on { opacity:.9;pointer-events:auto }
-@media(max-width:600px) {
-  #panel { top:10px;max-width:calc(100vw - 20px);padding:6px 8px }
-  .caption { max-width:42vw;letter-spacing:.45px }
-  #capA,#capC { left:3% }
-  #capB,#capD { right:3% }
-  #clock { bottom:7% }
-  #returnBtn { right:8px;bottom:8px;font-size:9px;max-width:48vw;white-space:normal }
+#returnBtn:hover{color:#fff;border-color:#c8b400}
+@media(max-width:600px){
+  #panel{top:10px;max-width:calc(100vw - 20px);padding:10px 12px}
+  .caption{max-width:44vw;letter-spacing:.45px}
+  #capA,#capC{left:3%}
+  #capB,#capD{right:3%}
+  #clock{bottom:14%}
+  #returnBtn{
+    left:50%;right:auto;bottom:8px;max-width:94vw;
+    font-size:27px;white-space:normal;padding:10px 12px
+  }
 }
 </style>
 </head>
@@ -88,7 +82,6 @@ canvas { position:fixed;inset:0;width:100%;height:100%;display:block }
 </div>
 <div id="status">RETURN TRAJECTORY LOCKED</div>
 <button id="returnBtn" type="button">RETURN TO BETA FIVE COMM-STATION</button>
-<button id="replay" type="button">REPLAY</button>
 <script>
 "use strict";
 const canvas=document.getElementById("scene");
@@ -99,7 +92,6 @@ const clock=document.getElementById("clock");
 const clockValue=document.getElementById("clock-value");
 const statusText=document.getElementById("status");
 const returnBtn=document.getElementById("returnBtn");
-const replay=document.getElementById("replay");
 const caps=["capA","capB","capC","capD"].map(id=>document.getElementById(id));
 const QRZ_URL="https://www.qrz.com/db/K2VG";
 const DURATION=46000;
@@ -109,31 +101,32 @@ const mix=(a,b,t)=>a+(b-a)*t;
 const smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
 const ease=t=>{t=clamp(t);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2};
 
-function goToQRZ() {
-  try { window.top.location.assign(QRZ_URL); }
-  catch (_) { window.location.assign(QRZ_URL); }
+function goToQRZ(){
+  try{window.top.location.assign(QRZ_URL)}
+  catch(_){window.location.assign(QRZ_URL)}
 }
 returnBtn.addEventListener("click",goToQRZ);
 
-function resize() {
+function resize(){
   W=innerWidth;H=innerHeight;
   dpr=Math.min(devicePixelRatio||1,1.5);
   canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);
   makeStars();
 }
-function makeStars() {
+function makeStars(){
   let seed=84271;
   const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
   stars=Array.from({length:Math.min(220,Math.floor(W*H/4200))},()=>({
     x:rand()*W,y:rand()*H,r:.35+rand()*.75,a:.18+rand()*.55
   }));
 }
-addEventListener("resize",resize,{passive:true});resize();
+addEventListener("resize",resize,{passive:true});
+resize();
 
-function background() {
+function background(){
   ctx.fillStyle="#02030a";ctx.fillRect(0,0,W,H);
-  for(const s of stars) {
+  for(const s of stars){
     ctx.globalAlpha=s.a;ctx.fillStyle="#dce7ff";
     ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
   }
@@ -143,15 +136,14 @@ function background() {
   haze.addColorStop(1,"rgba(0,0,0,0)");
   ctx.fillStyle=haze;ctx.fillRect(0,0,W,H);
 }
-
-function blackHole(time,alpha=1) {
+function blackHole(time,alpha=1){
   const cx=W*.51,cy=H*.34,R=Math.min(W,H)*.115;
   const turn=time*.00013;
   ctx.save();ctx.globalAlpha=alpha;
 
-  // Soft, blurred-looking accretion glow: radial gradients and broad strokes.
+  // Glowing, flattened accretion disk.
   ctx.save();ctx.translate(cx,cy);ctx.rotate(-.035);ctx.scale(1,.26);
-  let glow=ctx.createRadialGradient(0,0,R*.75,0,0,R*2.8);
+  const glow=ctx.createRadialGradient(0,0,R*.75,0,0,R*2.8);
   glow.addColorStop(0,"rgba(255,250,236,.9)");
   glow.addColorStop(.16,"rgba(255,223,177,.82)");
   glow.addColorStop(.4,"rgba(255,168,94,.5)");
@@ -159,7 +151,7 @@ function blackHole(time,alpha=1) {
   glow.addColorStop(1,"rgba(65,25,22,0)");
   ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,R*2.8,0,Math.PI*2);ctx.fill();
 
-  for(let i=0;i<7;i++) {
+  for(let i=0;i<7;i++){
     const rr=R*(1.15+i*.22);
     ctx.beginPath();ctx.ellipse(0,0,rr*1.65,rr*1.65,turn+i*.015,0,Math.PI*2);
     ctx.strokeStyle=`rgba(255,${225-i*17},${170-i*18},${.17-i*.017})`;
@@ -167,9 +159,9 @@ function blackHole(time,alpha=1) {
   }
   ctx.restore();
 
-  // Lensed arcs above and below the horizon, suggesting the bent disk.
+  // Lensed arcs above and below the event horizon.
   ctx.lineCap="round";
-  for(let i=0;i<5;i++) {
+  for(let i=0;i<5;i++){
     const rr=R*(1.02+i*.075);
     const shimmer=.82+.18*Math.sin(turn*3+i);
     ctx.beginPath();
@@ -183,7 +175,7 @@ function blackHole(time,alpha=1) {
     ctx.lineWidth=Math.max(1,R*.045);ctx.stroke();
   }
 
-  // Black event horizon masks the accretion disk at the center.
+  // Event horizon masks the disk center.
   ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);
   ctx.fillStyle="#000";ctx.fill();
   ctx.beginPath();ctx.arc(cx,cy,R*1.035,turn,turn+Math.PI*1.55);
@@ -193,19 +185,16 @@ function blackHole(time,alpha=1) {
   ctx.restore();
 }
 
-function planet(time) {
+function planet(time){
   const r=Math.min(W,H)*.045,x=W*.5,y=H*.715;
   ctx.save();
-
-  // Shaded globe and soft atmospheric limb.
   const body=ctx.createRadialGradient(x-r*.42,y-r*.48,r*.03,x,y,r*1.05);
   body.addColorStop(0,"#607a9c");body.addColorStop(.25,"#344c70");
   body.addColorStop(.68,"#172943");body.addColorStop(1,"#050b17");
   ctx.fillStyle=body;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
   ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.clip();
 
-  // Soft cloud bands and mottled shading, clipped to the planet.
-  for(let i=0;i<9;i++) {
+  for(let i=0;i<9;i++){
     const yy=y-r*.62+i*r*.15+Math.sin(time*.00025+i*1.4)*r*.025;
     const width=r*(.45+.35*Math.sin(i*2.1)**2);
     const band=ctx.createLinearGradient(x-width,yy,x+width,yy);
@@ -234,12 +223,11 @@ function planet(time) {
   ctx.restore();
 }
 
-function endurance(x,y,scale,rotation=0,alpha=1) {
+function endurance(x,y,scale,rotation=0,alpha=1){
   ctx.save();ctx.translate(x,y);ctx.rotate(rotation);ctx.scale(scale,scale);
-  ctx.globalAlpha=alpha;
-  ctx.strokeStyle="rgba(208,224,236,.78)";ctx.lineWidth=1.4;
+  ctx.globalAlpha=alpha;ctx.strokeStyle="rgba(208,224,236,.78)";ctx.lineWidth=1.4;
   ctx.beginPath();ctx.arc(0,0,27,0,Math.PI*2);ctx.stroke();
-  for(let i=0;i<8;i++) {
+  for(let i=0;i<8;i++){
     const a=i*Math.PI/4,px=Math.cos(a)*27,py=Math.sin(a)*27;
     ctx.save();ctx.translate(px,py);ctx.rotate(a);
     ctx.fillStyle="#657482";ctx.strokeStyle="#c0cbd2";ctx.lineWidth=.7;
@@ -253,28 +241,33 @@ function endurance(x,y,scale,rotation=0,alpha=1) {
   ctx.fillStyle="#9babba";ctx.beginPath();ctx.arc(0,0,5,0,Math.PI*2);ctx.fill();
   ctx.restore();
 }
-
-function ranger(x,y,scale,angle=0,alpha=1) {
+function ranger(x,y,scale,angle=0,alpha=1){
   ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);
   ctx.globalAlpha=alpha;
-  ctx.fillStyle="#9aa5ac";ctx.strokeStyle="#e0e3df";ctx.lineWidth=1;
+  ctx.fillStyle="#858b8f";ctx.strokeStyle="#b2b8ba";ctx.lineWidth=1.2;
+
+  // Blunt-nosed delta planform.
   ctx.beginPath();
-  ctx.moveTo(-19,-6);ctx.lineTo(-13,-11);ctx.lineTo(-5,-10);
-  ctx.lineTo(0,-7);ctx.lineTo(5,-10);ctx.lineTo(13,-11);
-  ctx.lineTo(19,-5);ctx.lineTo(18,5);ctx.lineTo(10,10);
-  ctx.lineTo(3,9);ctx.lineTo(0,6);ctx.lineTo(-3,9);
-  ctx.lineTo(-11,10);ctx.lineTo(-19,5);ctx.closePath();
+  ctx.moveTo(-14,-7);ctx.lineTo(-7,-9);ctx.lineTo(-2,-8);
+  ctx.lineTo(0,-6);ctx.lineTo(2,-8);ctx.lineTo(7,-9);
+  ctx.lineTo(14,-7);ctx.lineTo(11,5);ctx.lineTo(5,9);
+  ctx.lineTo(2,7);ctx.lineTo(0,6);ctx.lineTo(-2,7);
+  ctx.lineTo(-5,9);ctx.lineTo(-11,5);ctx.closePath();
   ctx.fill();ctx.stroke();
-  ctx.fillStyle="#4b5964";
-  ctx.fillRect(-15,-4,9,8);ctx.fillRect(6,-4,9,8);
-  ctx.fillStyle="#273440";ctx.fillRect(-3,-5,6,10);
-  ctx.strokeStyle="rgba(255,255,255,.55)";
-  ctx.beginPath();ctx.moveTo(-10,-8);ctx.lineTo(10,-8);
-  ctx.moveTo(-10,8);ctx.lineTo(10,8);ctx.stroke();
+
+  ctx.fillStyle="#60686c";
+  ctx.beginPath();ctx.moveTo(-11,-5);ctx.lineTo(-5,-7);ctx.lineTo(-2,-4);ctx.lineTo(-5,3);
+  ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(11,-5);ctx.lineTo(5,-7);ctx.lineTo(2,-4);ctx.lineTo(5,3);
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle="#4b5357";ctx.fillRect(-2,-5,4,10);
+  ctx.strokeStyle="rgba(225,230,231,.42)";
+  ctx.beginPath();ctx.moveTo(-7,5);ctx.lineTo(-2,3);
+  ctx.moveTo(7,5);ctx.lineTo(2,3);ctx.stroke();
   ctx.restore();
 }
 
-function wave(level,time) {
+function wave(level,time){
   if(level<=.002)return;
   const base=H*(1-level),amp=Math.min(H*.035,24);
   const yAt=x=>base+Math.sin(x*.008+time*.002)*amp+
@@ -288,7 +281,9 @@ function wave(level,time) {
   g.addColorStop(1,"rgba(3,9,31,1)");
   ctx.fillStyle=g;ctx.fill();
   ctx.beginPath();
-  for(let x=0;x<=W;x+=6){if(x===0)ctx.moveTo(x,yAt(x));else ctx.lineTo(x,yAt(x))}
+  for(let x=0;x<=W;x+=6){
+    if(x===0)ctx.moveTo(x,yAt(x));else ctx.lineTo(x,yAt(x));
+  }
   ctx.strokeStyle="rgba(230,245,255,.7)";ctx.lineWidth=2;ctx.stroke();
   ctx.fillStyle="rgba(240,248,255,.62)";
   for(let x=0;x<W;x+=24)if(Math.sin(x*.032+time*.004)>.72){
@@ -296,9 +291,7 @@ function wave(level,time) {
   }
 }
 
-function stardateValue(elapsed) {
-  // Custom display interpolation using the user-supplied anchor values.
-  // Each anchor is encoded as year*1000 + ordinal-day.
+function stardateValue(elapsed){
   const anchors=[
     {t:0,v:2068*1000+120},
     {t:26000,v:2091*1000+39},
@@ -312,8 +305,7 @@ function stardateValue(elapsed) {
   const day=String(raw-year*1000).padStart(3,"0");
   return `${year}.${day}`;
 }
-
-function scene(elapsed) {
+function scene(elapsed){
   const t=elapsed;
   let water=0;
   if(t>=18000&&t<26000)water=.03+.82*ease((t-18000)/8000);
@@ -323,13 +315,13 @@ function scene(elapsed) {
   planet(t);
   blackHole(t,t<1200?smooth(t/1200):1);
 
-  // Endurance approaches, waits through the wave, then heads away.
   let ex,ey,es,ea=1,er=t*.00012;
   if(t<5000){
     const q=ease(t/5000);
     ex=mix(W*.88,W*.78,q);ey=mix(H*.12,H*.23,q);es=mix(.52,.62,q);
-  }else if(t<33000){ex=W*.78;ey=H*.23;es=.62}
-  else if(t<39000){
+  }else if(t<33000){
+    ex=W*.78;ey=H*.23;es=.62;
+  }else if(t<39000){
     const q=ease((t-33000)/6000);
     ex=mix(W*.78,W*.82,q);ey=mix(H*.23,H*.12,q);es=mix(.62,.55,q);
   }else{
@@ -338,8 +330,6 @@ function scene(elapsed) {
     es=.55;ea=1-smooth(q);
   }
 
-  // Ranger departs from Endurance, lands, waits for the wave to recede,
-  // then ascends and rejoins the station.
   let rx=ex,ry=ey,ra=0,rAlpha=0;
   if(t>=5000&&t<14000){
     const q=ease((t-5000)/9000);
@@ -357,9 +347,8 @@ function scene(elapsed) {
 
   wave(water,t);
   endurance(ex,ey,es,er,ea);
-  if(rAlpha>0)ranger(rx,ry,.8,ra,rAlpha);
+  if(rAlpha>0)ranger(rx,ry,.4,ra,rAlpha);
 
-  // Clock begins at landing and races through the supplied dates.
   if(t>=14000&&t<42000){
     clock.classList.add("on");
     clockValue.textContent=stardateValue(t);
@@ -373,33 +362,29 @@ function scene(elapsed) {
   panelText.textContent=t<6000?"TIMELINE LOCKED":
     t<14000?"RANGER DESCENT":
     t<18000?"STARDATE ACCELERATING":
-    t<33000?"TIDAL EVENT":
-    "RETURN TRAJECTORY";
+    t<33000?"TIDAL EVENT":"RETURN TRAJECTORY";
   statusText.classList.toggle("on",t>=33000&&t<42000);
 
-  if(t>=DURATION){
-    replay.classList.add("on");
-    if(!redirectTimer)redirectTimer=setTimeout(goToQRZ,2500);
-  }else replay.classList.remove("on");
+  if(t>=DURATION&&!redirectTimer){
+    redirectTimer=setTimeout(goToQRZ,2500);
+  }
 }
-
-function frame(now) {
+function frame(now){
   const elapsed=Math.min(now-startTime,DURATION);
   scene(elapsed);
   if(elapsed<DURATION)raf=requestAnimationFrame(frame);
   else raf=0;
 }
-function start() {
+function start(){
   if(raf)cancelAnimationFrame(raf);
   if(redirectTimer){clearTimeout(redirectTimer);redirectTimer=0}
-  replay.classList.remove("on");clock.classList.remove("on");
+  clock.classList.remove("on");
   statusText.classList.remove("on");
   caps.forEach(el=>el.classList.remove("on"));
   panelText.textContent="TIMELINE LOCKED";
   startTime=performance.now();
   raf=requestAnimationFrame(frame);
 }
-replay.addEventListener("click",start);
 start();
 </script>
 </body>
