@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-18T06:54:27Z",
+  "timestamp": "2026-12-18T07:04:27Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,19 +54,6 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
-      },
-      {
-        "call": "VK7JJ",
-        "grid": "QE38",
-        "band": null,
-        "freq": 14.074571,
-        "db": -20,
-        "dxcc": "Australia",
-        "dxcc_code": "VK",
-        "timestamp": 1797573780000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
       }
     ]
   }
