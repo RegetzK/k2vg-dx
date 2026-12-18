@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-18T22:14:35Z",
+  "timestamp": "2026-12-18T22:24:34Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -355,6 +355,32 @@
         "lore": false
       },
       {
+        "call": "W0CL",
+        "grid": "EM28",
+        "band": null,
+        "freq": 14.075684,
+        "db": -6,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1797630300000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "KE9GVI",
+        "grid": "EN42",
+        "band": null,
+        "freq": 14.075687,
+        "db": -21,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1797630300000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "K5RJM",
         "grid": "EM12",
         "band": null,
@@ -420,26 +446,13 @@
         "lore": false
       },
       {
-        "call": "W0CL",
-        "grid": "EM28",
+        "call": "PY2GN",
+        "grid": "GG56",
         "band": null,
-        "freq": 14.075684,
-        "db": -6,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1797630300000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "KE9GVI",
-        "grid": "EN42",
-        "band": null,
-        "freq": 14.075687,
-        "db": -21,
-        "dxcc": "United States",
-        "dxcc_code": "K",
+        "freq": 14.075699,
+        "db": -11,
+        "dxcc": "Brazil",
+        "dxcc_code": "PY",
         "timestamp": 1797630300000,
         "direction": "tx",
         "status": "SPOTTED",
@@ -531,19 +544,6 @@
         "db": -11,
         "dxcc": "United States",
         "dxcc_code": "K",
-        "timestamp": 1797630300000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "PY2GN",
-        "grid": "GG56",
-        "band": null,
-        "freq": 14.075699,
-        "db": -11,
-        "dxcc": "Brazil",
-        "dxcc_code": "PY",
         "timestamp": 1797630300000,
         "direction": "tx",
         "status": "SPOTTED",
