@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-18T13:34:26Z",
+  "timestamp": "2026-12-18T13:44:27Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,19 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "EM35UARL",
+        "grid": "KO50",
+        "band": null,
+        "freq": 14.075262,
+        "db": -19,
+        "dxcc": "Ukraine",
+        "dxcc_code": "UR",
+        "timestamp": 1797601273000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       }
     ]
   }
