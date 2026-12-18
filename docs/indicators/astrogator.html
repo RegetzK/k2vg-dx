@@ -1,1202 +1,407 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#02030a">
 <title>ASTROGATOR // OVER-RIDE</title>
 <style>
-*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-html, body { width: 100%; height: 100%; overflow: hidden; background: #000; font-family: 'Courier New', Courier, monospace; -webkit-font-smoothing: antialiased; }
-
-#millersPlanet { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; opacity: 0; }
-#millersPlanet.visible { opacity: 1; }
-#millersPlanet.fading { opacity: 0; transition: opacity 4s ease; }
-
-#waveCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; display: block; }
-#overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0); z-index: 5; pointer-events: none; transition: background 3s ease-in-out; }
-#overlay.active { background: rgba(0, 0, 5, 0.4); }
-#overlay.fade-out { background: rgba(0, 0, 0, 0); transition: background 3s ease-in-out; }
-
-#panel { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 20; background: #c8b400; border: 2px solid #e6d200; border-radius: 4px; padding: 8px 16px; min-width: 140px; text-align: center; box-shadow: 0 0 20px rgba(200, 180, 0, 0.3), inset 0 0 8px rgba(0, 0, 0, 0.2); transition: opacity 2s ease, transform 2s ease; }
-#panel.dimmed { opacity: 0.7; box-shadow: 0 0 12px rgba(200, 180, 0, 0.15), inset 0 0 12px rgba(0, 0, 0, 0.4); }
-#panel.submerged { opacity: 0.15; transform: translateX(-50%) scale(0.95); filter: blur(1px); }
-#panel.hidden { opacity: 0; transform: translateX(-50%) scale(0.9); }
-#panel-label { font-size: 8px; letter-spacing: 3px; color: #1a1a00; text-transform: uppercase; margin-bottom: 3px; opacity: 0.7; }
-#panel-text { font-size: 11px; font-weight: bold; letter-spacing: 2px; color: #0a0a00; text-transform: uppercase; white-space: nowrap; }
-
-#physicsText { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 25; text-align: center; color: rgba(255, 255, 255, 0); transition: color 2s ease; pointer-events: none; line-height: 2.2; }
-#physicsText.visible { color: rgba(255, 255, 255, 0.92); }
-#physicsText.fade-out { color: rgba(255, 255, 255, 0); transition: color 2.5s ease; }
-.phys-line { font-size: clamp(12px, 2.5vw, 18px); letter-spacing: 3px; text-transform: uppercase; font-weight: normal; }
-.phys-line .value { font-weight: bold; color: #a8d4ff; }
-.phys-divider { width: 60px; height: 1px; background: rgba(255, 255, 255, 0.3); margin: 12px auto; }
-@keyframes lensWarp { 0% { transform: translate(-50%, -50%) perspective(800px) rotateX(0deg) rotateY(0deg) scaleX(1); } 25% { transform: translate(-50%, -50%) perspective(800px) rotateX(0.8deg) rotateY(0.4deg) scaleX(1.003); } 50% { transform: translate(-50%, -50%) perspective(800px) rotateX(-0.5deg) rotateY(-0.6deg) scaleX(0.998); } 75% { transform: translate(-50%, -50%) perspective(800px) rotateX(0.3deg) rotateY(0.7deg) scaleX(1.002); } 100% { transform: translate(-50%, -50%) perspective(800px) rotateX(0deg) rotateY(0deg) scaleX(1); } }
-#physicsText.lensing { animation: lensWarp 6s ease-in-out infinite; }
-
-#stardate { position: fixed; bottom: 8%; left: 50%; transform: translateX(-50%); z-index: 25; text-align: center; color: rgba(255, 255, 255, 0); transition: color 1.5s ease; pointer-events: none; }
-#stardate.visible { color: rgba(200, 220, 255, 0.85); }
-#stardate.fade-out { color: rgba(255, 255, 255, 0); transition: color 2s ease; }
-#stardate-label { font-size: 9px; letter-spacing: 4px; text-transform: uppercase; opacity: 0.6; margin-bottom: 4px; }
-#stardate-value { font-size: clamp(16px, 3vw, 24px); font-weight: bold; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
-#stardate-delta { font-size: 10px; letter-spacing: 2px; margin-top: 6px; opacity: 0; transition: opacity 1s ease; color: #ff6b6b; }
-#stardate-delta.visible { opacity: 0.8; }
-
-#gargantua { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; opacity: 0; transition: opacity 4s ease; }
-#gargantua.visible { opacity: 1; }
-#gargantua.fading { opacity: 0; transition: opacity 5s ease; }
-@keyframes gargantuaPulse { 0%, 100% { filter: brightness(1) saturate(1); } 50% { filter: brightness(1.08) saturate(1.1); } }
-#gargantua.pulsing { animation: gargantuaPulse 8s ease-in-out infinite; }
-
-#endurance { position: fixed; z-index: 15; pointer-events: none; opacity: 0; transition: opacity 3s ease; }
-#endurance.visible { opacity: 0.85; }
-#endurance.fading { opacity: 0; transition: opacity 4s ease; }
-
-#lander1 { position: fixed; z-index: 16; pointer-events: none; opacity: 0; }
-#captions { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 28; pointer-events: none; }
-.caption { position: absolute; font-size: clamp(8px, 1.4vw, 11px); letter-spacing: 2px; text-transform: uppercase; color: rgba(160, 200, 255, 0); transition: color 2s ease; white-space: nowrap; font-weight: normal; }
-.caption.visible { color: rgba(160, 200, 255, 0.75); }
-.caption.fade-out { color: rgba(160, 200, 255, 0); transition: color 2.5s ease; }
-.caption-top-left { top: 5%; left: 4%; }
-.caption-top-right { top: 5%; right: 4%; text-align: right; }
-.caption-bottom-left { bottom: 12%; left: 4%; }
-.caption-bottom-right { bottom: 12%; right: 4%; text-align: right; }
-.caption-center-top { top: 8%; left: 50%; transform: translateX(-50%); text-align: center; }
-.caption-center-bottom { bottom: 15%; left: 50%; transform: translateX(-50%); text-align: center; }
-.caption::after { content: ''; display: block; width: 0; height: 1px; background: rgba(160, 200, 255, 0.4); margin-top: 3px; transition: width 1.5s ease; }
-.caption.visible::after { width: 100%; }
-.caption-top-right::after, .caption-bottom-right::after { margin-left: auto; }
-
-#scanlines { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 35; pointer-events: none; background: repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(0, 0, 0, 0.03) 2px, rgba(0, 0, 0, 0.03) 4px); opacity: 0; transition: opacity 3s ease; }
-#scanlines.active { opacity: 1; }
-
-#blueTint { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(ellipse at 50% 80%, rgba(20, 40, 120, 0.15) 0%, transparent 60%); z-index: 8; opacity: 0; transition: opacity 4s ease; pointer-events: none; }
-#blueTint.active { opacity: 1; }
-#foamGlow { position: fixed; bottom: 0; left: 0; width: 100%; height: 30%; background: linear-gradient(to top, rgba(180, 220, 255, 0.03) 0%, transparent 100%); z-index: 11; opacity: 0; transition: opacity 3s ease; pointer-events: none; }
-#foamGlow.active { opacity: 1; }
-@keyframes borderRipple { 0% { border-color: #e6d200; } 25% { border-color: #a8c8e6; } 50% { border-color: #e6d200; } 75% { border-color: #8ab4d4; } 100% { border-color: #e6d200; } }
-#panel.rippling { animation: borderRipple 3s ease-in-out infinite; }
-
-#returnText { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 30; font-size: clamp(10px, 2vw, 14px); letter-spacing: 4px; text-transform: uppercase; color: rgba(200, 180, 0, 0); transition: color 2s ease; pointer-events: none; }
-#returnText.visible { color: rgba(200, 180, 0, 0.9); }
-#panel::after { content: ''; position: absolute; top: -20px; left: -20px; right: -20px; bottom: -20px; border-radius: 8px; background: radial-gradient(ellipse at center, rgba(200, 180, 0, 0.08) 0%, transparent 70%); pointer-events: none; opacity: 0; transition: opacity 2s ease; }
-#panel.dimmed::after { opacity: 1; }
-
-#returnBtn { position: fixed; bottom: 2%; left: 50%; transform: translateX(-50%); z-index: 40; font-family: 'Courier New', Courier, monospace; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #555; background: transparent; border: 1px solid #333; padding: 5px 12px; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 1.5s ease, color 0.3s ease, border-color 0.3s ease; }
-#returnBtn.visible { opacity: 1; pointer-events: auto; }
-#returnBtn:hover { color: #999; border-color: #777; }
-
-body.loading { background: #000; }
-body.loading::after { content: ''; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #000; z-index: 99999; }
-
-@media (max-width: 600px) { #panel { min-width: 220px; padding: 14px 20px; } #panel-text { font-size: 12px; letter-spacing: 1.5px; } .phys-line { font-size: 11px; letter-spacing: 2px; } #stardate-value { font-size: 18px; } .caption { font-size: 8px; letter-spacing: 1px; } }
-@media (max-width: 380px) { #panel { min-width: 180px; padding: 12px 16px; } #panel-text { font-size: 11px; } .phys-line { font-size: 10px; letter-spacing: 1.5px; } }
-@media (prefers-reduced-motion: reduce) { #panel.bobbing, #physicsText.lensing, #panel.rippling, #gargantua.pulsing { animation: none; } }
-@media print { #waveCanvas, #overlay, #blueTint, #foamGlow, #gargantua, #scanlines { display: none; } }
-::selection { background: rgba(200, 180, 0, 0.3); color: #fff; }
-::-webkit-scrollbar { width: 0; height: 0; }
+* { box-sizing:border-box }
+html,body { width:100%;height:100%;margin:0;overflow:hidden;background:#02030a }
+body { font-family:"Courier New",monospace;color:#dce8f5 }
+canvas { position:fixed;inset:0;width:100%;height:100%;display:block }
+#panel,#captions,#clock,#status,#returnBtn {
+  position:fixed;z-index:3;pointer-events:none
+}
+#panel {
+  top:12px;left:50%;transform:translateX(-50%);
+  padding:7px 12px;max-width:calc(100vw - 24px);
+  background:#c8b400;color:#171600;border:1px solid #f0dc27;
+  border-radius:3px;text-align:center;white-space:nowrap;
+  box-shadow:0 0 16px #c8b43355;transition:opacity 1s;
+  font-size:clamp(9px,1.7vw,12px);letter-spacing:1.2px
+}
+#panel small { display:block;font-size:8px;letter-spacing:2px;opacity:.75 }
+#panel.dim { opacity:.62 }
+#captions { inset:0 }
+.caption {
+  position:absolute;max-width:40vw;font-size:clamp(8px,1.3vw,11px);
+  letter-spacing:1px;line-height:1.5;text-transform:uppercase;
+  color:#a9c9ee;opacity:0;transition:opacity .7s;text-shadow:0 1px 5px #000
+}
+.caption.on { opacity:.86 }
+#capA { top:7%;left:4% }
+#capB { top:7%;right:4%;text-align:right }
+#capC { bottom:12%;left:4% }
+#capD { bottom:12%;right:4%;text-align:right }
+#clock {
+  left:50%;bottom:5%;transform:translateX(-50%);text-align:center;
+  opacity:0;transition:opacity .7s;text-shadow:0 1px 5px #000
+}
+#clock.on { opacity:1 }
+#clock-label { font-size:9px;letter-spacing:2px;color:#b9d5ff }
+#clock-value { margin-top:4px;font-size:clamp(17px,3vw,24px);font-weight:bold;letter-spacing:2px }
+#clock-note { margin-top:3px;font-size:8px;letter-spacing:1px;color:#ff9b8e }
+#status {
+  top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;
+  font-size:clamp(10px,2vw,14px);letter-spacing:2px;color:#d8c540;
+  opacity:0;transition:opacity .7s
+}
+#status.on { opacity:.9 }
+#returnBtn {
+  z-index:5;pointer-events:auto;right:12px;bottom:12px;
+  padding:7px 10px;background:#060912dd;border:1px solid #526078;
+  color:#d0d8e4;font:10px "Courier New",monospace;letter-spacing:.7px;
+  cursor:pointer
+}
+#returnBtn:hover { color:#fff;border-color:#c8b400 }
+#replay {
+  position:fixed;z-index:5;left:12px;bottom:12px;opacity:0;
+  pointer-events:none;padding:7px 10px;background:#060912dd;
+  border:1px solid #526078;color:#d0d8e4;
+  font:10px "Courier New",monospace;cursor:pointer
+}
+#replay.on { opacity:.9;pointer-events:auto }
+@media(max-width:600px) {
+  #panel { top:10px;max-width:calc(100vw - 20px);padding:6px 8px }
+  .caption { max-width:42vw;letter-spacing:.45px }
+  #capA,#capC { left:3% }
+  #capB,#capD { right:3% }
+  #clock { bottom:7% }
+  #returnBtn { right:8px;bottom:8px;font-size:9px;max-width:48vw;white-space:normal }
+}
 </style>
 </head>
-<body class="loading">
-<canvas id="millersPlanet"></canvas>
-<canvas id="gargantua"></canvas>
-<canvas id="waveCanvas"></canvas>
-<div id="overlay"></div>
-<div id="blueTint"></div>
-<div id="foamGlow"></div>
-<div id="endurance">
-  <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="40" cy="40" r="32" stroke="rgba(180,200,220,0.6)" stroke-width="1.5" fill="none"/>
-    <rect x="37" y="5" width="6" height="8" rx="1" fill="rgba(180,200,220,0.5)" transform="rotate(0,40,40)"/>
-    <rect x="37" y="5" width="6" height="8" rx="1" fill="rgba(180,200,220,0.5)" transform="rotate(30,40,40)"/>
-    <rect x="37" y="5" width="6" height="8" rx="1" fill="rgba(180,200,220,0.5)" transform="rotate(60,40,40)"/>
-    <rect x="37" y="5" width="6" height="8" rx="1" fill="rgba(180,200,220,0.5)" transform="rotate(90,40,40)"/>
-    <rect x="37" y="5" width="6" height="8" rx="1" fill="rgba(180,200,220,0.5)" transform="rotate(120,40,40)"/>
-    <rect x="37" y="5" width="6" height="8" rx="1" fill="rgba(180,200,220,0.5)" transform="rotate(150,40,40)"/>
-    <rect x="37" y="5" width="6" height="8" rx="1" fill="rgba(180,200,220,0.5)" transform="rotate(180,40,40)"/>
-    <rect x="37" y="5" width="6" height="8" rx="1" fill="rgba(180,200,220,0.5)" transform="rotate(210,40,40)"/>
-    <rect x="37" y="5" width="6" height="8" rx="1" fill="rgba(180,200,220,0.5)" transform="rotate(240,40,40)"/>
-    <rect x="37" y="5" width="6" height="8" rx="1" fill="rgba(180,200,220,0.5)" transform="rotate(270,40,40)"/>
-    <rect x="37" y="5" width="6" height="8" rx="1" fill="rgba(180,200,220,0.5)" transform="rotate(300,40,40)"/>
-    <rect x="37" y="5" width="6" height="8" rx="1" fill="rgba(180,200,220,0.5)" transform="rotate(330,40,40)"/>
-    <circle cx="40" cy="40" r="6" fill="rgba(140,160,180,0.4)" stroke="rgba(180,200,220,0.5)" stroke-width="1"/>
-    <line x1="40" y1="34" x2="40" y2="24" stroke="rgba(180,200,220,0.4)" stroke-width="1"/>
-    <line x1="40" y1="46" x2="40" y2="56" stroke="rgba(180,200,220,0.4)" stroke-width="1"/>
-    <line x1="34" y1="40" x2="24" y2="40" stroke="rgba(180,200,220,0.4)" stroke-width="1"/>
-    <line x1="46" y1="40" x2="56" y2="40" stroke="rgba(180,200,220,0.4)" stroke-width="1"/>
-    <circle cx="40" cy="72" r="2" fill="rgba(100,180,255,0.6)"/>
-    <circle cx="40" cy="72" r="4" fill="rgba(100,180,255,0.15)"/>
-  </svg>
-</div>
-<div id="panel">
-  <div id="panel-label">Astrogator // Over-Ride</div>
-  <div id="panel-text">TIMELINE LOCKED</div>
-</div>
-<div id="physicsText">
-  <div class="phys-line">t = <span class="value">1 hour</span></div>
-  <div class="phys-line">&Delta; = <span class="value">7 years</span></div>
-  <div class="phys-divider"></div>
-  <div class="phys-line">Gargantua: <span class="value">100M M&#9737;</span></div>
-  <div class="phys-line">Dilation: <span class="value">~60,000:1</span></div>
-</div>
-<div id="stardate">
-  <div id="stardate-label">Stardate</div>
-  <div id="stardate-value">2026.354</div>
-  <div id="stardate-delta">&Delta; -0.001</div>
-</div>
+<body>
+<canvas id="scene" aria-label="Spacecraft near Gargantua and Miller’s Planet"></canvas>
+<div id="panel"><small>ASTROGATOR // OVER-RIDE</small><span id="panelText">TIMELINE LOCKED</span></div>
 <div id="captions">
-  <div class="caption caption-top-left" id="cap1">ENDURANCE // GARGANTUA ORBIT INSERTION</div>
-  <div class="caption caption-top-right" id="cap2">a/M = 0.6 // 100M M&#9737;</div>
-  <div class="caption caption-bottom-left" id="cap3">MILLER'S PLANET // 1.2 AU FROM GARGANTUA</div>
-  <div class="caption caption-bottom-right" id="cap4">TIDAL EVENT DETECTED // 1000M CREST</div>
-  <div class="caption caption-center-top" id="cap5">LANDER 1 // SURFACE CONTACT // T-0</div>
-  <div class="caption caption-center-bottom" id="cap6">MISSION CLOCK // &Delta;t = 7Y // CREW: 3H</div>
+  <div class="caption" id="capA">ENDURANCE // GARGANTUA ORBIT</div>
+  <div class="caption" id="capB">MASSIVE ROTATING BLACK HOLE</div>
+  <div class="caption" id="capC">RANGER // MILLER’S PLANET DESCENT</div>
+  <div class="caption" id="capD">TIDAL WAVE DETECTED</div>
 </div>
-<div id="returnText">TIMELINE LOCKED</div>
-<div id="scanlines"></div>
-<button id="returnBtn">RETURN TO BETA FIVE COMM-STATION</button>
-
-<!-- Lander 1 craft — conical descent vehicle with engine glow -->
-<div id="lander1" style="position:fixed;z-index:16;pointer-events:none;opacity:0;">
-  <svg width="24" height="32" viewBox="0 0 24 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <polygon points="12,2 4,26 20,26" fill="rgba(40,50,65,0.9)" stroke="rgba(120,140,160,0.5)" stroke-width="0.8"/>
-    <polygon points="12,2 9,12 15,12" fill="rgba(80,100,120,0.4)"/>
-    <rect x="6" y="26" width="3" height="3" rx="0.5" fill="rgba(60,70,85,0.8)"/>
-    <rect x="15" y="26" width="3" height="3" rx="0.5" fill="rgba(60,70,85,0.8)"/>
-    <ellipse cx="7.5" cy="30" rx="2" ry="3" fill="rgba(100,180,255,0.5)"/>
-    <ellipse cx="7.5" cy="30" rx="1" ry="2" fill="rgba(180,220,255,0.7)"/>
-    <ellipse cx="16.5" cy="30" rx="2" ry="3" fill="rgba(100,180,255,0.5)"/>
-    <ellipse cx="16.5" cy="30" rx="1" ry="2" fill="rgba(180,220,255,0.7)"/>
-    <polygon points="4,22 1,28 5,26" fill="rgba(35,45,60,0.7)"/>
-    <polygon points="20,22 23,28 19,26" fill="rgba(35,45,60,0.7)"/>
-  </svg>
+<div id="clock">
+  <div id="clock-label">STARDATE // PLANETARY TIME DILATION</div>
+  <div id="clock-value">2068.120</div>
+  <div id="clock-note">LOCAL TIME ACCELERATING</div>
 </div>
+<div id="status">RETURN TRAJECTORY LOCKED</div>
+<button id="returnBtn" type="button">RETURN TO BETA FIVE COMM-STATION</button>
+<button id="replay" type="button">REPLAY</button>
 <script>
-'use strict';
+"use strict";
+const canvas=document.getElementById("scene");
+const ctx=canvas.getContext("2d",{alpha:false});
+const panelText=document.getElementById("panelText");
+const panel=document.getElementById("panel");
+const clock=document.getElementById("clock");
+const clockValue=document.getElementById("clock-value");
+const statusText=document.getElementById("status");
+const returnBtn=document.getElementById("returnBtn");
+const replay=document.getElementById("replay");
+const caps=["capA","capB","capC","capD"].map(id=>document.getElementById(id));
+const QRZ_URL="https://www.qrz.com/db/K2VG";
+const DURATION=46000;
+let W=0,H=0,dpr=1,stars=[],raf=0,startTime=0,redirectTimer=0;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const mix=(a,b,t)=>a+(b-a)*t;
+const smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
+const ease=t=>{t=clamp(t);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2};
 
-// --- Timing (ms) — sped up overall, wave delayed ---
-const TIMING = {
-  PHASE0_START: 0,     PHASE0_END: 6000,
-  PHASE1_START: 6000,  PHASE1_END: 10000,
-  PHASE2_START: 10000, PHASE2_END: 16000,
-  PHASE3_START: 16000, PHASE3_END: 23000,   // was 30000 (was 14s → now 7s)
-  PHASE4_START: 23000, PHASE4_END: 30000,   // was 40000 (was 10s → now 7s)
-  PHASE5_START: 30000, PHASE5_END: 36000,   // was 48000 (was 8s → now 6s)
-  STARDATE_TICK: 80, STARDATE_TOTAL: 50,
-};
-
-const WAVE = {
-  layers: [
-    { amp: 28, freq: 0.003, speed: 0.4, phase: 0 },
-    { amp: 14, freq: 0.007, speed: 0.7, phase: 1.2 },
-    { amp: 7,  freq: 0.013, speed: 1.1, phase: 2.8 },
-    { amp: 3,  freq: 0.021, speed: 1.8, phase: 4.1 },
-  ],
-  deepColor: [8,12,42], midColor: [15,25,80], surfaceColor: [30,50,120],
-  foamColor: [220,240,255], foamAlpha: 0.7,
-  // Wave builds slowly in P0-P2, surges in P4 (after Endurance + Lander are done)
-  levelPhase2: 0.15,  // much lower — no visual wave during Endurance
-  levelPhase3: 0.35,  // moderate in P3 — physics text phase
-  levelPhase4: 0.92,  // SURGE in P4 — wave crashes AFTER everything landed
-  levelPhase5: 0.0,
-};
-
-const GARGANTUA = {
-  cx: 0.5, cy: 0.35,
-  shadowRadius: 0.132, diskInner: 0.154, diskOuter: 0.308,
-  shadowColor: [0,0,0],
-  diskInnerColor: [255,200,100], diskMidColor: [255,140,50], diskOuterColor: [180,60,20],
-  photonRing: [255,255,220],
-  rotationSpeed: 0.15, pulsePeriod: 8000,
-  visiblePhase0: 1.0, visiblePhase1: 1.0, visiblePhase2: 0.6,
-  visiblePhase3: 0.3, visiblePhase4: 0.15, visiblePhase5: 0.0,
-};
-
-const ENDURANCE = {
-  phase0: { x: 0.88, y: 0.15, scale: 0.35 },
-  phase1: { x: 0.78, y: 0.28, scale: 0.45 },
-  phase2: { x: 0.70, y: 0.42, scale: 0.55 },
-  spinSpeed: 0.3,
-};
-
-const LANDER1 = {
-  phase1_start: { x: 0.88, y: 0.15 },
-  phase1_end:   { x: 0.519, y: 0.675 },
-  phase2_start: { x: 0.519, y: 0.675 },
-  scale: 0.55, spinSpeed: 0.5,
-};
-
-const STARDATE = { base: 2026.354, shift: -0.001, displayStart: 2026.354, displayEnd: 2026.353 };
-const PHASE = { IDLE:'idle', PHASE0:'phase0', PHASE1:'phase1', PHASE2:'phase2', PHASE3:'phase3', PHASE4:'phase4', PHASE5:'phase5', DONE:'done' };
-
-const CAPTIONS = [
-  { id:'cap1', show:1000,  hide:6000  },
-  { id:'cap2', show:2000,  hide:7000  },
-  { id:'cap3', show:6500,  hide:10000 },
-  { id:'cap5', show:10500, hide:15500 },
-  { id:'cap4', show:30000, hide:40000 },
-  { id:'cap6', show:38000, hide:47000 },
-];
-
-// --- DOM ---
-const canvas       = document.getElementById('waveCanvas');
-const ctx          = canvas.getContext('2d');
-const millersCanvas = document.getElementById('millersPlanet');
-const millersCtx   = millersCanvas.getContext('2d');
-const gargCanvas   = document.getElementById('gargantua');
-const gargCtx      = gargCanvas.getContext('2d');
-const overlay      = document.getElementById('overlay');
-const blueTint     = document.getElementById('blueTint');
-const foamGlow     = document.getElementById('foamGlow');
-const panel        = document.getElementById('panel');
-const panelText    = document.getElementById('panel-text');
-const physicsText  = document.getElementById('physicsText');
-const stardateEl   = document.getElementById('stardate');
-const stardateVal  = document.getElementById('stardate-value');
-const stardateDelta= document.getElementById('stardate-delta');
-const returnText   = document.getElementById('returnText');
-const enduranceEl  = document.getElementById('endurance');
-const scanlinesEl  = document.getElementById('scanlines');
-const returnBtn    = document.getElementById('returnBtn');
-const lander1El    = document.getElementById('lander1');
-// --- Event listeners ---
-returnBtn.addEventListener('click', () => {
-  window.top.location.href = 'https://www.qrz.com/db/K2VG';
-});
-
-let state = {
-  phase:PHASE.IDLE, startTime:0, elapsed:0, waterLevel:0,
-  targetLevel:0, animFrame:null, stardateCurrent:STARDATE.displayStart,
-  stardateTickCount:0, stardateTimer:null, completed:false,
-};
-const fired = { phase0:false, phase1:false, phase2:false, phase3:false, phase4:false, phase5:false };
-
-function resizeCanvas() {
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = window.innerWidth * dpr;
-  canvas.height = window.innerHeight * dpr;
-  canvas.style.width = window.innerWidth + 'px';
-  canvas.style.height = window.innerHeight + 'px';
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+function goToQRZ() {
+  try { window.top.location.assign(QRZ_URL); }
+  catch (_) { window.location.assign(QRZ_URL); }
 }
-function resizeGargantua() {
-  const dpr = window.devicePixelRatio || 1;
-  gargCanvas.width = window.innerWidth * dpr;
-  gargCanvas.height = window.innerHeight * dpr;
-  gargCanvas.style.width = window.innerWidth + 'px';
-  gargCanvas.style.height = window.innerHeight + 'px';
-  gargCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+returnBtn.addEventListener("click",goToQRZ);
+
+function resize() {
+  W=innerWidth;H=innerHeight;
+  dpr=Math.min(devicePixelRatio||1,1.5);
+  canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  makeStars();
 }
-function resizeMillersPlanet() {
-  const dpr = window.devicePixelRatio || 1;
-  millersCanvas.width = window.innerWidth * dpr;
-  millersCanvas.height = window.innerHeight * dpr;
-  millersCanvas.style.width = window.innerWidth + 'px';
-  millersCanvas.style.height = window.innerHeight + 'px';
-  millersCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+function makeStars() {
+  let seed=84271;
+  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  stars=Array.from({length:Math.min(220,Math.floor(W*H/4200))},()=>({
+    x:rand()*W,y:rand()*H,r:.35+rand()*.75,a:.18+rand()*.55
+  }));
+}
+addEventListener("resize",resize,{passive:true});resize();
+
+function background() {
+  ctx.fillStyle="#02030a";ctx.fillRect(0,0,W,H);
+  for(const s of stars) {
+    ctx.globalAlpha=s.a;ctx.fillStyle="#dce7ff";
+    ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  const haze=ctx.createRadialGradient(W*.46,H*.32,0,W*.46,H*.32,Math.min(W,H)*.8);
+  haze.addColorStop(0,"rgba(30,24,45,.19)");
+  haze.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=haze;ctx.fillRect(0,0,W,H);
 }
 
-window.addEventListener('resize', () => { resizeCanvas(); resizeGargantua(); resizeMillersPlanet(); });
-resizeCanvas();
-resizeGargantua();
-resizeMillersPlanet();
+function blackHole(time,alpha=1) {
+  const cx=W*.51,cy=H*.34,R=Math.min(W,H)*.115;
+  const turn=time*.00013;
+  ctx.save();ctx.globalAlpha=alpha;
 
-function easeInOutCubic(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3) / 2; }
-function lerp(a, b, t) { return a + (b - a) * t; }
+  // Soft, blurred-looking accretion glow: radial gradients and broad strokes.
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(-.035);ctx.scale(1,.26);
+  let glow=ctx.createRadialGradient(0,0,R*.75,0,0,R*2.8);
+  glow.addColorStop(0,"rgba(255,250,236,.9)");
+  glow.addColorStop(.16,"rgba(255,223,177,.82)");
+  glow.addColorStop(.4,"rgba(255,168,94,.5)");
+  glow.addColorStop(.72,"rgba(185,88,47,.22)");
+  glow.addColorStop(1,"rgba(65,25,22,0)");
+  ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,R*2.8,0,Math.PI*2);ctx.fill();
 
-function getPhaseProgress() {
-  const e = state.elapsed;
-  if (e < TIMING.PHASE0_END) return { phase: PHASE.PHASE0, t: e / TIMING.PHASE0_END };
-  if (e < TIMING.PHASE1_END) return { phase: PHASE.PHASE1, t: (e - TIMING.PHASE1_START) / (TIMING.PHASE1_END - TIMING.PHASE1_START) };
-  if (e < TIMING.PHASE2_END) return { phase: PHASE.PHASE2, t: (e - TIMING.PHASE2_START) / (TIMING.PHASE2_END - TIMING.PHASE2_START) };
-  if (e < TIMING.PHASE3_END) return { phase: PHASE.PHASE3, t: (e - TIMING.PHASE3_START) / (TIMING.PHASE3_END - TIMING.PHASE3_START) };
-  if (e < TIMING.PHASE4_END) return { phase: PHASE.PHASE4, t: (e - TIMING.PHASE4_START) / (TIMING.PHASE4_END - TIMING.PHASE4_START) };
-  if (e < TIMING.PHASE5_END) return { phase: PHASE.PHASE5, t: (e - TIMING.PHASE5_START) / (TIMING.PHASE5_END - TIMING.PHASE5_START) };
-  return { phase: PHASE.DONE, t: 1 };
+  for(let i=0;i<7;i++) {
+    const rr=R*(1.15+i*.22);
+    ctx.beginPath();ctx.ellipse(0,0,rr*1.65,rr*1.65,turn+i*.015,0,Math.PI*2);
+    ctx.strokeStyle=`rgba(255,${225-i*17},${170-i*18},${.17-i*.017})`;
+    ctx.lineWidth=Math.max(1,R*.055);ctx.stroke();
+  }
+  ctx.restore();
+
+  // Lensed arcs above and below the horizon, suggesting the bent disk.
+  ctx.lineCap="round";
+  for(let i=0;i<5;i++) {
+    const rr=R*(1.02+i*.075);
+    const shimmer=.82+.18*Math.sin(turn*3+i);
+    ctx.beginPath();
+    ctx.ellipse(cx,cy,rr*1.63,rr*.62,-.035,Math.PI*1.04,Math.PI*1.96);
+    ctx.strokeStyle=`rgba(255,${244-i*13},${205-i*19},${(.56-i*.075)*shimmer})`;
+    ctx.lineWidth=Math.max(1.2,R*.07);ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(cx,cy,rr*1.63,rr*.62,-.035,Math.PI*.04,Math.PI*.96);
+    ctx.strokeStyle=`rgba(255,${188-i*16},${106-i*12},${.3-i*.04})`;
+    ctx.lineWidth=Math.max(1,R*.045);ctx.stroke();
+  }
+
+  // Black event horizon masks the accretion disk at the center.
+  ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);
+  ctx.fillStyle="#000";ctx.fill();
+  ctx.beginPath();ctx.arc(cx,cy,R*1.035,turn,turn+Math.PI*1.55);
+  ctx.strokeStyle="rgba(215,239,255,.68)";ctx.lineWidth=Math.max(1.2,R*.027);ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,R*1.07,turn+Math.PI,turn+Math.PI*1.55);
+  ctx.strokeStyle="rgba(255,251,232,.82)";ctx.lineWidth=Math.max(1.2,R*.035);ctx.stroke();
+  ctx.restore();
 }
 
-function getTargetWaterLevel(phase, t) {
-  switch (phase) {
-    case PHASE.PHASE0: return lerp(0, 0.01, easeInOutCubic(t));
-    case PHASE.PHASE1: return lerp(0.01, 0.04, easeInOutCubic(t));
-    case PHASE.PHASE2: return lerp(0.04, WAVE.levelPhase2, easeInOutCubic(t));
-    case PHASE.PHASE3:
-      if (t < 0.3) return lerp(WAVE.levelPhase2, WAVE.levelPhase3, easeInOutCubic(t / 0.3));
-      return WAVE.levelPhase3;
-    case PHASE.PHASE4:
-      if (t < 0.15) return WAVE.levelPhase3;
-      return lerp(WAVE.levelPhase3, WAVE.levelPhase4, easeInOutCubic((t - 0.15) / 0.85));
-    case PHASE.PHASE5: return lerp(WAVE.levelPhase4, 0, easeInOutCubic(t));
-    default: return 0;
+function planet(time) {
+  const r=Math.min(W,H)*.045,x=W*.5,y=H*.715;
+  ctx.save();
+
+  // Shaded globe and soft atmospheric limb.
+  const body=ctx.createRadialGradient(x-r*.42,y-r*.48,r*.03,x,y,r*1.05);
+  body.addColorStop(0,"#607a9c");body.addColorStop(.25,"#344c70");
+  body.addColorStop(.68,"#172943");body.addColorStop(1,"#050b17");
+  ctx.fillStyle=body;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.clip();
+
+  // Soft cloud bands and mottled shading, clipped to the planet.
+  for(let i=0;i<9;i++) {
+    const yy=y-r*.62+i*r*.15+Math.sin(time*.00025+i*1.4)*r*.025;
+    const width=r*(.45+.35*Math.sin(i*2.1)**2);
+    const band=ctx.createLinearGradient(x-width,yy,x+width,yy);
+    band.addColorStop(0,"rgba(100,137,190,0)");
+    band.addColorStop(.25,"rgba(130,170,216,.10)");
+    band.addColorStop(.52,"rgba(190,210,230,.17)");
+    band.addColorStop(.78,"rgba(115,155,205,.11)");
+    band.addColorStop(1,"rgba(100,137,190,0)");
+    ctx.fillStyle=band;ctx.beginPath();
+    ctx.ellipse(x+Math.sin(time*.00018+i)*r*.035,yy,width,r*(.035+i%3*.008),-.07,0,Math.PI*2);
+    ctx.fill();
   }
+  const shadow=ctx.createLinearGradient(x-r,y-r*.2,x+r,y+r*.25);
+  shadow.addColorStop(0,"rgba(0,0,0,.32)");
+  shadow.addColorStop(.48,"rgba(0,0,0,.03)");
+  shadow.addColorStop(1,"rgba(0,0,0,.45)");
+  ctx.fillStyle=shadow;ctx.fillRect(x-r,y-r,r*2,r*2);
+  ctx.restore();
+
+  const air=ctx.createRadialGradient(x,y,r*.82,x,y,r*1.28);
+  air.addColorStop(0,"rgba(50,95,155,0)");
+  air.addColorStop(.44,"rgba(95,155,225,.21)");
+  air.addColorStop(.72,"rgba(130,185,235,.1)");
+  air.addColorStop(1,"rgba(60,100,160,0)");
+  ctx.fillStyle=air;ctx.beginPath();ctx.arc(x,y,r*1.28,0,Math.PI*2);ctx.fill();
+  ctx.restore();
 }
 
-function setPanelText(text) { panelText.textContent = text; }
-
-function startSequence() {
-  if (state.completed) return;
-  state.startTime = performance.now();
-  state.phase = PHASE.PHASE0;
-  document.body.classList.remove('loading');
-  requestAnimationFrame(() => {
-    overlay.classList.add('active');
-    panel.classList.add('dimmed');
-    gargCanvas.classList.add('visible', 'pulsing');
-    scanlinesEl.classList.add('active');
-    millersCanvas.classList.add('visible');
-  });
-  animate();
-}
-
-function animate() {
-  const now = performance.now();
-  state.elapsed = now - state.startTime;
-  const { phase, t } = getPhaseProgress();
-  state.phase = phase;
-  state.targetLevel = getTargetWaterLevel(phase, t);
-  state.waterLevel = lerp(state.waterLevel, state.targetLevel, 0.02);
-
-  renderGargantua(now, phase, t);
-  renderMillersPlanet(now, phase, t);
-  renderLander1(now, phase, t);
-  renderWave(now);
-  updateEndurance(phase, t);
-  updateCaptions(state.elapsed);
-
-  if (state.elapsed >= 4000 && state.elapsed < TIMING.PHASE5_END) {
-    if (!returnBtn.classList.contains('visible')) returnBtn.classList.add('visible');
-  }
-  handlePhaseTransitions(phase, t);
-
-  if (phase !== PHASE.DONE) {
-    state.animFrame = requestAnimationFrame(animate);
-  } else {
-    finishSequence();
-  }
-}
-
-// ============================================================
-// GARGANTUA — Layered approach v3
-// Fixes: (1) Starfield properly occluded by shadow
-//         (2) Volumetric accretion disk with lensed "bowl" effect
-//         (3) Asymmetric brightness, photon ring, Doppler beaming
-// ============================================================
-let gargCanvasCache = null;
-let gargCanvasDisk = null;
-let gargCached = false;
-
-function renderGargantua(time, phase, t) {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  let alpha = 0;
-
-  switch (phase) {
-    case PHASE.PHASE0:
-      alpha = GARGANTUA.visiblePhase0;
-      break;
-    case PHASE.PHASE1:
-      alpha = GARGANTUA.visiblePhase1;
-      break;
-    case PHASE.PHASE2:
-      alpha = lerp(GARGANTUA.visiblePhase1, GARGANTUA.visiblePhase2, t);
-      break;
-    case PHASE.PHASE3:
-      alpha = lerp(
-        GARGANTUA.visiblePhase2,
-        GARGANTUA.visiblePhase3,
-        Math.min(t / 0.2, 1)
-      );
-      break;
-    case PHASE.PHASE4:
-      alpha = lerp(GARGANTUA.visiblePhase3, GARGANTUA.visiblePhase4, t);
-      break;
-    case PHASE.PHASE5:
-      alpha = lerp(GARGANTUA.visiblePhase4, 0, t);
-      break;
-    default:
-      return;
-  }
-
-  if (phase === PHASE.PHASE0 && t < 0.25) {
-    alpha *= t / 0.25;
-  }
-  if (alpha < 0.01) return;
-
-  const minDim = Math.min(w, h);
-  const cx = w * GARGANTUA.cx;
-  const cy = h * GARGANTUA.cy;
-  const shadowR = minDim * GARGANTUA.shadowRadius;
-  const outerR = minDim * GARGANTUA.diskOuter;
-  const drift = time * 0.00012;
-  const pulse = 1 + 0.025 * Math.sin(time * 0.0008);
-
-  // Rebuild the low-resolution starfield only when its size changes.
-  const cacheW = Math.max(1, Math.min(900, Math.ceil(w)));
-  const cacheH = Math.max(1, Math.round(cacheW * h / w));
-
-  if (
-    !gargCanvasCache ||
-    gargCanvasCache.width !== cacheW ||
-    gargCanvasCache.height !== cacheH
-  ) {
-    gargCanvasCache = document.createElement('canvas');
-    gargCanvasCache.width = cacheW;
-    gargCanvasCache.height = cacheH;
-    drawStarfield(gargCanvasCache);
-  }
-
-  gargCtx.clearRect(0, 0, w, h);
-
-  // Cached starfield.
-  gargCtx.globalAlpha = alpha;
-  gargCtx.drawImage(gargCanvasCache, 0, 0, w, h);
-  gargCtx.globalAlpha = 1;
-
-  gargCtx.save();
-  gargCtx.globalAlpha = alpha;
-
-  // Broad, soft accretion-disk glow.
-  const diskGlow = gargCtx.createRadialGradient(
-    cx, cy, shadowR * 0.8,
-    cx, cy, outerR
-  );
-  diskGlow.addColorStop(0, 'rgba(255,245,220,0.82)');
-  diskGlow.addColorStop(0.18, 'rgba(255,220,165,0.72)');
-  diskGlow.addColorStop(0.48, 'rgba(255,160,75,0.48)');
-  diskGlow.addColorStop(0.78, 'rgba(190,75,28,0.22)');
-  diskGlow.addColorStop(1, 'rgba(80,20,12,0)');
-
-  // Warped outer silhouette: slightly uneven, rather than a perfect ellipse.
-  const segments = 48;
-  gargCtx.beginPath();
-
-  for (let i = 0; i <= segments; i++) {
-    const u = -1 + (2 * i / segments);
-    const x = cx + u * outerR;
-    const edge = Math.sqrt(Math.max(0, 1 - u * u));
-    const bend =
-      Math.sin(u * 3.2 + drift) * outerR * 0.035 +
-      Math.sin(u * 6.1 - drift * 0.7) * outerR * 0.012;
-    const y = cy + bend - edge * outerR * 0.25;
-
-    if (i === 0) gargCtx.moveTo(x, y);
-    else gargCtx.lineTo(x, y);
-  }
-
-  for (let i = segments; i >= 0; i--) {
-    const u = -1 + (2 * i / segments);
-    const x = cx + u * outerR;
-    const edge = Math.sqrt(Math.max(0, 1 - u * u));
-    const bend =
-      Math.sin(u * 3.2 + drift) * outerR * 0.035 +
-      Math.sin(u * 6.1 - drift * 0.7) * outerR * 0.012;
-    const y = cy + bend + edge * outerR * 0.25;
-
-    gargCtx.lineTo(x, y);
-  }
-
-  gargCtx.closePath();
-  gargCtx.fillStyle = diskGlow;
-  gargCtx.fill();
-
-  // Hot inner disk glow.
-  const innerGlow = gargCtx.createRadialGradient(
-    cx, cy, shadowR * 0.95,
-    cx, cy, shadowR * 2.5
-  );
-  innerGlow.addColorStop(0, 'rgba(255,255,240,0.85)');
-  innerGlow.addColorStop(0.28, 'rgba(255,218,155,0.72)');
-  innerGlow.addColorStop(1, 'rgba(255,130,55,0)');
-
-  gargCtx.beginPath();
-  gargCtx.ellipse(cx, cy, outerR * 0.78, outerR * 0.13, -0.035, 0, Math.PI * 2);
-  gargCtx.fillStyle = innerGlow;
-  gargCtx.fill();
-
-  // A handful of gently bending streaks make the disk feel active.
-  for (let i = 0; i < 5; i++) {
-    const halfWidth = outerR * (0.48 + i * 0.075);
-    const yOffset = (i - 2) * outerR * 0.035;
-    const shimmer = 0.5 + 0.5 * Math.sin(drift * 8 + i * 1.7);
-
-    gargCtx.beginPath();
-
-    for (let j = 0; j <= 32; j++) {
-      const u = -1 + (2 * j / 32);
-      const x = cx + u * halfWidth;
-      const bend =
-        Math.sin(u * 3.2 + drift) * outerR * 0.035 +
-        Math.sin(u * 6.1 - drift * 0.7) * outerR * 0.012;
-      const y =
-        cy + yOffset + bend +
-        Math.sin(u * 4 + drift * 5 + i) * outerR * 0.006;
-
-      if (j === 0) gargCtx.moveTo(x, y);
-      else gargCtx.lineTo(x, y);
-    }
-
-    gargCtx.strokeStyle =
-      `rgba(255,${205 + i * 8},${150 + i * 8},${0.08 + shimmer * 0.12})`;
-    gargCtx.lineWidth = Math.max(1, minDim * 0.0015);
-    gargCtx.stroke();
-  }
-
-  // Event-horizon shadow covers the center of the disk.
-  gargCtx.beginPath();
-  gargCtx.arc(cx, cy, shadowR, 0, Math.PI * 2);
-  gargCtx.fillStyle = '#000';
-  gargCtx.fill();
-
-  // Glass-like moving reflections around the horizon.
-  const glassColors = [
-    'rgba(205,235,255,0.82)',
-    'rgba(255,252,235,0.68)',
-    'rgba(145,205,255,0.55)'
-  ];
-
-  for (let i = 0; i < 3; i++) {
-    const start = time * 0.00015 * (0.45 + i * 0.12) + i * 2.1;
-    const length = 0.56 + i * 0.15;
-
-    gargCtx.beginPath();
-    gargCtx.arc(
-      cx,
-      cy,
-      shadowR * (1.035 + i * 0.022),
-      start,
-      start + length
-    );
-    gargCtx.strokeStyle = glassColors[i];
-    gargCtx.lineWidth = Math.max(1.3, minDim * (0.0025 - i * 0.0003));
-    gargCtx.stroke();
-  }
-
-  // Soft photon-ring glow.
-  const ringGlow = gargCtx.createRadialGradient(
-    cx, cy, shadowR * 0.98,
-    cx, cy, shadowR * 1.16
-  );
-  ringGlow.addColorStop(0, 'rgba(255,245,220,0)');
-  ringGlow.addColorStop(0.5, `rgba(255,232,190,${0.36 * pulse})`);
-  ringGlow.addColorStop(1, 'rgba(255,180,100,0)');
-
-  gargCtx.beginPath();
-  gargCtx.arc(cx, cy, shadowR * 1.1, 0, Math.PI * 2);
-  gargCtx.fillStyle = ringGlow;
-  gargCtx.fill();
-
-  // Fine, bright photon ring.
-  gargCtx.beginPath();
-  gargCtx.arc(cx, cy, shadowR * 1.025, 0, Math.PI * 2);
-  gargCtx.strokeStyle = `rgba(255,250,232,${0.72 * pulse})`;
-  gargCtx.lineWidth = Math.max(1.2, minDim * 0.0018);
-  gargCtx.stroke();
-
-  gargCtx.restore();
-}
-
-function drawStarfield(starCanvas) {
-  const sCtx = starCanvas.getContext('2d');
-  const w = starCanvas.width;
-  const h = starCanvas.height;
-  const scale = w / Math.max(1, window.innerWidth);
-
-  sCtx.clearRect(0, 0, w, h);
-  sCtx.fillStyle = '#020208';
-  sCtx.fillRect(0, 0, w, h);
-
-  // Dim, varied stars. Leave a clear region where the event horizon will sit.
-  const cx = w * GARGANTUA.cx;
-  const cy = h * GARGANTUA.cy;
-  const clearR = Math.min(window.innerWidth, window.innerHeight) *
-                 GARGANTUA.shadowRadius * scale * 1.35;
-
-  for (let i = 0; i < 260; i++) {
-    const x = Math.random() * w;
-    const y = Math.random() * h;
-    const dx = x - cx;
-    const dy = y - cy;
-
-    if (dx * dx + dy * dy < clearR * clearR) continue;
-
-    const radius = 0.35 + Math.random() * 0.7;
-    const brightness = 0.18 + Math.random() * 0.55;
-
-    sCtx.beginPath();
-    sCtx.arc(x, y, radius, 0, Math.PI * 2);
-    sCtx.fillStyle = `rgba(205,215,245,${brightness})`;
-    sCtx.fill();
-  }
-
-  // Very subtle space haze.
-  const haze = sCtx.createRadialGradient(
-    w * 0.35, h * 0.42, 0,
-    w * 0.35, h * 0.42, w * 0.7
-  );
-  haze.addColorStop(0, 'rgba(24,15,35,0.18)');
-  haze.addColorStop(1, 'rgba(0,0,0,0)');
-  sCtx.fillStyle = haze;
-  sCtx.fillRect(0, 0, w, h);
-}
-
-
-function renderMillersPlanet(time, phase, t) {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  const minDim = Math.min(w, h);
-
-  let alpha = 0, radius = 0, cx = w * 0.50, cy = h * 0.68;
-  const baseRadius = minDim * 0.035;
-
-  switch (phase) {
-    case PHASE.PHASE0:
-      alpha = 0.7; radius = baseRadius * 0.85; cy = h * 0.65; break;
-    case PHASE.PHASE1:
-      alpha = 0.8; radius = baseRadius * 0.9; cy = h * 0.66; break;
-    case PHASE.PHASE2:
-      alpha = lerp(0.8, 0.95, easeInOutCubic(t));
-      radius = lerp(baseRadius*0.9, baseRadius, easeInOutCubic(t));
-      cy = lerp(h*0.66, h*0.68, easeInOutCubic(t)); break;
-    case PHASE.PHASE3:
-      alpha = 0.95; radius = baseRadius; cy = h*0.68; break;
-    case PHASE.PHASE4:
-      alpha = lerp(0.95, 0.4, easeInOutCubic(t)); radius = baseRadius; break;
-    case PHASE.PHASE5:
-      alpha = lerp(0.4, 0, easeInOutCubic(t)); radius = baseRadius; break;
-    default: return;
-  }
-
-  millersCtx.clearRect(0, 0, w, h);
-  if (alpha < 0.01) return;
-  millersCtx.save();
-  millersCtx.globalAlpha = alpha;
-
-  const bodyGrad = millersCtx.createRadialGradient(cx-radius*0.25, cy-radius*0.3, radius*0.05, cx, cy, radius);
-  bodyGrad.addColorStop(0, '#344264');   // was #2a3550
-  bodyGrad.addColorStop(0.3, '#202e50');  // was #1a2540
-  bodyGrad.addColorStop(0.7, '#111b32');  // was #0e1628
-  bodyGrad.addColorStop(1, '#070c19');    // was #060a14
-  millersCtx.beginPath();
-  millersCtx.arc(cx, cy, radius, 0, Math.PI*2);
-  millersCtx.fillStyle = bodyGrad;
-  millersCtx.fill();
-
-  const limbGrad = millersCtx.createRadialGradient(cx, cy, radius*0.82, cx, cy, radius*1.25);
-  limbGrad.addColorStop(0, 'rgba(30,55,100,0)');
-  limbGrad.addColorStop(0.3, 'rgba(50,100,187,0.3)');     // was 40,80,150
-  limbGrad.addColorStop(0.6, 'rgba(69,125,212,0.18)');    // was 55,100,170
-  limbGrad.addColorStop(0.85, 'rgba(87,150,231,0.08)');   // was 70,120,185  
-  limbGrad.addColorStop(1, 'rgba(70,110,185,0)');
-  millersCtx.beginPath();
-  millersCtx.arc(cx, cy, radius*1.22, 0, Math.PI*2);
-  millersCtx.fillStyle = limbGrad;
-  millersCtx.fill();
-
-  const cloudY = cy - radius*0.2;
-  millersCtx.beginPath();
-  millersCtx.ellipse(cx, cloudY, radius*0.88, radius*0.07, -0.08, 0, Math.PI*2);
-  const cloudGrad = millersCtx.createLinearGradient(cx-radius, cloudY, cx+radius, cloudY);
-  cloudGrad.addColorStop(0, 'rgba(90,120,170,0)');
-  cloudGrad.addColorStop(0.2, 'rgba(112,150,212,0.15)');   // was 90,120,170
-  cloudGrad.addColorStop(0.5, 'rgba(137,187,250,0.22)');   // was 110,150,200
-  cloudGrad.addColorStop(0.8, 'rgba(112,150,212,0.15)');   // was 90,120,170  
-  cloudGrad.addColorStop(1, 'rgba(90,120,170,0)');
-  millersCtx.fillStyle = cloudGrad;
-  millersCtx.fill();
-
-  const cloudY2 = cy + radius*0.15;
-  millersCtx.beginPath();
-  millersCtx.ellipse(cx, cloudY2, radius*0.75, radius*0.04, 0.05, 0, Math.PI*2);
-  const cloudGrad2 = millersCtx.createLinearGradient(cx-radius*0.7, cloudY2, cx+radius*0.7, cloudY2);
-  cloudGrad2.addColorStop(0, 'rgba(80,110,160,0)');
-  cloudGrad2.addColorStop(0.5, 'rgba(100,137,200,0.12)');  // was 80,110,160
-  cloudGrad2.addColorStop(1, 'rgba(80,110,160,0)');
-  millersCtx.fillStyle = cloudGrad2;
-  millersCtx.fill();
-
-  const illumGrad = millersCtx.createRadialGradient(cx-radius*0.5, cy-radius*0.5, 0, cx-radius*0.15, cy-radius*0.15, radius*0.7);
-  illumGrad.addColorStop(0, 'rgba(255,210,140,0.2)');
-  illumGrad.addColorStop(0.4, 'rgba(255,190,110,0.08)');
-  illumGrad.addColorStop(1, 'rgba(0,0,0,0)');
-  millersCtx.beginPath();
-  millersCtx.arc(cx, cy, radius, 0, Math.PI*2);
-  millersCtx.fillStyle = illumGrad;
-  millersCtx.fill();
-
-  for (let i = 0; i < 8; i++) {
-    const ry = cy - radius*0.5 + (i*radius*0.18);
-    const waveOffset = Math.sin(time*0.0003 + i*1.5)*radius*0.04;
-    millersCtx.beginPath();
-    millersCtx.ellipse(cx+waveOffset, ry, radius*(0.65-i*0.05), 1.8, 0, 0, Math.PI*2);
-    millersCtx.fillStyle = `rgba(50,81,137,${0.06 - i*0.005})`;  // was 40,65,110
-    millersCtx.fill();
-  }
-
-  const wlGrad = millersCtx.createLinearGradient(cx-radius*0.9, cy, cx+radius*0.9, cy);
-  wlGrad.addColorStop(0, 'rgba(60,100,160,0)');
-  wlGrad.addColorStop(0.3, 'rgba(75,125,200,0.15)');    // was 60,100,160
-  wlGrad.addColorStop(0.5, 'rgba(100,162,237,0.2)');    // was 80,130,190
-  wlGrad.addColorStop(0.7, 'rgba(75,125,200,0.15)');    // was 60,100,160
-  wlGrad.addColorStop(1, 'rgba(60,100,160,0)');
-  millersCtx.beginPath();
-  millersCtx.ellipse(cx, cy, radius*0.92, 2.5, 0, 0, Math.PI*2);
-  millersCtx.fillStyle = wlGrad;
-  millersCtx.fill();
-
-  millersCtx.restore();
-}
-
-function renderLander1(time, phase, t) {
-  if (!lander1El) return;
-
-  if (phase === PHASE.PHASE1 || phase === PHASE.PHASE2) {
-    let alpha, x, y, scale, spin;
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-
-    if (phase === PHASE.PHASE1) {
-      // Fade in, descend from orbit position to surface
-      alpha = t < 0.1 ? t / 0.1 : 1;
-      alpha = t > 0.9 ? 1 - (t - 0.9) / 0.1 : alpha;
-      const startP = LANDER1.phase1_start;
-      const endP = LANDER1.phase1_end;
-      x = lerp(startP.x, endP.x, easeInOutCubic(t));
-      y = lerp(startP.y, endP.y, easeInOutCubic(t));
-      scale = LANDER1.scale;
-      spin = (time * 0.001 * LANDER1.spinSpeed * 57.3) % 360;
-    } else {
-      // Phase 2: lander is on surface, slight settle animation
-      alpha = 0.9;
-      x = LANDER1.phase1_end.x;
-      y = LANDER1.phase1_end.y;
-      scale = LANDER1.scale;
-      spin = (time * 0.0003 * 57.3) % 360;
-    }
-
-    const px = x * w - 12 * scale;
-    const py = y * h - 16 * scale;
-    lander1El.style.left = px + 'px';
-    lander1El.style.top = py + 'px';
-    lander1El.style.transform = `scale(${scale}) rotate(${spin}deg)`;
-    lander1El.style.opacity = alpha;
-  } else if (phase === PHASE.PHASE3 || phase === PHASE.PHASE4) {
-    // Lander visible on surface, fades as wave surges in P4
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const x = LANDER1.phase1_end.x;
-    const y = LANDER1.phase1_end.y;
-    let alpha = 0.85;
-    if (phase === PHASE.PHASE4) {
-      alpha = lerp(0.85, 0.1, easeInOutCubic(t));
-    }
-    lander1El.style.left = (x * w - 12 * LANDER1.scale) + 'px';
-    lander1El.style.top = (y * h - 16 * LANDER1.scale) + 'px';
-    lander1El.style.transform = `scale(${LANDER1.scale}) rotate(0deg)`;
-    lander1El.style.opacity = alpha;
-  } else {
-    lander1El.style.opacity = '0';
-  }
-}
-
-function updateEndurance(phase, t) {
-  let x, y, scale, alpha;
-  switch (phase) {
-    case PHASE.PHASE0:
-      x = lerp(ENDURANCE.phase0.x, ENDURANCE.phase1.x, easeInOutCubic(t));
-      y = lerp(ENDURANCE.phase0.y, ENDURANCE.phase1.y, easeInOutCubic(t));
-      scale = lerp(ENDURANCE.phase0.scale, ENDURANCE.phase1.scale, t);
-      alpha = t < 0.15 ? t / 0.15 : 1;
-      break;
-    case PHASE.PHASE1:
-      x = lerp(ENDURANCE.phase1.x, ENDURANCE.phase2.x, easeInOutCubic(t));
-      y = lerp(ENDURANCE.phase1.y, ENDURANCE.phase2.y, easeInOutCubic(t));
-      scale = lerp(ENDURANCE.phase1.scale, ENDURANCE.phase2.scale, t);
-      alpha = 1;
-      break;
-    case PHASE.PHASE2:
-      // Hold position, full visibility
-      x = ENDURANCE.phase2.x;
-      y = ENDURANCE.phase2.y;
-      scale = ENDURANCE.phase2.scale;
-      alpha = 1;
-      break;
-    case PHASE.PHASE3:
-      // Start slow drift away + fade
-      x = ENDURANCE.phase2.x + t * 0.08;
-      y = ENDURANCE.phase2.y + t * 0.06;
-      scale = ENDURANCE.phase2.scale;
-      alpha = lerp(1, 0.3, t);
-      break;
-    case PHASE.PHASE4:
-      // Continue fading out
-      x = ENDURANCE.phase2.x + 0.08 + t * 0.1;
-      y = ENDURANCE.phase2.y + 0.06 + t * 0.08;
-      scale = ENDURANCE.phase2.scale;
-      alpha = lerp(0.3, 0, easeInOutCubic(t));
-      break;
-    default:
-      enduranceEl.style.opacity = '0';
-      return;
-  }
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  const spin = (performance.now() * 0.001 * ENDURANCE.spinSpeed * 57.3) % 360;
-  enduranceEl.style.left = (x*w - 40*scale) + 'px';
-  enduranceEl.style.top = (y*h - 40*scale) + 'px';
-  enduranceEl.style.transform = `scale(${scale}) rotate(${spin}deg)`;
-  enduranceEl.style.opacity = alpha * 0.85;
-}
-
-function waveSurfaceY(x, time) {
-  let y = 0;
-  const t = time * 0.001;
-  for (const layer of WAVE.layers) {
-    y += layer.amp * Math.sin(x * layer.freq + t * layer.speed + layer.phase);
-  }
-  return y;
-}
-
-function foamIntensity(x, time) {
-  const t = time * 0.001;
-  let intensity = 0;
-  for (const layer of WAVE.layers) {
-    const cos = Math.cos(x * layer.freq + t * layer.speed + layer.phase);
-    intensity += Math.abs(cos) * (layer.amp / 28);
-  }
-  intensity = Math.pow(intensity / WAVE.layers.length, 1.5);
-  return intensity;
-}
-
-function renderWave(time) {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  const waterLevel = state.waterLevel;
-  ctx.clearRect(0, 0, w, h);
-  if (waterLevel < 0.001) return;
-
-  const baseY = h - (waterLevel * h);
-  const step = 4;
-
-  ctx.beginPath();
-  ctx.moveTo(0, h);
-  for (let x = 0; x <= w; x += step) {
-    const y = baseY + waveSurfaceY(x, time);
-    ctx.lineTo(x, y);
-  }
-  ctx.lineTo(w, h);
-  ctx.closePath();
-  const [dr,dg,db] = WAVE.deepColor;
-  const [sr,sg,sb] = WAVE.surfaceColor;
-  const grad = ctx.createLinearGradient(0, baseY-40, 0, h);
-  grad.addColorStop(0, `rgba(${sr},${sg},${sb},0.95)`);
-  grad.addColorStop(0.3, `rgba(${Math.floor((sr+dr)/2)},${Math.floor((sg+dg)/2)},${Math.floor((sb+db)/2)},0.97)`);
-  grad.addColorStop(1, `rgba(${dr},${dg},${db},1)`);
-  ctx.fillStyle = grad;
-  ctx.fill();
-
-  ctx.beginPath();
-  for (let x = 0; x <= w; x += step) {
-    const y = baseY + waveSurfaceY(x, time);
-    if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  }
-  ctx.strokeStyle = `rgba(${sr+40},${sg+40},${sb+40},0.6)`;
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  const foamStep = 8;
-  const [fr,fg,fb] = WAVE.foamColor;
-  for (let x = 0; x <= w; x += foamStep) {
-    const intensity = foamIntensity(x, time);
-    if (intensity > 0.4) {
-      const y = baseY + waveSurfaceY(x, time);
-      const size = 1.5 + intensity * 3;
-      const alpha = intensity * WAVE.foamAlpha * 0.5;
-      ctx.beginPath();
-      ctx.arc(x, y-2, size, 0, Math.PI*2);
-      ctx.fillStyle = `rgba(${fr},${fg},${fb},${alpha})`;
-      ctx.fill();
-      if (intensity > 0.7) {
-        ctx.beginPath();
-        ctx.arc(x+(Math.random()-0.5)*4, y-6-Math.random()*4, size*0.4, 0, Math.PI*2);
-        ctx.fillStyle = `rgba(${fr},${fg},${fb},${alpha*0.5})`;
-        ctx.fill();
-      }
-    }
-  }
-  ctx.beginPath();
-  for (let x = 0; x <= w; x += foamStep) {
-    const y = baseY + waveSurfaceY(x, time) - 1;
-    if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  }
-  ctx.strokeStyle = `rgba(${fr},${fg},${fb},0.25)`;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-
-  if (state.waterLevel >= 0.1) {
-    const t = time * 0.001;
-    const causticAlpha = 0.03 * state.waterLevel;
-    ctx.save();
-    ctx.globalAlpha = causticAlpha;
-    for (let i = 0; i < 3; i++) {
-      const bandY = baseY + 30 + i*40 + Math.sin(t*0.2+i*2)*10;
-      const bandX = Math.sin(t*0.15+i)*w*0.2;
-      ctx.beginPath();
-      ctx.ellipse(w/2+bandX, bandY, w*0.3, 8+i*4, 0, 0, Math.PI*2);
-      ctx.fillStyle = `rgba(100,150,255,${0.5-i*0.15})`;
-      ctx.fill();
-    }
+function endurance(x,y,scale,rotation=0,alpha=1) {
+  ctx.save();ctx.translate(x,y);ctx.rotate(rotation);ctx.scale(scale,scale);
+  ctx.globalAlpha=alpha;
+  ctx.strokeStyle="rgba(208,224,236,.78)";ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.arc(0,0,27,0,Math.PI*2);ctx.stroke();
+  for(let i=0;i<8;i++) {
+    const a=i*Math.PI/4,px=Math.cos(a)*27,py=Math.sin(a)*27;
+    ctx.save();ctx.translate(px,py);ctx.rotate(a);
+    ctx.fillStyle="#657482";ctx.strokeStyle="#c0cbd2";ctx.lineWidth=.7;
+    ctx.fillRect(-4,-7,8,14);ctx.strokeRect(-4,-7,8,14);
+    ctx.fillStyle="#344653";ctx.fillRect(-2.5,-5,5,10);
     ctx.restore();
   }
+  ctx.strokeStyle="rgba(190,210,225,.65)";
+  ctx.beginPath();ctx.moveTo(-11,0);ctx.lineTo(11,0);
+  ctx.moveTo(0,-11);ctx.lineTo(0,11);ctx.stroke();
+  ctx.fillStyle="#9babba";ctx.beginPath();ctx.arc(0,0,5,0,Math.PI*2);ctx.fill();
+  ctx.restore();
 }
 
-function updateCaptions(elapsed) {
-  for (const cap of CAPTIONS) {
-    const el = document.getElementById(cap.id);
-    if (!el) continue;
-    if (elapsed >= cap.show && elapsed < cap.hide) {
-      el.classList.add('visible');
-      el.classList.remove('fade-out');
-    } else if (elapsed >= cap.hide && elapsed < cap.hide + 2500) {
-      el.classList.remove('visible');
-      el.classList.add('fade-out');
-    } else {
-      el.classList.remove('visible', 'fade-out');
-    }
-  }
+function ranger(x,y,scale,angle=0,alpha=1) {
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);
+  ctx.globalAlpha=alpha;
+  ctx.fillStyle="#9aa5ac";ctx.strokeStyle="#e0e3df";ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.moveTo(-19,-6);ctx.lineTo(-13,-11);ctx.lineTo(-5,-10);
+  ctx.lineTo(0,-7);ctx.lineTo(5,-10);ctx.lineTo(13,-11);
+  ctx.lineTo(19,-5);ctx.lineTo(18,5);ctx.lineTo(10,10);
+  ctx.lineTo(3,9);ctx.lineTo(0,6);ctx.lineTo(-3,9);
+  ctx.lineTo(-11,10);ctx.lineTo(-19,5);ctx.closePath();
+  ctx.fill();ctx.stroke();
+  ctx.fillStyle="#4b5964";
+  ctx.fillRect(-15,-4,9,8);ctx.fillRect(6,-4,9,8);
+  ctx.fillStyle="#273440";ctx.fillRect(-3,-5,6,10);
+  ctx.strokeStyle="rgba(255,255,255,.55)";
+  ctx.beginPath();ctx.moveTo(-10,-8);ctx.lineTo(10,-8);
+  ctx.moveTo(-10,8);ctx.lineTo(10,8);ctx.stroke();
+  ctx.restore();
 }
 
-function handlePhaseTransitions(phase, t) {
-  if (phase === PHASE.PHASE0) {
-    if (!fired.phase0) { fired.phase0 = true; }
-    if (t > 0.5) blueTint.classList.add('active');
-  }
-  if (phase === PHASE.PHASE1) {
-    if (!fired.phase1) {
-      fired.phase1 = true;
-      setPanelText('GRAVITATIONAL ANOMALY');
-    }
-  }
-  if (phase === PHASE.PHASE2) {
-    if (!fired.phase2) {
-      fired.phase2 = true;
-      panel.classList.add('bobbing', 'rippling');
-      foamGlow.classList.add('active');
-      setPanelText('1 HOUR = 7 YEARS');
-    }
-    if (t > 0.6) panel.classList.remove('bobbing');
-  }
-  if (phase === PHASE.PHASE3) {
-    if (!fired.phase3) {
-      fired.phase3 = true;
-      panel.classList.remove('bobbing', 'rippling');
-      panel.classList.add('submerged');
-      setTimeout(() => {
-        physicsText.classList.add('visible');
-        setTimeout(() => { physicsText.classList.add('lensing'); }, 1500);
-      }, 3000);
-    }
-    if (t > 0.85) {
-      physicsText.classList.remove('lensing');
-      physicsText.classList.add('fade-out');
-    }
-  }
-  if (phase === PHASE.PHASE4) {
-    if (!fired.phase4) {
-      fired.phase4 = true;
-      panel.classList.add('hidden');
-      startStardateCounter();
-    }
-  }
-  if (phase === PHASE.PHASE5) {
-    if (!fired.phase5) {
-      fired.phase5 = true;
-      stopStardateCounter();
-      setTimeout(() => { returnText.classList.add('visible'); }, 1000);
-      stardateEl.classList.add('fade-out');
-      blueTint.classList.remove('active');
-      foamGlow.classList.remove('active');
-      gargCanvas.classList.remove('pulsing');
-      gargCanvas.classList.add('fading');
-      scanlinesEl.classList.remove('active');
-      setTimeout(() => {
-        overlay.classList.remove('active');
-        overlay.classList.add('fade-out');
-      }, 2000);
-    }
-  }
-}
-function startStardateCounter() {
-  stardateEl.classList.add('visible');
-  state.stardateCurrent = STARDATE.displayStart;
-  state.stardateTickCount = 0;
-  const tickAmount = Math.abs(STARDATE.shift) / TIMING.STARDATE_TOTAL;
-  state.stardateTimer = setInterval(() => {
-    state.stardateTickCount++;
-    state.stardateCurrent -= tickAmount;
-    if (state.stardateCurrent <= STARDATE.displayEnd) state.stardateCurrent = STARDATE.displayEnd;
-    stardateVal.textContent = state.stardateCurrent.toFixed(3);
-    if (state.stardateTickCount >= TIMING.STARDATE_TOTAL) {
-      clearInterval(state.stardateTimer);
-      state.stardateTimer = null;
-      stardateDelta.classList.add('visible');
-    }
-  }, TIMING.STARDATE_TICK);
-}
-
-function stopStardateCounter() {
-  if (state.stardateTimer) { clearInterval(state.stardateTimer); state.stardateTimer = null; }
-}
-
-function finishSequence() {
-  state.completed = true;
-  if (state.animFrame) { cancelAnimationFrame(state.animFrame); state.animFrame = null; }
-  stopStardateCounter();
-  panel.classList.remove('bobbing','rippling','submerged','dimmed');
-  panel.classList.add('hidden');
-  physicsText.classList.remove('visible','lensing');
-  stardateEl.classList.remove('visible');
-  stardateDelta.classList.remove('visible');
-  returnText.classList.remove('visible');
-  blueTint.classList.remove('active');
-  foamGlow.classList.remove('active');
-  overlay.classList.remove('active');
-  overlay.classList.add('fade-out');
-  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-  gargCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-  millersCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-  gargCanvas.classList.remove('visible','pulsing');
-  gargCanvas.classList.add('fading');
-  millersCanvas.classList.remove('visible');
-  millersCanvas.classList.add('fading');
-  enduranceEl.style.opacity = '0';
-  lander1El.style.opacity = '0';
-  scanlinesEl.classList.remove('active');
-  document.querySelectorAll('.caption').forEach(c => c.classList.remove('visible','fade-out'));
-  returnBtn.classList.remove('visible');
-
-  // Redirect: try parent.postMessage fallback, then window.top.href
-  const redirect = () => {
-    try {
-      window.parent.postMessage({ type:'ASTROGATOR_DONE', stardateShift:STARDATE.shift, stardateFinal:STARDATE.displayEnd, timestamp:Date.now() }, '*');
-    } catch (e) { /* silent */ }
-    // Direct redirect attempts — may be blocked by cross-origin iframe
-    try {
-      window.top.location.href = 'https://www.qrz.com/db/K2VG';
-    } catch(e2) {
-      try {
-        window.top.location.replace('https://www.qrz.com/db/K2VG');
-      } catch(e3) {
-        // Last resort: open in current window
-        window.location.href = 'https://www.qrz.com/db/K2VG';
-      }
-    }
-  };
-
-  // Delay redirect slightly so the visual cleanup finishes
-  setTimeout(redirect, 2000);
-  setTimeout(() => { returnText.classList.remove('visible'); }, 2500);
-}
-
-window.addEventListener('message', (e) => {
-  if (e.data && e.data.type === 'ASTROGATOR_START') startSequence();
-  if (e.data && e.data.type === 'ASTROGATOR_ABORT') {
-    if (state.animFrame) cancelAnimationFrame(state.animFrame);
-    stopStardateCounter();
-    state.completed = true;
-    ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
-    gargCtx.clearRect(0,0,window.innerWidth,window.innerHeight);
-    millersCtx.clearRect(0,0,window.innerWidth,window.innerHeight);
-    document.body.classList.add('loading');
-  }
-});
-
-function determineMode() {
-  const params = new URLSearchParams(window.location.search);
-  const mode = params.get('mode');
-  if (mode === 'manual') { console.log('[ASTROGATOR] Manual mode — waiting for trigger'); return; }
-  if (window.parent !== window) { console.log('[ASTROGATOR] iframe mode — auto-starting'); startSequence(); }
-  else { console.log('[ASTROGATOR] Standalone — starting in 1s'); setTimeout(startSequence, 1000); }
-}
-
-function safeStart() {
-  try { determineMode(); }
-  catch (err) {
-    console.error('[ASTROGATOR] Fatal:', err);
-    document.body.classList.remove('loading');
-    panel.classList.remove('dimmed');
-    setPanelText('TIMELINE LOCKED');
+function wave(level,time) {
+  if(level<=.002)return;
+  const base=H*(1-level),amp=Math.min(H*.035,24);
+  const yAt=x=>base+Math.sin(x*.008+time*.002)*amp+
+    Math.sin(x*.019-time*.003)*amp*.28;
+  ctx.beginPath();ctx.moveTo(0,H);
+  for(let x=0;x<=W;x+=6)ctx.lineTo(x,yAt(x));
+  ctx.lineTo(W,H);ctx.closePath();
+  const g=ctx.createLinearGradient(0,base-20,0,H);
+  g.addColorStop(0,"rgba(160,205,250,.92)");
+  g.addColorStop(.16,"rgba(38,73,140,.97)");
+  g.addColorStop(1,"rgba(3,9,31,1)");
+  ctx.fillStyle=g;ctx.fill();
+  ctx.beginPath();
+  for(let x=0;x<=W;x+=6){if(x===0)ctx.moveTo(x,yAt(x));else ctx.lineTo(x,yAt(x))}
+  ctx.strokeStyle="rgba(230,245,255,.7)";ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle="rgba(240,248,255,.62)";
+  for(let x=0;x<W;x+=24)if(Math.sin(x*.032+time*.004)>.72){
+    ctx.beginPath();ctx.arc(x,yAt(x)-2,1.5,0,Math.PI*2);ctx.fill();
   }
 }
 
-const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (prefersReducedMotion) {
-  WAVE.layers = WAVE.layers.slice(0, 2);
-  WAVE.layers.forEach(l => l.speed *= 0.5);
-  console.log('[ASTROGATOR] Reduced motion active');
+function stardateValue(elapsed) {
+  // Custom display interpolation using the user-supplied anchor values.
+  // Each anchor is encoded as year*1000 + ordinal-day.
+  const anchors=[
+    {t:0,v:2068*1000+120},
+    {t:26000,v:2091*1000+39},
+    {t:DURATION,v:2133*1000+299}
+  ];
+  let a=anchors[0],b=anchors[1];
+  if(elapsed>anchors[1].t){a=anchors[1];b=anchors[2]}
+  const q=clamp((elapsed-a.t)/(b.t-a.t));
+  const raw=Math.round(mix(a.v,b.v,q));
+  const year=Math.floor(raw/1000);
+  const day=String(raw-year*1000).padStart(3,"0");
+  return `${year}.${day}`;
 }
 
-let paused = false;
-let pauseOffset = 0;
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden && !state.completed && state.phase !== PHASE.IDLE) {
-    paused = true;
-    pauseOffset = performance.now() - state.startTime;
-    if (state.animFrame) cancelAnimationFrame(state.animFrame);
-    if (state.stardateTimer) clearInterval(state.stardateTimer);
-  } else if (!document.hidden && paused) {
-    paused = false;
-    state.startTime = performance.now() - pauseOffset;
-    if (state.phase !== PHASE.DONE) {
-      if (state.phase === PHASE.PHASE4 && !state.stardateTimer) startStardateCounter();
-      animate();
-    }
+function scene(elapsed) {
+  const t=elapsed;
+  let water=0;
+  if(t>=18000&&t<26000)water=.03+.82*ease((t-18000)/8000);
+  else if(t>=26000&&t<33000)water=.85*(1-ease((t-26000)/7000));
+
+  background();
+  planet(t);
+  blackHole(t,t<1200?smooth(t/1200):1);
+
+  // Endurance approaches, waits through the wave, then heads away.
+  let ex,ey,es,ea=1,er=t*.00012;
+  if(t<5000){
+    const q=ease(t/5000);
+    ex=mix(W*.88,W*.78,q);ey=mix(H*.12,H*.23,q);es=mix(.52,.62,q);
+  }else if(t<33000){ex=W*.78;ey=H*.23;es=.62}
+  else if(t<39000){
+    const q=ease((t-33000)/6000);
+    ex=mix(W*.78,W*.82,q);ey=mix(H*.23,H*.12,q);es=mix(.62,.55,q);
+  }else{
+    const q=clamp((t-39000)/7000);
+    ex=mix(W*.82,W*1.25,ease(q));ey=mix(H*.12,H*.02,q);
+    es=.55;ea=1-smooth(q);
   }
-});
 
-window.addEventListener('beforeunload', () => {
-  if (state.animFrame) cancelAnimationFrame(state.animFrame);
-  stopStardateCounter();
-});
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'a' && e.shiftKey) {
-    console.log('[ASTROGATOR] Restart (Shift+A)');
-    Object.assign(state, {
-      phase:PHASE.IDLE, startTime:0, elapsed:0, waterLevel:0, targetLevel:0,
-      animFrame:null, stardateCurrent:STARDATE.displayStart,
-      stardateTickCount:0, stardateTimer:null, completed:false,
-    });
-    Object.keys(fired).forEach(k => fired[k] = false);
-    overlay.classList.remove('active','fade-out');
-    blueTint.classList.remove('active');
-    foamGlow.classList.remove('active');
-    panel.classList.remove('dimmed','bobbing','rippling','submerged','hidden');
-    physicsText.classList.remove('visible','lensing','fade-out');
-    stardateEl.classList.remove('visible','fade-out');
-    stardateDelta.classList.remove('visible');
-    returnText.classList.remove('visible');
-    setPanelText('TIMELINE LOCKED');
-    stardateVal.textContent = STARDATE.displayStart.toFixed(3);
-    gargCanvas.classList.remove('visible','pulsing','fading');
-    millersCanvas.classList.remove('visible','fading');
-    millersCanvas.style.opacity = '0';
-    enduranceEl.style.opacity = '0';
-    lander1El.style.opacity = '0';
-    scanlinesEl.classList.remove('active');
-    document.querySelectorAll('.caption').forEach(c => c.classList.remove('visible','fade-out'));
-    returnBtn.classList.remove('visible');
-    ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
-    gargCtx.clearRect(0,0,window.innerWidth,window.innerHeight);
-    millersCtx.clearRect(0,0,window.innerWidth,window.innerHeight);
-    setTimeout(startSequence, 500);
+  // Ranger departs from Endurance, lands, waits for the wave to recede,
+  // then ascends and rejoins the station.
+  let rx=ex,ry=ey,ra=0,rAlpha=0;
+  if(t>=5000&&t<14000){
+    const q=ease((t-5000)/9000);
+    rx=mix(W*.78,W*.50,q);ry=mix(H*.23,H*.715,q);
+    rAlpha=t<5600?smooth((t-5000)/600):1;
+  }else if(t>=14000&&t<26000){
+    rx=W*.50;ry=H*.715;rAlpha=1;
+  }else if(t>=26000&&t<34000){
+    const q=ease((t-26000)/8000);
+    rx=mix(W*.50,W*.60,q);ry=mix(H*.715,H*.56,q);rAlpha=1;
+  }else if(t>=34000&&t<39000){
+    const q=ease((t-34000)/5000);
+    rx=mix(W*.60,ex,q);ry=mix(H*.56,ey,q);rAlpha=1;
   }
-});
 
-document.addEventListener('DOMContentLoaded', safeStart);
-if (document.readyState !== 'loading') safeStart();
+  wave(water,t);
+  endurance(ex,ey,es,er,ea);
+  if(rAlpha>0)ranger(rx,ry,.8,ra,rAlpha);
 
-console.log('[ASTROGATOR] Initialized. Mode:', window.parent !== window ? 'iframe' : 'standalone');
-console.log('[ASTROGATOR] 1h = 7y | Gargantua 100M M☉ | ~60,000:1');
-console.log('[ASTROGATOR] Shift+A to restart (dev)');
+  // Clock begins at landing and races through the supplied dates.
+  if(t>=14000&&t<42000){
+    clock.classList.add("on");
+    clockValue.textContent=stardateValue(t);
+  }else clock.classList.remove("on");
+
+  caps.forEach((el,i)=>{
+    const ranges=[[500,7000],[1500,10500],[5000,17000],[21000,33000]];
+    el.classList.toggle("on",t>=ranges[i][0]&&t<ranges[i][1]);
+  });
+  panel.classList.toggle("dim",t>6000&&t<16000);
+  panelText.textContent=t<6000?"TIMELINE LOCKED":
+    t<14000?"RANGER DESCENT":
+    t<18000?"STARDATE ACCELERATING":
+    t<33000?"TIDAL EVENT":
+    "RETURN TRAJECTORY";
+  statusText.classList.toggle("on",t>=33000&&t<42000);
+
+  if(t>=DURATION){
+    replay.classList.add("on");
+    if(!redirectTimer)redirectTimer=setTimeout(goToQRZ,2500);
+  }else replay.classList.remove("on");
+}
+
+function frame(now) {
+  const elapsed=Math.min(now-startTime,DURATION);
+  scene(elapsed);
+  if(elapsed<DURATION)raf=requestAnimationFrame(frame);
+  else raf=0;
+}
+function start() {
+  if(raf)cancelAnimationFrame(raf);
+  if(redirectTimer){clearTimeout(redirectTimer);redirectTimer=0}
+  replay.classList.remove("on");clock.classList.remove("on");
+  statusText.classList.remove("on");
+  caps.forEach(el=>el.classList.remove("on"));
+  panelText.textContent="TIMELINE LOCKED";
+  startTime=performance.now();
+  raf=requestAnimationFrame(frame);
+}
+replay.addEventListener("click",start);
+start();
 </script>
 </body>
 </html>
+
