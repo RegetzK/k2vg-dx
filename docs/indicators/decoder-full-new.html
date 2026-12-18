@@ -1,434 +1,758 @@
-<!-- QRZ -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>BETA FIVE — Heptapod Logogram Terminal</title>
+<style>
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#4a4a4a;font-family:'Courier New',Courier,monospace}
+  canvas#logogramCanvas{display:block;width:100%;height:100%;position:absolute;top:0;left:0}
+  .vignette{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2;
+    background:radial-gradient(ellipse at center,transparent 50%,rgba(30,30,30,0.6) 100%)}
+  .overlay{position:fixed;bottom:8%;left:0;width:100%;text-align:center;z-index:10;
+    display:flex;flex-direction:column;align-items:center;gap:10px}
+  .prompt{color:#ffffff;font-size:clamp(11px,2.2vw,18px);letter-spacing:3px;
+    text-transform:uppercase;cursor:pointer;opacity:0;transition:opacity 1.2s ease;
+    text-shadow:0 0 12px rgba(255,255,255,0.15);padding:12px 24px}
+  .prompt.visible{opacity:1}
+  .prompt:active{opacity:0.5}
+  .countdown{color:#888888;font-size:clamp(10px,1.8vw,14px);letter-spacing:2px;
+    text-transform:uppercase;opacity:0;transition:opacity 1s ease}
+  .countdown.visible{opacity:1}
 
-<!-- TOP -->
-<div style="align-items:center; background-color:#0b0c10; box-sizing:border-box; display:flex; font-family:'Century Gothic','AppleGothic','Futura',sans-serif; justify-content:space-between; margin-bottom:0; margin-left:auto; margin-right:auto; margin-top:0; max-width:100%; padding:5px 6%; width:100%">
+  /* Translation module */
+  .translation-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+    z-index:20;display:none;flex-direction:column;align-items:center;gap:16px;
+    padding:30px 36px;background:rgba(40,40,40,0.92);border:1px solid rgba(100,100,100,0.25);
+    border-radius:4px;max-width:90vw;min-width:280px}
+  .translation-panel.active{display:flex}
+  .translation-panel input[type="text"]{width:100%;padding:10px 14px;
+    background:rgba(20,20,20,0.8);border:1px solid rgba(120,120,120,0.3);
+    border-radius:3px;color:#ffffff;font-family:'Courier New',Courier,monospace;
+    font-size:clamp(12px,2vw,16px);letter-spacing:1px;outline:none}
+  .translation-panel input[type="text"]::placeholder{color:rgba(180,180,180,0.5)}
+  .translation-panel input[type="text"]:focus{border-color:rgba(160,160,160,0.5)}
+  .translation-panel button{padding:10px 28px;background:rgba(30,30,30,0.85);
+    border:1px solid rgba(120,120,120,0.35);border-radius:3px;color:#ffffff;
+    font-family:'Courier New',Courier,monospace;font-size:clamp(11px,1.8vw,14px);
+    letter-spacing:2px;cursor:pointer;text-transform:uppercase;transition:opacity 0.3s}
+  .translation-panel button:active{opacity:0.5}
+  .translation-label{color:#999;font-size:clamp(10px,1.6vw,13px);letter-spacing:1px;
+    text-transform:uppercase}
+  .escape-hint{color:#666;font-size:clamp(9px,1.4vw,11px);letter-spacing:1px;
+    text-transform:uppercase;margin-top:6px}
 
-<!-- ARRIVAL EE -->
-<div class="sciences-blue-pulse" style="background-color:#0066cc !important; border-radius:4px; box-sizing:border-box; color:#ffffff !important; display:inline-flex; flex-direction:column; justify-content:center; padding:9px 5px; text-align:center; transition:all 0.3s ease; width:27%; overflow:hidden">
-<iframe src="https://regetzk.github.io/k2vg-dx/docs/indicators/decoder.html" style="border:none;width:100%;height:34px;display:block;background:transparent" frameborder="0" scrolling="no" title="QUANTUM DECODER"></iframe>
+  /* Settings panel */
+  .settings-toggle{position:fixed;top:12px;right:12px;z-index:25;
+    color:rgba(150,150,150,0.5);font-size:clamp(9px,1.4vw,12px);letter-spacing:1px;
+    cursor:pointer;text-transform:uppercase;transition:color 0.3s}
+  .settings-toggle:active{color:rgba(200,200,200,0.8)}
+  .settings-panel{position:fixed;top:0;right:-340px;width:320px;height:100%;
+    background:rgba(30,30,30,0.95);z-index:30;padding:50px 20px 20px;
+    overflow-y:auto;transition:right 0.4s ease;border-left:1px solid rgba(80,80,80,0.2)}
+  .settings-panel.open{right:0}
+  .settings-panel label{display:block;color:#aaa;font-size:11px;letter-spacing:1px;
+    text-transform:uppercase;margin-top:14px;margin-bottom:4px}
+  .settings-panel input[type="range"]{width:100%;accent-color:#888}
+  .settings-panel .val{color:#777;font-size:10px;float:right;margin-top:-18px}
+  .settings-panel .close-btn{position:absolute;top:14px;right:14px;color:#888;
+    font-size:18px;cursor:pointer;letter-spacing:0}
+  .settings-panel .close-btn:active{color:#ccc}
+</style>
+</head>
+<body>
+
+<canvas id="logogramCanvas"></canvas>
+<div class="vignette"></div>
+
+<div class="overlay">
+  <div class="prompt" id="prompt">TAP TO RETURN TO BETA FIVE COMM-STATION</div>
+  <div class="countdown" id="countdown"></div>
 </div>
 
-<div style="background-color:#cc0000 !important; border-radius:4px; box-shadow:inset 0 0 10px rgba(255,255,255,0.5); box-sizing:border-box; color:#ffffff !important; display:inline-flex; flex-direction:column; justify-content:center; padding:9px 5px; text-align:center; width:27%">
-<div style="font-size:8px !important; font-weight:bold; letter-spacing:2px; line-height:1; margin-bottom:2px; opacity:0.8; text-align:center; text-shadow:none !important; text-transform:uppercase">CONDITION ALERT</div>
-
-<div class="override-tactical-flash" id="alertBeacon" style="font-size:14px !important; font-weight:bold; letter-spacing:1.5px; line-height:1; text-align:center">&bull; CRITICAL&nbsp;&bull;</div>
+<!-- Translation Module -->
+<div class="translation-panel" id="translationPanel">
+  <div class="translation-label">Enter concept for Heptapod translation</div>
+  <input type="text" id="textInput" placeholder="e.g. K2VG, Greetings, Peace..." maxlength="50" autocomplete="off">
+  <button id="translateBtn">TRANSLATE</button>
+  <div class="escape-hint">TAP ANYWHERE TO ABORT</div>
 </div>
 
-<div class="astrogator-warp-flash" style="background-color:#ffcc00 !important; border-radius:4px; box-sizing:border-box; color:#000000 !important; display:inline-flex; flex-direction:column; justify-content:center; padding:9px 5px; text-align:center; transition:all 0.3s ease; width:27%">
-<div style="color:#000000 !important; font-size:8px !important; font-weight:bold; letter-spacing:1px; line-height:1; margin-bottom:2px; text-shadow:none !important; text-transform:uppercase">ASTROGATOR OVER-RIDE</div>
+<!-- Settings -->
+<div class="settings-toggle" id="settingsToggle">[ SETTINGS ]</div>
+<div class="settings-panel" id="settingsPanel">
+  <span class="close-btn" id="settingsClose">&times;</span>
+  <div class="translation-label" style="margin-top:0">Logogram Parameters</div>
 
-<div style="color:#000000 !important; font-family:monospace; font-size:14px !important; font-weight:bold; letter-spacing:0.5px; line-height:1; text-shadow:none !important">TIMELINE LOCKED</div>
-</div>
-</div>
-<!-- VIEWSCREEN FRAME FROM GITHUB -->
+  <label>Formation Duration (sec) <span class="val" id="vForm">5.0</span></label>
+  <input type="range" id="pForm" min="2" max="10" step="0.5" value="5">
 
-<div style="background:#0b0c10; border-radius:6px; border:3px solid #ff9900; box-shadow:0 0 18px rgba(255,153,0,0.45), 0 0 40px rgba(255,153,0,0.15), inset 0 0 12px rgba(255,153,0,0.08); margin-bottom:20px; padding:12px">
-<div style="margin-left:auto; margin-right:auto; max-width:920px"><iframe frameborder="0" height="340" scrolling="no" src="https://regetzk.github.io/k2vg-dx/viewscreen.html" style="border:none;background:#0b0c10;display:block;width:100%"></iframe></div>
-<!-- CAPTAIN'S LOG (MEMORIAL) -->
+  <label>Display Duration (sec) <span class="val" id="vDisp">5.0</span></label>
+  <input type="range" id="pDisp" min="2" max="10" step="0.5" value="5">
 
-<div style="margin-left:auto; margin-right:auto; max-width:920px">
-<div style="align-items:center; background:#0b0c10; box-sizing:border-box; display:flex; height:36px; justify-content:center; padding:0 12px; width:100%">
-<p style="color:#999999; font-family:monospace; font-size:13px; letter-spacing:1px; line-height:1.4; margin-bottom:0; margin-left:0; margin-right:0; margin-top:0; text-align:center">CAPTAIN&#39;S LOG // 2026.10.25 &amp; 2026.10.28<br />
-NAV STATION // DUAL SIGNALS LOST // ALL FREQUENCIES SILENT // 73</p>
-</div>
-</div>
-</div>
+  <label>Gap Ratio (%) <span class="val" id="vGap">10</span></label>
+  <input type="range" id="pGap" min="0" max="40" step="1" value="10">
 
-<!-- MARQUEE -->
-<div style="width:100%; max-width:920px !important; margin-left:auto; margin-right:auto; overflow:hidden; white-space:nowrap; margin-top:20px; margin-bottom:20px; padding:5px 0;">
-  <marquee behavior="scroll" direction="left" scrollamount="9" style="color:#ffffff; font-family:'Century Gothic','AppleGothic','Futura',sans-serif; font-size:28px; font-weight:bold; letter-spacing:2px; margin:0; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; text-shadow:-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; vertical-align:middle;">
-&nbsp;&nbsp;&nbsp;&nbsp;[ (SL9) Subspace TX BEGIN ]&nbsp;&nbsp;&nbsp;&nbsp;Welcome! &nbsp;&nbsp;&nbsp;&nbsp; Dif-tor heh smusma! &nbsp;&nbsp;&nbsp;&nbsp; NuqneH! &nbsp;&nbsp;&nbsp;&nbsp; Aloha!&nbsp;&nbsp;&nbsp;&nbsp; Willkommen! &nbsp;&nbsp;&nbsp;&nbsp; Benvenuti! &nbsp;&nbsp;&nbsp;&nbsp; Merhaba! &nbsp;&nbsp;&nbsp;&nbsp; Witamy! &nbsp;&nbsp;&nbsp;&nbsp; &iexcl;Bienvenidos! &nbsp;&nbsp;&nbsp;&nbsp; Bem-vindo! &nbsp;&nbsp;&nbsp;&nbsp; Bienvenue! &nbsp;&nbsp;&nbsp;&nbsp; Ласкаво просимо! &nbsp;&nbsp;&nbsp;&nbsp; ようこそ! &nbsp;&nbsp;&nbsp;&nbsp; स्वागत है! &nbsp;&nbsp;&nbsp;&nbsp; স্বাগতম! &nbsp;&nbsp;&nbsp;&nbsp; مرحبا ! &nbsp;&nbsp;&nbsp;&nbsp;[Subspace TX END]&nbsp;&nbsp;&nbsp;&nbsp;
-  </marquee>
-</div>
+  <label>Vapor / Mist Intensity <span class="val" id="vVapor">0.50</span></label>
+  <input type="range" id="pVapor" min="0" max="100" step="1" value="50">
 
-<div style="background-color:#0b0c10; border-radius:15px; border:4px solid #ffcc00; box-shadow:rgba(255, 204, 0, 0.4) 0px 0px 15px">
-<table border="0" cellpadding="15" cellspacing="0" style="border-collapse:collapse; color:#f4f4f4; margin-bottom:10px; width:100%">
-<tbody>
-<tr>
-<td style="background-color:#ff9900; border-radius:10px 0 0 10px; color:#000000; font-size:28px; font-weight:bold; letter-spacing:3px; padding:15px; text-align:center; vertical-align:middle">K2VG</td>
-	<td style="background-color:#0b3c5d; border-radius:0 10px 10px 0; color:#ffffff; font-size:22px; font-weight:bold; letter-spacing:1px; padding-bottom:15px; padding-left:25px; padding-top:15px; vertical-align:middle">(SL9) BETA FIVE COMPUTER &amp; SUBSPACE COMM-STATION<br />
-			UPLINK TO UNITED FEDERATION OF PLANETS (UFP)<br />
-			USS ENTERPRISE NCC-1701</td>
-		</tr>
-	</tbody>
-</table>
+  <label>Wispiness Factor <span class="val" id="vWisp">0.30</span></label>
+  <input type="range" id="pWisp" min="0" max="100" step="1" value="30">
 
-<p style="color:#f4f4f4; text-align:center"><br />
-<span style="font-size:22px"><span style="color:#ffffff">// PORTIONS SECURITY LEVEL 9 (SL9) UFP/STARFLEET CLASSIFIED //</span></span><br />
-&nbsp;</p>
+  <label>Fuzziness / Softness <span class="val" id="vFuzz">0.20</span></label>
+  <input type="range" id="pFuzz" min="0" max="100" step="1" value="20">
 
-<!-- COMMAND DIV -->
+  <label>Color Range (depth) <span class="val" id="vColor">0.15</span></label>
+  <input type="range" id="pColor" min="0" max="100" step="1" value="15">
 
-<h2><strong><span style="font-size:28px"><span style="color:#f1c40f">&bull; Command Division</span></span></strong></h2>
+  <label>Tendril Count <span class="val" id="vTendril">12</span></label>
+  <input type="range" id="pTendril" min="4" max="30" step="1" value="12">
 
-<ul class="qrz-ul-leveling" style="color:#f4f4f4">
-<li><span style="font-size:28px"><span class="white-lbl">(SL9) </span><a href="https://en.wikipedia.org/wiki/Assignment:_Earth"><span style="color:#3498db"><strong>Assignment: Earth</strong></span></a></span><br />
-&nbsp;</li>
-<li><span style="font-size:22px"><span class="white-lbl">(SL9) </span>Mission Profile: <span style="color:#f1c40f">Outpost operating under deep cover (</span><span style="color:#ffffff">Code Name</span><span style="color:#f1c40f"> </span><span style="color:#3498db"><strong>David Five</strong></span><span style="color:#f1c40f">), assigned to this planet &amp; time period to prevent uncalculated events during Earth&#39;s most critical period because human technology &amp; science have progressed faster than political &amp; social knowledge; our primary mission is to intervene in subterranean nuclear development &amp; tests, orbital weapons platform launches, &amp; localized orbital crises to help maintain the optimal space-time continuum &amp; to avoid Earth civilization from destroying itself before it can mature into a peaceful society.</span></span></li>
-<li><span style="font-size:22px"><span class="white-lbl">(SL9) Operational Status:</span> <span style="color:#3498db"><strong>Ms. Roberta Lincoln</strong></span><span style="color:#f1c40f"> &amp; I utilize our disguised </span><span style="color:#3498db"><strong>BETA FIVE (Type 4) Post-Quantum Computer</strong></span><span style="color:#f1c40f"> which is capable of analytical decisions and equipped with auxiliary Spatial/Temporal Servos under the close supervision of </span><span style="color:#3498db"><strong>Gary Seven</strong></span><span style="color:#f1c40f"> to monitor Earth events &amp; terrestrial, orbital satellite activity, attempted incursions by non-Federation species, extra-solar subspace communication bands &amp; spatial-temporal rifts/anomalies for violations, breaches &amp; compromises or other non-optimal threats &amp; transgressions of the optimal historical timeline.</span></span></li>
-<li><span style="font-size:22px"><span class="white-lbl">(SL9) Isis Surveillance Matrix:</span> <span style="color:#f1c40f">Polymorphic feline operative </span><strong><span style="color:#3498db">Isis</span></strong><span style="color:#f1c40f"> is permanently detailed by </span><span style="color:#3498db"><strong>Gary Seven</strong></span><span style="color:#f1c40f"> to continually monitor (unless napping) for any spatial-temporal anomalies using Spatiotemporal Graph Neural Networks/Spectral Energy Analysis using the </span><strong><span style="color:#3498db">BETA FIVE</span></strong></span><span style="color:#f1c40f">&nbsp;for deeper investigation/intervention by </span><span style="color:#3498db"><strong>Ms. Lincoln</strong></span><span style="color:#f1c40f"> &amp; myself as appropriate.</span></li>
-<li><span style="font-size:22px"><span class="white-lbl">(SL9) Subspace Antenna Array:</span> <span style="color:#f1c40f">Subspace Transmissions route from the </span><span style="color:#3498db"><strong>BETA FIVE&#39;s Subspace Transceiver Array</strong></span><span style="color:#f1c40f"> locally camouflaged &amp; as an HOA-compliant End Fed Random Wire antenna within the confines of our </span><strong><span style="color:#9b59b6">Raleigh, North Carolina</span></strong></span><span style="color:#f1c40f"> deep cover duty station which bypasses normal space-time by tunneling through multiple extra-dimensional layers allowing our signals to travel faster than light.</span></li>
-<li><span style="font-size:22px"><span class="white-lbl">(SL9) Telemetry Sync:</span> <span style="color:#f1c40f">Utilizing advanced post-quantum encrypted temporal subspace data protocols to ensure zero timeline disruption/deviation from optimal per Command leadership.</span></span></li>
-<li><span style="font-size:22px"><span style="color:#ffffff"><span class="white-lbl">(SL9) Subspace Power Array:</span></span><span style="color:#f1c40f"> </span><span style="color:#3498db"><strong>BETA FIVE</strong></span><span style="color:#f1c40f"> is exclusively energized by a heavily shielded</span><span style="color:#3498db"> <strong>XTC-8</strong></span><span style="color:#f1c40f"> portable heavy water cold fusion reactor core to avoid detection &amp; maintains a constant isotope balance to ensure zero power drops during periods of crisis, high temporal activity or local power grid disruptions due to both the aging critical utility infrastructure &amp; the rapid pace of data center construction to support the exponentially expanding&nbsp;</span><span style="color:#2ecc71"><strong>Artificial Intelligence</strong></span><span style="color:#f1c40f"> &amp;&nbsp;</span><strong><span style="color:#2ecc71">Large Language Model</span></strong><span style="color:#f1c40f"> advancement, proliferation &amp;&nbsp;adoption &mdash; all being very closely monitored for potential </span><a href="https://regetzk.github.io/k2vg-dx/Joshua.html" style="text-decoration:none" target="_top"><strong><span style="-webkit-backface-visibility:hidden; -webkit-transform:translateZ(0); animation:clickFlash 0.3s infinite alternate; color:#e74c3c">CATASTROPHIC GLOBAL SECURITY THREATS</span></strong></a><span style="color:#f1c40f"> to the optimal timeline.</span></span></li>
-</ul>
+  <label>Point Complexity <span class="val" id="vPoint">8</span></label>
+  <input type="range" id="pPoint" min="3" max="20" step="1" value="8">
 
-<!-- CLICK HERE -->
-<div style="text-align:center"><a href="https://regetzk.github.io/k2vg-dx/Joshua.html" target="_top" style="text-decoration:none"><strong><span style="color:#f1c40f;font-size:24px !important;font-weight:bold;text-shadow:0 0 6px rgba(241,196,15,0.8),0 0 14px rgba(241,196,15,0.4);animation:clickFlash 0.3s infinite alternate;-webkit-backface-visibility:hidden;-webkit-transform:translateZ(0)">[ [ CLICK HERE FOR MORE ] ]</span></strong></a></div>
-<div class="console-hero" style="color:#f4f4f4">
+  <label>Enable Translation Module</label>
+  <input type="checkbox" id="pEnableTrans" checked>
 
-<div class="console-hero" style="color:#f4f4f4"><!-- MISSION PRIORITIES -->
-<h2><strong><span style="font-size:28px"><span style="color:#f1c40f">&bull; Critical Mission Priorities &amp; Advisories</span></span></strong></h2>
-
-<ul class="qrz-ul-leveling">
-	<li><span style="font-size:22px"><span class="white-lbl">(SL9) Grid Priorities:</span> <span style="color:#f1c40f">Currently prioritizing grid-by-grid search for inhabitants of </span><strong><span style="color:#9b59b6">Oceana</span></strong><span style="color:#f1c40f">, </span><strong><span style="color:#9b59b6">Asia</span></strong><span style="color:#f1c40f">, </span><strong><span style="color:#9b59b6">Africa</span></strong><span style="color:#f1c40f"> &amp; the planet </span><strong><span style="color:#9b59b6">Vulcan</span></strong><span style="color:#f1c40f"> in the&nbsp;</span><strong><span style="color:#9b59b6">40 Eridani A </span></strong><span style="color:#f1c40f">system who are also closely monitoring as a second line of defense.</span></span></li>
-<li><span style="font-size:22px"><span class="white-lbl">DX Specialization:</span> <span style="color:#f1c40f">Specialized in </span><strong><a href="https://wikipedia.org" target="_top"><span style="color:#3498db">Amateur radio DX</span></a></strong><span style="color:#f1c40f"> - &quot;Amateur radio operators who specialize in making two way radio contact with other amateurs in </span><span style="color:#2ecc71"><span class="green-val"><strong>DISTANT COUNTRIES</strong></span></span><span style="color:#f1c40f"> are also referred to as &#39;DXers&#39;. On the HF/MF (160m-10m) amateur bands, DX stations are those in </span><span style="color:#2ecc71"><span class="green-val"><strong>FOREIGN COUNTRIES</strong></span></span><span style="color:#f1c40f">.&quot; - <em>Wikipedia.</em></span></span></li>
-<li><span style="font-size:22px"><span class="white-lbl">Logical Operations:</span> <span style="color:#f1c40f">Switching to </span><span style="color:#3498db"><strong>Decodium 4.0 Shannon</strong></span><span style="color:#f1c40f"> for FT8 is highly logical. It has been greatly improved since late 2026 for weak signal decoding. It decodes much fainter signals than </span><strong><span style="color:#3498db">WSJT-X</span></strong></span><span style="color:#f1c40f"> by analyzing signals over multiple cycles. It is especially apt at decoding terrestrial Oceanic, African &amp; Asian signals. Also, the benefits will expand exponentially as more operators switch to it leading to many more DX QSOs for everyone.</span></li>
-<li><span style="font-size:22px"><span class="white-lbl">(SL9) Terrestrial &amp; Subspace Logging:</span> <span style="color:#e74c3c"><strong>DIGITAL CONFIRMATIONS ONLY</strong> </span><span style="color:#f1c40f">via </span><strong><a href="https://qrz.com"><span style="color:#3498db">QRZ</span></a><span style="color:#f1c40f"> / </span><a href="https://arrl.org" target="_top"><span style="color:#3498db">LoTW</span></a></strong><span style="color:#f1c40f"> with <strong><span style="background-color:#ffff33; color:#000000; padding:0 2px">REAL-TIME</span></strong>&nbsp;upload of FT8/FT4/FT2 logs.</span></span></li>
-<li><span style="font-size:22px"><span class="white-lbl">Sector Constraints:</span> <span style="color:#f1c40f">If we perform a CQ DX hail and do not respond to your FT8/FT4/FT2 call it may be because of deep cover status &amp; severe HOA constraints affecting our station (please try pointing your communications array towards </span><strong><span style="color:#9b59b6">North Carolina</span></strong></span><span style="color:#f1c40f">/Earth grid square FM05).</span><br />
-&nbsp;</li>
-</ul>
-<!-- DOSSIER -->
-
-<div class="dossier-card" style="color:#f4f4f4">
-<p style="text-align:center"><span style="font-size:22px"><strong>(SL9) PERSONNEL DOSSIER // UFP-STARFLEET-K2VG-DAVID FIVE:</strong></span><br />
-&nbsp;</p>
-
-<table border="1" class="qrz-data-table">
-	<tbody>
-		<tr>
-			<td class="label-cell">OFFICER CODE NAME:</td>
-			<td class="value-cell"><strong><span style="color:#3498db">David Five</span></strong>, Clandestine Service Operative (CSO) 1968, Class 1</td>
-		</tr>
-		<tr>
-			<td class="label-cell">CURRENT RANK:</td>
-			<td class="value-cell">Senior Communications/Senior Science Officer/Senior CSO</td>
-		</tr>
-		<tr>
-			<td class="label-cell">STARFLEET SERIAL NUMBER:</td>
-			<td class="value-cell">K2VG-R140</td>
-		</tr>
-		<tr>
-			<td class="label-cell">ORIGIN/SPECIES:</td>
-			<td class="value-cell">Human</td>
-		</tr>
-		<tr>
-			<td class="label-cell">CURRENT ASSIGNMENT:</td>
-			<td class="value-cell">Earth (Deep Cover)</td>
-		</tr>
-		<tr>
-			<td class="label-cell">SUPERIOR OFFICER:</td>
-			<td class="value-cell"><strong><span style="color:#3498db">Gary Seven</span></strong>, Supervisor 194, Class 1 Supervisor, Earth Sector</td>
-		</tr>
-		<tr>
-			<td class="label-cell">CLEARANCE LEVEL:</td>
-			<td class="value-cell">SEC-LEVEL 9 (SL9)</td>
-		</tr>
-		<tr>
-			<td style="color:#e74c3c; font-size:16px; font-weight:bold">PRIME (FIRST) DIRECTIVE EXCEPTION &amp; SPATIAL-TEMPORAL ANOMALY ACCESS &amp; INTERVENTION AUTHORIZED:</td>
-			<td style="-webkit-backface-visibility:hidden; -webkit-transform:translateZ(0); animation:clickFlash 0.5s infinite alternate; color:#e74c3c; font-size:16px; font-weight:bold">YES</td>
-		</tr>
-		<tr>
-			<td class="label-cell">SECTOR LOCATION:</td>
-			<td class="value-cell">CQ Zone 5 / ITU Zone 8 / IARU Region 2 / Grid FM05 / 35.7915 (35&deg;47&#39;30&#39;&#39;N)/-78.7811 (78&deg;46&#39;52&#39;&#39;W) / 50&#39; above MSL</td>
-		</tr>
-		<tr>
-			<td class="label-cell">REGISTRY RATING:</td>
-			<td class="value-cell">Master of Radio Communication (SA/EU/NA)/DX 100</td>
-		</tr>
-		<tr>
-			<td class="label-cell">CURRENT DEVELOPMENT PLAN:</td>
-			<td class="value-cell">Obtaining highly advanced martial arts training under tutelage of <strong><span style="color:#3498db">John Six</span></strong>&nbsp;(Code Name) who is currently on ultra deep cover assignment in Great Britain &amp; on frequent protective duty detail for VVIPs</td>
-		</tr>
-	</tbody>
-</table>
-</div>
-<br />
-<!-- COMMS NODE -->
-<table border="1" cellpadding="8" cellspacing="5" style="background-color:#12141c; border-collapse:separate; border-radius:6px; border:1px solid #0066cc; color:#ffffff; margin-bottom:20px; width:100%">
-	<tbody>
-		<tr style="font-weight:bold; text-align:center">
-			<td>TRANSCEIVER COMMS NODE</td>
-			<td>FREQUENCY BEACON TARGET</td>
-			<td>BAND LOG STATUS</td>
-		</tr>
-		<tr>
-			<td style="color:#ffcc00">[ NODE-ALPHA ] MF/HF/UHF/VHF Radio Setup</td>
-			<td>6M through 160M MF/HF/UHF/VHF Bands</td>
-			<td style="color:#00ff00; font-weight:bold">ONLINE // MONITORING</td>
-		</tr>
-		<tr>
-			<td style="color:#ffcc00">[ NODE-ORBITAL ] Satellite Tracking</td>
-			<td>70CM / 2M VHF/UHF FM Relays &amp; ISS Passes</td>
-			<td style="color:#00ff00; font-weight:bold">LINK ACTIVE // SCANNING</td>
-		</tr>
-		<tr>
-			<td style="color:#e74c3c"><span class="white-lbl">(SL9) </span>[ NODE-SUBSPACE ] Subspace Comm Relay</td>
-			<td style="color:#e74c3c"><span class="white-lbl">(SL9) </span>IR/UV/X-Ray + Subspace + Orbital Satellite Tracking/Subspace Relays/Interferometry/Interferometric SAR (InSAR)/LIGO &amp; Comms Relays @ sub-70CM-160M+</td>
-			<td style="-webkit-backface-visibility:hidden; -webkit-transform:translateZ(0); animation:clickFlash 0.5s infinite alternate; color:#e74c3c; font-weight:bold">LINK ACTIVE // SCANNING</td>
-		</tr>
-		<tr>
-			<td style="color:#aaaaaa"><span class="white-lbl">(SL9) </span>[ CHEKOV-ANTON-A ] NCC-1701</td>
-			<td style="color:#aaaaaa"><span class="white-lbl">(SL9) </span>40 Eridani A System // Vulcan</td>
-			<td style="color:#aaaaaa"><span class="white-lbl">(SL9) </span>SILENT KEY // 2026-10-25 // RIP <span style="color:#333333; font-family:serif">&hearts;</span></td>
-		</tr>
-		<tr>
-			<td style="color:#aaaaaa"><span class="white-lbl">(SL9) </span>[ PICARD-JEAN-LUC ] NCC-1701-D</td>
-			<td style="color:#aaaaaa"><span class="white-lbl">(SL9) </span>40 Eridani A System // Vulcan</td>
-			<td style="color:#aaaaaa"><span class="white-lbl">(SL9) </span>SILENT KEY // 2026-10-28 // RIP <span style="color:#333333; font-family:serif">&hearts;</span></td>
-		</tr>
-	</tbody>
-</table>
-<!-- OP BIO -->
-
-<h2><strong><span style="font-size:28px"><span style="color:#f1c40f">&bull; Operative Biography</span></span></strong></h2>
-
-<ul class="qrz-ul-leveling" style="color:#f4f4f4; padding-left:20px">
-	<li><span style="font-size:22px"><span class="white-lbl">Accelerated Local Authorization:</span> <span style="color:#f1c40f">Upgraded from FCC Tech to Extra in 26 days (1x2 callsign granted 2026-04-21).</span></span></li>
-	<li><span style="font-size:22px"><span class="white-lbl">(SL9) Communication Intercepts &amp; Contacts:</span> <span style="color:#f1c40f">Worked 124 DXCC entities/countries &amp; 53 US states/territories &amp; multiple extra-solar entities.</span></span></li>
-	<li><span style="font-size:22px"><span class="white-lbl">Remote Station Operator Privileges:</span> <span style="color:#f1c40f">14 stations/9 States (FL, GA, MA, MI, MN, OH, PR, TX, VA) - huge thank you to the generous Station owners on </span><strong><a href="https://remotehams.com"><span style="color:#3498db">Remotehams</span></a></strong></span></li>
-	<li><span style="font-size:22px"><span class="white-lbl">Local Affiliations &amp; Field Operations:</span> <strong><a href="https://w4hfh.org" target="_top"><span style="color:#3498db">Alexandria Radio Club</span></a></strong><span style="color:#f1c40f">, POTA at</span> <strong><a href="https://nps.gov" target="_top"><span style="color:#3498db">Columbia Island Marina</span></a></strong>, <span style="color:#f1c40f">Winter/Summer Field Days, networks such as </span><strong><a href="https://waterwayradio.net"><span style="color:#3498db">Waterway</span></a></strong>, <strong><a href="https://groups.io"><span style="color:#3498db">Chit Chat</span></a></strong>, <strong><a href="https://cwvwa.net"><span style="color:#3498db">West Virginia Phone</span></a></strong>&nbsp;<span style="color:#f1c40f">&amp; the</span> <strong><a href="https://arnewsline.org"><span style="color:#3498db">Pluto Discovery Anniversary Net</span></a></strong><span style="color:#f1c40f">, hamfests including Maryland FM Association Tailgate, Odenton Spring &amp;</span> <strong><a href="https://viennawireless.net"><span style="color:#3498db">Vienna Wireless Winterfest</span></a></strong>.</span></li>
-	<li><span style="font-size:22px"><span class="white-lbl">(SL9) Xenolinguistic Proficiencies:</span> <span style="color:#f1c40f">Fluent in English, German, basic Spanish &amp; Vulcan</span></span></li>
-	<li><span style="font-size:22px"><span class="white-lbl">(SL9) Exo-Atmospheric Specializations:</span> <span style="color:#f1c40f">All aspects of ionospheric/space communications, incl. Earth-Moon-Earth, meteor scatter, grayline &amp; auroral propagation, Low Earth Orbit satellite repeater operations &amp; subspace comms.</span></span></li>
-	<li><span style="font-size:22px"><span class="white-lbl">Waveform Preferences:</span> <strong><a href="https://en.wikipedia.org/wiki/17_metre_band" target="_top"><span style="color:#3498db">17 Meters</span></a></strong>, <strong><a href="https://en.wikipedia.org/wiki/Pink_Floyd" target="_top"><span style="color:#3498db">Pink Floyd</span></a></strong>, <strong><a href="https://en.wikipedia.org/wiki/Jethro_Tull" target="_top"><span style="color:#3498db">Jethro Tull</span></a></strong>,<span style="color:#3498db"> </span><strong><a href="https://en.wikipedia.org/wiki/Yes_(band)" target="_top"><span style="color:#3498db">Yes</span></a></strong>, <strong><a href="https://en.wikipedia.org/wiki/Emerson,_Lake_%26_Palmer" target="_top"><span style="color:#3498db">Emerson, Lake &amp; Palmer</span></a></strong>, <strong><a href="https://en.wikipedia.org/wiki/Led_Zeppelin" target="_top"><span style="color:#3498db">Led Zeppelin</span></a></strong> <span style="color:#f1c40f">&amp;</span> <strong><a href="https://en.wikipedia.org/wiki/Rush_(band)"><span style="color:#3498db">Rush</span></a></strong></span></li>
-	<li><span style="font-size:22px"><span class="white-lbl">(SL9) Biogenic Fermentation Product Preferences:</span> <span style="color:#f1c40f">Saurian Brandy, 20-Year Old Scotch, Hacker-Pschorr/Paulaner/Franziskaner Hefe-Weizen &amp; Guinness Draught Stout.</span></span></li>
-	<li><span style="font-size:22px">Additional Interests: <span style="color:#f1c40f">Acoustic guitar (bluegrass, country, classic &amp; progressive rock) &amp; enjoy saltwater fishing, yoga, hiking, photography, sci-fi, astronomy, astrophysics, cosmology &amp; quantum mechanics.</span></span></li>
-	<li><span style="font-size:22px"><span class="white-lbl">(SL9) Technical Background &amp; Proficiencies:</span> <span style="color:#f1c40f">Tech roots trace back to a full Commodore 64 rig in 1983 (audio cassette drive, 300 baud modem), programming BASIC, expanding into building &amp; programming 286/386/486/Pentium &amp; later quantum computers since the early 1980s through the late 24th Century.</span></span></li>
-	<li><span style="font-size:22px"><span class="white-lbl">Origin &amp; Travel:</span> <span style="color:#f1c40f">Personal connections to New Jersey &amp; ancestral ties to Germany, Italy/Sicily, Poland/Hungary &amp; T&uuml;rkiye/Azerbaijan. Enjoy extensive travels across Western/Eastern Europe, T&uuml;rkiye, most of North America &amp; <em>elsewhere.</em></span></span></li>
-	<li><span style="font-size:22px"><span class="white-lbl">Acknowledgements:</span> <span style="color:#f1c40f">Sincere thanks to my Elmer</span> <strong><a href="https://qrz.com"><span style="color:#3498db">Ike Lawton/W3IKE</span></a></strong>, <strong><a href="https://w3vpr.org"><span style="color:#3498db">Anne Arundel Radio Club</span></a></strong>, <strong><a href="https://w4hfh.org"><span style="color:#3498db">Alexandria Radio Club (W4HFH)</span></a></strong>, <strong><a href="https://pvrc.org"><span style="color:#3498db">Potomac Valley Radio Club</span></a></strong>, <strong><a href="https://w4wvp.org"><span style="color:#3498db">Arlington Amateur Radio Club (W4WVP)</span></a></strong> <span style="color:#f1c40f">&amp;</span> <strong><a href="https://w4ava.org"><span style="color:#3498db">Arlington Radio Public Service Club (W4AVA)</span></a></strong></span><br />
-	&nbsp;</li>
-</ul>
-<!-- STATION -->
-
-<h2><span style="font-size:28px"><span style="color:#f1c40f"><strong>&bull; Station Transceivers &amp; Antenna Arrays</strong></span></span></h2>
-
-<p style="color:#f4f4f4"><span style="font-size:22px"><span class="white-lbl"><strong>(SL9)</strong> </span><span style="color:#f1c40f">Communication grid is fine-tuned for localized government telecommunications monitoring, intercepts &amp; adjustments, optimal orbital tracking, terrestrial ionospheric &amp; subspace wave propagation:</span></span></p>
-
-<ul class="qrz-ul-leveling" style="color:#f4f4f4; font-size:15px; list-style-type:square; padding-left:25px">
-	<li><span style="font-size:22px"><strong><span style="color:#ffffff">[ System 1: Deep Cover Residence MF/HF/UHF/VHF &amp; MW/Subspace Transceivers ]</span></strong></span>
-
-	<ul>
-		<li><span style="font-size:22px">(SL9) <strong><span style="color:#3498db">BETA FIVE Quantum Computer &amp; Subspace Transceiver Array with Class-1 Servos</span></strong> <span style="color:#f1c40f">powered by </span><strong><span style="color:#3498db">XTC-8 Heavy Water Fusion Reactor Core</span></strong></span></li>
-		<li><span style="font-size:22px"><strong><span style="color:#3498db">ICOM IC-7300 &amp; IC-2100</span></strong></span></li>
-		<li><span style="font-size:22px"><span style="color:#f1c40f">50&#39; RG8X coax to MFJ Autotuner Antenna Extender MFJ-914 &amp; EFRW 9:1 UnUn Balun &amp; 100&#39;/58&#39; (concurrently) 16 gauge loop</span></span></li>
-		<li><span style="font-size:22px"><span style="color:#f1c40f">QJE QJ-PS30SWI 30 Amp Power Supply &amp; Astron RS-20A</span></span></li>
-		<li><span style="font-size:22px"><span style="color:#f1c40f">MFJ Tuners (MFJ-945E &amp; MFJ-993B)</span></span></li>
-		<li><span style="font-size:22px"><span style="color:#f1c40f">ICOM SM-30 Desktop Microphone</span></span></li>
-		<li><span style="font-size:22px"><span style="color:#f1c40f">Dell Latitude laptop running various amateur radio software suite tools (including</span> <strong><span style="color:#2ecc71">Decodium 4.0 Shannon</span></strong></span>, <strong><a href="https://gridtracker.org"><span style="color:#3498db">GridTracker2</span></a></strong>, <strong><a href="https://openhamclock.com"><span style="color:#3498db">Openhamclock</span></a></strong>, <strong><a href="https://pskreporter.info"><span style="color:#3498db">pskreporter</span></a></strong>, <strong><a href="https://reversebeacon.net"><span style="color:#3498db">reversebeacon.net</span></a></strong>, <strong><a href="https://pingjockey.net"><span style="color:#3498db">Ping Jockey</span></a></strong>, <strong><a href="https://remotehams.com"><span style="color:#3498db">Remotehams</span></a></strong>, <strong><a href="https://sourceforge.net"><span style="color:#3498db">Nexus Ham Radio</span></a></strong>, <strong><a href="https://va2fsq.com"><span style="color:#3498db">Win4IcomSuite</span></a></strong>, <strong><a href="https://winlink.org"><span style="color:#3498db">WinLink</span></a></strong>, <strong><a href="https://dxlabsuite.com"><span style="color:#3498db">DXLab</span></a></strong>, <strong><a href="https://qrz.com"><span style="color:#3498db">QRZ</span></a></strong>, <strong><a href="https://arrl.org"><span style="color:#3498db">LoTW</span></a></strong>, <strong><a href="https://n3fjp.com"><span style="color:#3498db">N3FJP</span></a></strong> <span style="color:#f1c40f">&amp;</span> <span style="color:#2ecc71"><strong>FREEWARE</strong></span> courtesy of the<span style="color:#3498db"> </span><strong><a href="https://archive.org"><span style="color:#3498db">Wayback Machine</span></a></strong>).</li>
-		<li><span style="font-size:22px"><span style="color:#f1c40f">Dual 23&quot; Full HD Monitors (Viewsonic &amp; ASUS)</span></span></li>
-		<li><span style="font-size:22px"><span style="color:#f1c40f">Beats by Dr. DRE On-Ear Headphones</span></span></li>
-		<li><span style="font-size:22px"><span style="color:#f1c40f">Fishman Loudbox Mini Audio Amplifier</span></span></li>
-	</ul>
-	</li>
-	<li><span style="font-size:22px"><strong><span style="color:#ffffff">[ System 2: Mobile Vehicle VHF/UHF Transceiver ]</span></strong></span>
-	<ul>
-		<li><span style="font-size:22px"><strong><span style="color:#3498db">ICOM IC-2710</span></strong></span> <span style="color:#f1c40f">2m/70cm Dual Band with 20&quot; Austin Antenna Metropolitan</span></li>
-		<li><span style="font-size:22px"><span style="color:#f1c40f">Regularly utilize local Washington, DC area repeaters via</span> <strong><a href="https://w4ava.org"><span style="color:#3498db">W4AVA</span></a></strong> <span style="color:#f1c40f">&amp;</span> <strong><a href="https://w4hfh.org"><span style="color:#3498db">W4HFH</span></a></strong><span style="color:#3498db"> </span><span style="color:#f1c40f">networks</span></span></li>
-	</ul>
-	</li>
-	<li><span style="font-size:22px"><strong><span style="color:#ffffff">[ System 3: QRP POTA/Field Day &quot;Go Bag&quot; Station on loan from Ike Lawton/W3IKE ]</span></strong></span>
-	<ul>
-		<li><span style="font-size:22px"><strong><span style="color:#3498db">Yaesu FT-817</span></strong></span> <span style="color:#f1c40f">5 Watt Multi-Band Transceiver with LDG Z-817 Autotuner &amp; SignaLink Sound Card</span></li>
-		<li><span style="font-size:22px"><span style="color:#f1c40f">EFRW 9:1 UnUn Balun &amp; 16 gauge stranded copper clad aluminum wire #39 coax with counterpoises</span></span></li>
-		<li><span style="font-size:22px"><span style="color:#f1c40f">Mighty Max ML 10-12 12V 12Ah &amp; 4 Hitachi GP 1272 F2 12V 7.2Ah Batteries</span></span></li>
-	</ul>
-	</li>
-	<li><span style="font-size:22px"><strong><span style="color:#ffffff">[ System 4: Full Duplex UHF/UHF FM Satellite Repeater DX &amp; International Space Station Tracking Antenna Array ]</span></strong></span>
-	<ul>
-		<li><span style="font-size:22px"><strong><span style="color:#3498db">Yaesu FT-530</span></strong></span> <span style="color:#f1c40f">Handheld with Satellite Tracker App for Android, Yaesu MH-12 A28 Speaker Microphone, W&amp;W MasterCharger II, &amp; Handheld Yagi Antenna on loan from</span> <strong><a href="https://www.qrz.com/db/KT3I"><span style="color:#3498db">KT3I</span></a></strong></li>
-		<li><span style="font-size:22px">(SL9) <span style="color:#f1c40f">Secondary tactical satellite fallback array utilized for real-time telemetry logging of manual orbital intercepts. Cross-linked to a multi-purpose </span><span style="color:#3498db"><strong>Class-1 Servo-Pen Device</strong></span><span style="color:#f1c40f"> for localized sub-harmonic dampening</span></span><br />
-		&nbsp;</li>
-	</ul>
-	</li>
-</ul>
-</div>
-</div>
+  <label>Enable Auto-Return to QRZ</label>
+  <input type="checkbox" id="pAutoReturn" checked>
 </div>
 
-<!-- SCIENCES DIV -->
+<script>
+/* ================================================================
+   BETA FIVE — Heptapod Logogram Animation System
+   Film-authentic Arrival (2016) logogram rendering
+   Jos Stam Stable Fluids-inspired particle advection engine
+   ================================================================ */
 
-<p>&nbsp;</p>
+// ===== USER-ADJUSTABLE CONFIGURATION =====
+const CONFIG = {
+  FORMATION_DURATION: 5000,
+  DISPLAY_DURATION: 5000,
+  GAP_RATIO: 0.10,
+  VAPOR_INTENSITY: 0.5,
+  WISPINESS: 0.3,
+  FUZZINESS: 0.2,
+  COLOR_VARIATION: 0.15,
+  TENDRIL_COUNT: 12,
+  POINT_COMPLEXITY: 8,
+  ENABLE_TRANSLATION_MODULE: true,
+  AUTO_RETURN_TO_QRZ: true,
+  QRZ_URL: 'https://www.qrz.com/db/K2VG',
+  BACKGROUND_COLOR: '#4a4a4a',
+  LOGO_MIN_COLOR: '#000000',
+  LOGO_MAX_COLOR: '#5a5a5a'
+};
 
-<div class="science-neon-pulse" style="background-color:#12141c; border-radius:12px; border:4px solid #0066cc; padding:20px">
-<h2><strong><span style="font-size:28px"><span style="color:#0066cc">&bull; Sciences Division</span></span></strong></h2>
-<br />
-<span style="color:#ffffff; font-size:22px">(SL9) BETA FIVE Quantum Subspace</span> <span style="color:#00d4ff; font-size:22px">&amp; Terrestrial DX &amp; Ionospheric Monitoring,</span><span style="color:#ffffff; font-size:22px">&amp; Alpha Quadrant Spatial-Temporal Event &amp; Anomaly Monitoring</span>
+// ===== SEEDED PRNG (mulberry32) =====
+function mulberry32(a) {
+  return function() {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  }
+}
 
-<!-- WIDGET -->
+// ===== TEXT HASH =====
+function textToHash(str) {
+  var h = 0;
+  for (var i = 0; i < str.length; i++) {
+    h = ((h << 5) - h) + str.charCodeAt(i);
+    h |= 0;
+  }
+  return Math.abs(h);
+}
 
-<div style="background-color:#0b0c10; border-radius:6px; border:2px solid rgba(0,102,204,0.9); box-shadow:inset 0 0 20px rgba(204,0,0,0.08), 0 0 18px rgba(0,102,204,0.8), 0 0 45px rgba(0,102,204,0.5); margin-bottom:20px; margin-top:10px; padding:6px"><iframe class="hal-alert" scrolling="no" src="https://regetzk.github.io/k2vg-dx/hal-alert.html" style="border:none;border-radius:4px;background:#000;width:100%;height:550px;overflow:hidden" width="100%"></iframe></div>
-<!-- END DX --><br />
-<span style="color:#00d4ff; font-size:22px"><strong>&bull; REAL-TIME SOLAR-TERRESTRIAL DATA</strong></span>
+// ===== COLOR UTILITIES =====
+function hexToRgb(hex) {
+  var r = parseInt(hex.slice(1,3),16);
+  var g = parseInt(hex.slice(3,5),16);
+  var b = parseInt(hex.slice(5,7),16);
+  return [r,g,b];
+}
 
-<!-- OPENHAMCLOCK.COM BADGES -->
-<p style="color:#f4f4f4"><span style="color:#00d4ff; font-size:22px">Live&nbsp;<strong><span style="background-color:#ffff33; color:#000000; padding:0 2px">REAL-TIME</span></strong>&nbsp;Solar-Terrestrial MF/HF/VHF/UHF Band Propagation Conditions, including Solar (171 Angstroms) and Lunar Phase imaging, Solar Flux Index (SFI), Sunspot Number (SSN), Planetary K-index (Kp), Daily Amplitude Index (A), and Solar X-ray Flux (X-ray) from </span><span style="font-size:22px"><strong><a href="https://openhamclock.com/api/badge/solar.png?theme=blue&amp;variant=compact&amp;wl=0171&amp;fields=sfi%2Cssn%2Ckp%2Ca%2Ck%2Cxray%2Cbands%2Cupdated%2Ctrend&amp;sun=left&amp;moon=right" target="_top"><span style="color:#3498db">https://openhamclock.com</span></a></strong></span></p>
+function rgbToHex(r,g,b) {
+  return '#'+[r,g,b].map(function(c){
+    var hex = Math.max(0,Math.min(255,Math.round(c))).toString(16);
+    return hex.length===1?'0'+hex:hex;
+  }).join('');
+}
 
-<div class="qrz-center-wrapper" style="color:#f4f4f4">
-  <p>
-    <a href="https://openhamclock.com/api/badge/solar.png?theme=blue&amp;variant=compact&amp;wl=0171&amp;fields=sfi%2Cssn%2Ckp%2Ca%2Ck%2Cxray%2Cbands%2Cupdated%2Ctrend&amp;sun=left&amp;moon=right" target="_top" title="Current Propagation from https://openhamclock.com"><img class="qrz-responsive-asset" src="https://openhamclock.com/api/badge/solar.png?theme=blue&amp;variant=compact&amp;wl=0171&amp;fields=sfi%2Cssn%2Ckp%2Ca%2Ck%2Cxray%2Cbands%2Cupdated%2Ctrend&amp;sun=left&amp;moon=right" style="border-radius:4px; border:2px solid #0066cc; height:257px; width:800px" alt="Real-time solar-terrestrial propagation conditions including solar EUV 171A imagery and moon phase" /></a>
-  </p>
-</div>
+function lerpColor(hexA, hexB, t) {
+  var a = hexToRgb(hexA), b = hexToRgb(hexB);
+  return rgbToHex(a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t);
+}
 
-<!-- HAMSQL.COM/BADGES -->
-<p style="color:#f4f4f4"><span style="color:#00d4ff; font-size:22px">Live&nbsp;<strong><span style="background-color:#ffff33; color:#000000; padding:0 2px">REAL-TIME</span></strong>&nbsp;Solar-Terrestrial Band Conditions, View of Earth from the Moon &amp; Grayline Monitoring, Auroral/EME Propagation, Geomagnetic flux &amp; MUF data from </span><span style="font-size:22px"><strong><a href="https://hamqsl.com" target="_top"><span style="color:#3498db">https://hamqsl.com</span></a></strong></span><span style="color:#00d4ff; font-size:22px"> &amp; </span><span style="font-size:22px"><strong><a href="http://n0nbh.com" target="_top"><span style="color:#3498db">http://n0nbh.com</span></a></strong></span><span style="color:#00d4ff; font-size:22px"> &amp; used with permission (C) Paul Herrman:</span></p>
+function getLogogramColor(rng, fuzziness) {
+  var t = rng();
+  var stops = [0, 0.15, 0.3, 0.5, 0.7, 0.85, 1.0];
+  var minC = hexToRgb(CONFIG.LOGO_MIN_COLOR);
+  var maxC = hexToRgb(CONFIG.LOGO_MAX_COLOR);
+  var variation = CONFIG.COLOR_VARIATION;
+  for (var i = 0; i < stops.length - 1; i++) {
+    if (t >= stops[i] && t <= stops[i+1]) {
+      var localT = (t - stops[i]) / (stops[i+1] - stops[i]);
+      localT += (rng() - 0.5) * fuzziness * 0.3;
+      localT = Math.max(0, Math.min(1, localT));
+      return rgbToHex(
+        minC[0]+(maxC[0]-minC[0])*localT + (rng()-0.5)*variation*30,
+        minC[1]+(maxC[1]-minC[1])*localT + (rng()-0.5)*variation*30,
+        minC[2]+(maxC[2]-minC[2])*localT + (rng()-0.5)*variation*30
+      );
+    }
+  }
+  return rgbToHex(minC[0]+(maxC[0]-minC[0])*t, minC[1]+(maxC[1]-minC[1])*t, minC[2]+(maxC[2]-minC[2])*t);
+}
 
-<div class="qrz-center-wrapper" style="color:#f4f4f4">
-<p><a href="https://hamqsl.com/solar101vhf.php" target="_top" title="Current Propagation from https://hamqsl.com/solar.html"><img class="qrz-responsive-asset" src="https://hamqsl.com/solar101vhf.php" style="border-radius:4px; border:2px solid #ffcc00; height:257px; width:800px" /></a></p>
+// ===== CANVAS SETUP =====
+var canvas = document.getElementById('logogramCanvas');
+var ctx = canvas.getContext('2d');
+var W, H, cx, cy;
 
-<p><a href="https://hamqsl.com/moonglobe.php" target="_top" title="Current Propagation from https://hamqsl.com/solar.html"><img class="qrz-responsive-asset" src="https://hamqsl.com/moonglobe.php" style="border-radius:4px; border:2px solid #ffcc00; height:485px; width:800px" /></a></p>
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  cx = W / 2;
+  cy = H / 2;
+}
+window.addEventListener('resize', resize);
+resize();
 
-<p><a href="https://hamqsl.com/solarmuf.php" target="_top" title="Click to add Solar-Terrestrial Data to your website!"><img class="qrz-responsive-asset" src="https://hamqsl.com/solarmuf.php" style="border-radius:4px; border:2px solid #ffcc00; height:400px; width:800px" /></a></p>
-</div>
-<br />
-<span style="color:#00d4ff; font-size:22px"><strong>&bull; LIVE SENSOR FEED: GOES-19 SATELLITE IMAGERY NETWORK</strong></span>
+</script>
+</body>
+</html>
+<script>
+// ===== FLUID DYNAMICS — STABLE FLUIDS PARTICLE ADVECTION =====
+var GRID = 64;
+var gridW, gridH;
+var u, v, uPrev, vPrev, pressure;
 
-<p><span style="font-size:22px"><span style="color:#ffffff">(SL9)&nbsp;</span></span><span style="color:#00d4ff; font-size:22px">Live&nbsp;<strong><span style="background-color:#ffff33; color:#000000; padding:0 2px">REAL-TIME</span></strong> (~10 minute delay) Ultraviolet Coronal Image (bright areas generally favorable for terrestrial, </span><span style="font-size:22px"><span style="color:#00d4ff">conventional extra-Earth/system &amp;&nbsp;</span></span><span style="color:#00d4ff; font-size:22px">subspace radio wave propagation)&nbsp;Image Feed from GOES-19 Weather Satellite/SUVI Composite 195 Angstroms via </span><span style="font-size:22px"><strong><a href="https://noaa.gov" target="_top"><span style="color:#3498db">NASA/NOAA Space Weather</span></a><span style="color:#00d4ff">:</span></strong></span></p>
+function fluidInit() {
+  gridW = Math.ceil(W / GRID) + 2;
+  gridH = Math.ceil(H / GRID) + 2;
+  var size = gridW * gridH;
+  u = new Float32Array(size);
+  v = new Float32Array(size);
+  uPrev = new Float32Array(size);
+  vPrev = new Float32Array(size);
+  pressure = new Float32Array(size);
+}
+fluidInit();
+window.addEventListener('resize', fluidInit);
 
-<div class="qrz-center-wrapper" style="color:#f4f4f4"><a href="https://services.swpc.noaa.gov/images/animations/suvi/primary/195/latest.png"><img alt="Solar Ultraviolet Image 195 Å" class="qrz-responsive-asset" src="https://services.swpc.noaa.gov/images/animations/suvi/primary/195/latest.png" style="border-radius:4px; border:2px solid #0066cc; width:800px" /></a></div>
-<br />
-<span style="font-size:22px"><span style="color:#ffffff">(SL9)&nbsp;</span></span><span style="color:#00d4ff; font-size:22px">Live&nbsp;<strong><span style="background-color:#ffff33; color:#000000; padding:0 2px">REAL-TIME</span></strong>&nbsp;(~10 minute delay) Solar Flare (bright areas generally unfavorable for terrestrial, conventional extra-Earth/system and subspace radio wave propagation)&nbsp;Image Feed from GOES-19 Weather Satellite SUVI/Composite 131 Angstroms via </span><span style="font-size:22px"><strong><a href="https://noaa.gov" target="_top"><span style="color:#3498db">NASA/NOAA Space Weather</span></a><span style="color:#00d4ff">:</span></strong></span><br />
-<br />
-<span style="color:#f4f4f4"><a href="https://services.swpc.noaa.gov/images/animations/suvi/primary/131/latest.png"><img alt="Solar Ultraviolet Image 131 Angstroms" class="qrz-responsive-asset" src="https://services.swpc.noaa.gov/images/animations/suvi/primary/131/latest.png" style="border-radius:4px; border:2px solid #0066cc; height:800px; width:800px" /></a></span><br />
-<br />
-<strong><span style="color:#00d4ff; font-size:22px">&bull; LIVE DIAGNOSTIC LOG: SOLAR DEMON FLARE DETECTION</span></strong>
+function IX(i, j) { return i + j * gridW; }
 
-<p style="text-align:justify"><span style="color:#00d4ff; font-size:22px">Live&nbsp;<strong><span style="background-color:#ffff33; color:#000000; padding:0 2px">REAL-TIME</span></strong>&nbsp;Solar Demon Flare Detection Feed &bull; Courtesy of the Royal Observatory of Belgium per the </span><span style="font-size:22px"><strong><a href="https://www.sidc.be" target="_top"><span style="color:#3498db">Terms of Use</span></a><span style="color:#00d4ff">:</span></strong></span></p>
+function fluidAddForce(x, y, fx, fy, radius) {
+  var gi = Math.floor(x / GRID);
+  var gj = Math.floor(y / GRID);
+  var r = Math.ceil(radius / GRID);
+  for (var j = -r; j <= r; j++) {
+    for (var i = -r; i <= r; i++) {
+      var ni = gi + i, nj = gj + j;
+      if (ni >= 1 && ni < gridW-1 && nj >= 1 && nj < gridH-1) {
+        var dist = Math.sqrt(i*i + j*j);
+        if (dist <= r) {
+          var w = 1 - dist / r;
+          u[IX(ni,nj)] += fx * w;
+          v[IX(ni,nj)] += fy * w;
+        }
+      }
+    }
+  }
+}
 
-<div class="qrz-center-wrapper" style="color:#f4f4f4">
-<div style="max-width:100%; padding:0; width:100%"><iframe class="terminal-feed" frameborder="0" src="https://sidc.be/solardemon/flares.php?science=0" style="background-color:#ffffff; display:block; margin:0 auto; width:100%; max-width:100%; border:none;"></iframe></div>
-</div>
-<br />
-<br />
-<span style="color:#f4f4f4; font-size:22px"><strong><span style="color:#00d4ff">&bull; LIVE TELEMETRY, FORECASTS &amp; PROJECTED FUTURE MODELING: CME VECTOR, AURORAL FORECASTS &amp; SPACE WEATHER</span></strong></span>
+function fluidProject() {
+  var h = 1.0 / Math.max(gridW, gridH);
+  var size = gridW * gridH;
+  pressure.fill(0);
+  for (var k = 0; k < 16; k++) {
+    for (var j = 1; j < gridH-1; j++) {
+      for (var i = 1; i < gridW-1; i++) {
+        var div = -0.5 * h * (
+          u[IX(i+1,j)] - u[IX(i-1,j)] +
+          v[IX(i,j+1)] - v[IX(i,j-1)]
+        );
+        pressure[IX(i,j)] = (div +
+          pressure[IX(i-1,j)] + pressure[IX(i+1,j)] +
+          pressure[IX(i,j-1)] + pressure[IX(i,j+1)]
+        ) * 0.25;
+      }
+    }
+  }
+  for (var j = 1; j < gridH-1; j++) {
+    for (var i = 1; i < gridW-1; i++) {
+      u[IX(i,j)] -= 0.5 * (pressure[IX(i+1,j)] - pressure[IX(i-1,j)]) / h;
+      v[IX(i,j)] -= 0.5 * (pressure[IX(i,j+1)] - pressure[IX(i,j-1)]) / h;
+    }
+  }
+}
 
-<p><span style="font-size:22px"><span style="color:#ffffff">(SL9)&nbsp;</span></span><span style="color:#f4f4f4; font-size:22px"><span style="color:#00d4ff">Live</span>&nbsp;</span><span style="color:#00d4ff; font-size:22px"><strong><span style="background-color:#ffff33; color:#000000; padding:0 2px">REAL-TIME</span></strong></span><span style="color:#f4f4f4; font-size:22px">&nbsp;<span style="color:#00d4ff">(~10 minute delay) Coronal Mass Ejections (generally favorable for terrestrial &amp;&nbsp;subspace radio wave propagation) Image Feed from GOES-19 Weather Satellite from&nbsp;</span><span style="font-size:22px"><a href="https://noaa.gov" target="_top"><span style="color:#3498db">NASA/NOAA Space Weather</span></a><span style="color:#00d4ff"><strong>:</strong></span></span></span></p>
+function fluidAdvect(field, fieldPrev, dt) {
+  var dt0 = dt * Math.max(gridW, gridH);
+  for (var j = 1; j < gridH-1; j++) {
+    for (var i = 1; i < gridW-1; i++) {
+      var x = i - dt0 * field[IX(i,j)];
+      var y = j - dt0 * field[IX(i,j)];
+      x = Math.max(0.5, Math.min(gridW - 1.5, x));
+      y = Math.max(0.5, Math.min(gridH - 1.5, y));
+      var i0 = Math.floor(x), i1 = i0 + 1;
+      var j0 = Math.floor(y), j1 = j0 + 1;
+      var s1 = x - i0, s0 = 1 - s1;
+      var t1 = y - j0, t0 = 1 - t1;
+      field[IX(i,j)] = s0*(t0*fieldPrev[IX(i0,j0)]+t1*fieldPrev[IX(i0,j1)]) +
+                        s1*(t0*fieldPrev[IX(i1,j0)]+t1*fieldPrev[IX(i1,j1)]);
+    }
+  }
+}
 
-<div class="qrz-center-wrapper" style="color:#f4f4f4"><a href="https://services.swpc.noaa.gov/images/animations/ccor1/latest.jpg"><img alt="Current" class="qrz-responsive-asset" src="https://services.swpc.noaa.gov/images/animations/ccor1/latest.jpg" style="border-radius:4px; border:none; height:801px; width:800px" /></a></div>
-&nbsp;
+function fluidDiffuse(field, fieldPrev, diff, dt) {
+  var a = dt * diff * Math.max(gridW, gridH) * Math.max(gridW, gridH);
+  for (var k = 0; k < 4; k++) {
+    for (var j = 1; j < gridH-1; j++) {
+      for (var i = 1; i < gridW-1; i++) {
+        field[IX(i,j)] = (fieldPrev[IX(i,j)] +
+          a * (field[IX(i-1,j)] + field[IX(i+1,j)] +
+               field[IX(i,j-1)] + field[IX(i,j+1)])) / (1 + 4*a);
+      }
+    }
+  }
+}
 
-<div class="qrz-center-wrapper" style="color:#f4f4f4"><span style="font-size:22px"><span style="color:#ffffff">(SL9)</span><span style="color:#00d4ff"> Live&nbsp;</span><strong><span style="background-color:#ffff33; color:#000000; padding:0 2px">REAL-TIME</span> </strong> <span style="color:#00d4ff"> Auroral Forecast (may favorably impact terrestrial, conventional extra-Earth/system&nbsp;&amp; subspace radio wave&nbsp;propagation) from</span><span style="color:#f4f4f4">&nbsp;</span><a href="https://noaa.gov" target="_top"><span style="color:#3498db">NASA/NOAA Space Weather Prediction Center</span></a><span style="color:#00d4ff"><strong>:</strong></span></span><br />
-&nbsp;</div>
+function fluidStep(dt) {
+  var tmp;
+  tmp = u; uPrev = tmp;
+  tmp = v; vPrev = tmp;
+  fluidDiffuse(u, uPrev, 0.0001, dt);
+  fluidAdvect(u, uPrev, dt);
+  fluidProject();
+  fluidDiffuse(v, vPrev, 0.0001, dt);
+  fluidAdvect(v, vPrev, dt);
+  fluidProject();
+}
 
-<div class="qrz-center-wrapper" style="color:#f4f4f4">
-<div style="background-color:#000000; border-radius:4px; border:none; display:inline-block; margin-bottom:10px; padding:4px"><a href="https://services.swpc.noaa.gov/experimental/images/aurora_dashboard/tonights_static_viewline_forecast.png"><img alt="Aurora Tonight" class="qrz-responsive-asset" src="https://services.swpc.noaa.gov/experimental/images/aurora_dashboard/tonights_static_viewline_forecast.png" style="border-radius:2px; height:445px; width:365px" /></a></div>
+// ===== INK PARTICLE SYSTEM =====
+var particles = [];
 
-<div style="background-color:#000000; border-radius:4px; border:none; display:inline-block; margin-bottom:10px; padding:4px"><a href="https://services.swpc.noaa.gov/experimental/images/aurora_dashboard/tomorrow_nights_static_viewline_forecast.png"><img alt="Aurora Tomorrow" class="qrz-responsive-asset" src="https://services.swpc.noaa.gov/experimental/images/aurora_dashboard/tomorrow_nights_static_viewline_forecast.png" style="border-radius:2px; height:445px; width:365px" /></a></div>
-</div>
+function createParticle(x, y, vx, vy, color, life, size) {
+  return { x:x, y:y, vx:vx, vy:vy, color:color, life:life, maxLife:life, size:size, alpha:1 };
+}
 
-<p><span style="font-size:22px"><span style="color:#00d4ff">Live&nbsp;</span><strong><span style="background-color:#ffff33; color:#000000; padding:0 2px">REAL-TIME</span> </strong> <span style="color:#00d4ff">Space Weather Overview from&nbsp;</span><a href="https://noaa.gov" target="_top"><span style="color:#3498db">NASA/NOAA Space Weather</span></a><span style="color:#00d4ff"><strong>:</strong></span></span></p>
+function addInkSources(cx, cy, radius, rng, tendrilCount, pointComplexity, wispiness, fuzziness, hasGap, gapAngle) {
+  particles = [];
 
-<div class="qrz-center-wrapper" style="color:#f4f4f4"><a href="https://services.swpc.noaa.gov/images/swx-overview-small.gif"><img class="qrz-responsive-asset" src="https://services.swpc.noaa.gov/images/swx-overview-small.gif" style="height:813px; width:800px" /></a></div>
+  // Ring particles — main circular structure
+  var ringPoints = pointComplexity * 2;
+  for (var i = 0; i < ringPoints; i++) {
+    var angle = (i / ringPoints) * Math.PI * 2;
+    if (hasGap) {
+      var gapSize = 0.1 + rng() * 0.05;
+      var ga = gapAngle;
+      var diff = Math.abs(((angle - ga + Math.PI) % (Math.PI*2)) - Math.PI);
+      var gapDiff = Math.abs(((ga - ga + Math.PI) % (Math.PI*2)) - Math.PI);
+      if (diff < gapSize) continue;
+    }
+    var r = radius * (0.85 + rng() * 0.3);
+    var px = cx + Math.cos(angle) * r;
+    var py = cy + Math.sin(angle) * r;
+    var color = getLogogramColor(rng, fuzziness);
+    var size = 4 + rng() * 12 + fuzziness * 15;
+    var life = 3.0 + rng() * 2.0;
+    var tx = -Math.sin(angle) * (0.3 + rng() * 0.5);
+    var ty = Math.cos(angle) * (0.3 + rng() * 0.5);
+    particles.push(createParticle(px, py, tx, ty, color, life, size));
+  }
 
-<p style="color:#f4f4f4"><br />
-<span style="font-size:22px"><strong><span style="color:#00d4ff">&bull; ATMOSPHERIC ABSORPTION: D-REGION PREDICTION GRID (D-RAP)</span> </strong> </span><br />
-<span style="font-size:22px"><span style="color:#00d4ff">Live&nbsp;</span><strong><span style="background-color:#ffff33; color:#000000; padding:0 2px">REAL-TIME</span> </strong> <span style="color:#00d4ff">Ionosphere D Region Absorption Forecasting &amp; Prediction from</span>&nbsp;<a href="https://noaa.gov" target="_top"><span style="color:#3498db">NASA/NOAA Space Weather</span></a><span style="color:#f1c40f">: </span></span></p>
+  // Tendril particles — branching tendrils from ring
+  for (var t = 0; t < tendrilCount; t++) {
+    var tAngle = (t / tendrilCount) * Math.PI * 2;
+    if (hasGap) {
+      var gapSize = 0.12;
+      var ga = gapAngle;
+      var diff = Math.abs(((tAngle - ga + Math.PI) % (Math.PI*2)) - Math.PI);
+      if (diff < gapSize) continue;
+    }
+    var baseR = radius * (0.9 + rng() * 0.25);
+    var bx = cx + Math.cos(tAngle) * baseR;
+    var by = cy + Math.sin(tAngle) * baseR;
+    var tendrilLen = 30 + rng() * 80 + wispiness * 100;
+    var segments = 4 + Math.floor(rng() * 6);
+    var segLen = tendrilLen / segments;
+    var curX = bx, curY = by;
+    var curAngle = tAngle + (rng() - 0.5) * 0.8;
+    for (var s = 0; s < segments; s++) {
+      var color = getLogogramColor(rng, fuzziness);
+      var size = (3 + rng() * 8) * (1 - s / segments) * (0.5 + wispiness);
+      var life = 2.5 + rng() * 2.5;
+      var dirX = Math.cos(curAngle) * segLen * (0.5 + rng() * 0.5);
+      var dirY = Math.sin(curAngle) * segLen * (0.5 + rng() * 0.5);
+      particles.push(createParticle(curX, curY, dirX*0.1, dirY*0.1, color, life, size));
+      curX += dirX;
+      curY += dirY;
+      curAngle += (rng() - 0.5) * 1.2 * (1 + wispiness);
+    }
+  }
 
-<div class="qrz-center-wrapper" style="color:#f4f4f4"><a href="https://services.swpc.noaa.gov/images/animations/d-rap/global/latest.png"><img class="qrz-responsive-asset" src="https://services.swpc.noaa.gov/images/animations/d-rap/global/latest.png" style="border-radius:4px; border:2px solid #ff3333; height:447px; width:800px" title="D-Region Absorption Prediction (D-RAP) Grid" /></a></div>
-</div>
+  // Internal wisps — inner structure
+  var wispCount = Math.floor(8 + rng() * 16 * (1 + wispiness));
+  for (var w = 0; w < wispCount; w++) {
+    var wAngle = rng() * Math.PI * 2;
+    var wR = rng() * radius * 0.7;
+    var wx = cx + Math.cos(wAngle) * wR;
+    var wy = cy + Math.sin(wAngle) * wR;
+    var color = getLogogramColor(rng, fuzziness);
+    var size = 2 + rng() * 6 * (1 - wispiness * 0.5);
+    var life = 2 + rng() * 3;
+    var vx = (rng() - 0.5) * 0.5;
+    var vy = (rng() - 0.5) * 0.5;
+    particles.push(createParticle(wx, wy, vx, vy, color, life, size));
+  }
 
-<p>&nbsp;</p>
+  // Vapor/mist particles
+  var vaporCount = Math.floor(CONFIG.VAPOR_INTENSITY * 200);
+  for (var vp = 0; vp < vaporCount; vp++) {
+    var vAngle = rng() * Math.PI * 2;
+    var vR = radius * (0.5 + rng() * 1.5);
+    var vx2 = cx + Math.cos(vAngle) * vR;
+    var vy2 = cy + Math.sin(vAngle) * vR;
+    var vSize = 10 + rng() * 40;
+    var vLife = 3 + rng() * 4;
+    particles.push(createParticle(vx2, vy2, (rng()-0.5)*0.1, (rng()-0.5)*0.1,
+      '#444444', vLife, vSize));
+  }
+}
 
-<table border="1" cellpadding="0" cellspacing="0" style="background-color:#0b0c10; border-radius:12px; border:3px solid #a855f7; box-shadow:0 0 12px rgba(168,85,247,0.6),0 0 28px rgba(168,85,247,0.3),inset 0 0 8px rgba(168,85,247,0.15); color:#a855f7; margin-top:20px; width:100%">
-	<tbody>
-		<tr><!-- ASTROCARTOGRAPHY DIVISION -->
-			<td style="padding:25px">
-			<h2 style="margin-left:0; margin-right:0; text-align:left"><strong><span style="font-size:28px"><span style="color:#a855f7">&bull; Astrocartography Division</span></span></strong></h2>
+// ===== LOGOGRAM GENERATION =====
+function generateLogogram(seed, complexity) {
+  var rng = mulberry32(seed);
+  var tendrilCount = CONFIG.TENDRIL_COUNT + Math.floor(rng() * 8);
+  var pointComplexity = CONFIG.POINT_COMPLEXITY + Math.floor(rng() * 6);
+  var hasGap = rng() < CONFIG.GAP_RATIO;
+  var gapAngle = rng() * Math.PI * 2;
+  var radius = Math.min(W, H) * (0.15 + rng() * 0.12);
+  return {
+    cx: cx + (rng() - 0.5) * W * 0.15,
+    cy: cy + (rng() - 0.5) * H * 0.15,
+    radius: radius,
+    rng: rng,
+    tendrilCount: tendrilCount,
+    pointComplexity: pointComplexity,
+    hasGap: hasGap,
+    gapAngle: gapAngle,
+    complexity: complexity
+  };
+}
+</script>
+<script>
+// ===== RENDERING =====
+function renderLogogram(logogram, formationProgress, displayAlpha) {
+  var p = Math.min(1, Math.max(0, formationProgress));
+  var alpha = displayAlpha;
+  ctx.fillStyle = CONFIG.BACKGROUND_COLOR;
+  ctx.fillRect(0, 0, W, H);
+  var hazeAlpha = 0.03 + CONFIG.VAPOR_INTENSITY * 0.04;
+  ctx.fillStyle = 'rgba(80,80,80,' + hazeAlpha + ')';
+  ctx.fillRect(0, 0, W, H);
 
-			<p style="color:#a855f7; font-size:22px; line-height:1.6; margin-bottom:25px; opacity:0.95; text-align:left">Live <strong><span style="background-color:#ffff33; color:#000000; font-size:22px; padding:0 2px">REAL-TIME</span></strong>&nbsp;stellar/sector contacts tracking &amp; monitoring:</p>
+  var scale = p * p * (3 - 2 * p);
+  var currentRadius = logogram.radius * scale;
+  ctx.save();
+  ctx.translate(logogram.cx, logogram.cy);
+  ctx.globalCompositeOperation = 'source-over';
 
-			<div style="background-color:#12141c; border-radius:8px; border:2px solid #a855f7; padding:18px">
-			<p style="color:#a855f7; font-size:22px; font-weight:bold; margin-bottom:15px; text-align:center">EARTH ORBITAL TELEMETRY ARRAYS</p>
+  // Vapor layer first
+  for (var i = 0; i < particles.length; i++) {
+    var pt = particles[i];
+    var ptScale = scale;
+    var px = (pt.x - logogram.cx) * ptScale;
+    var py = (pt.y - logogram.cy) * ptScale;
+    var lifeRatio = pt.life / pt.maxLife;
+    var fade = Math.min(1, (1 - lifeRatio) * 3) * Math.min(1, lifeRatio * 2);
+    var particleAlpha = fade * alpha * 0.15;
+    var isVapor = pt.size > 15 && pt.life > 5;
+    if (isVapor) particleAlpha *= CONFIG.VAPOR_INTENSITY * 0.5;
+    if (particleAlpha > 0.005) {
+      var grad = ctx.createRadialGradient(px, py, 0, px, py, pt.size * ptScale);
+      grad.addColorStop(0, pt.color + Math.floor(particleAlpha * 255).toString(16).padStart(2,'0'));
+      grad.addColorStop(1, pt.color + '00');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(px, py, pt.size * ptScale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
 
-<div class="qrz-center-wrapper" style="margin-top:15px; text-align:center"><a class="lcars-btn" href="https://openhamclock.com" style="display:inline-block; background-color:#a855f7 !important; color:#ffffff !important; animation:clickFlash 0.8s infinite alternate; -webkit-backface-visibility:hidden; -webkit-transform:translateZ(0)" target="_top">[ <strong>CLICK HERE</strong> FOR OPEN REAL-TIME EARTH TERMINAL (CONFIG&nbsp;REQ.) ]</a> <a class="lcars-btn" href="https://amsat.org" style="display:inline-block; margin-top:10px; background-color:#a855f7 !important; color:#ffffff !important; animation:clickFlash 0.8s infinite alternate; -webkit-backface-visibility:hidden; -webkit-transform:translateZ(0)" target="_top">[ <strong>CLICK HERE</strong> FOR ORBITAL SCANNER: AMSAT LINK (SIGN-UP REQ.) ]</a></div>
-                        </div> 
-			<p style="color:#a855f7"><br />
+  // Ink layer on top
+  ctx.globalCompositeOperation = 'source-over';
+  for (var i = 0; i < particles.length; i++) {
+    var pt = particles[i];
+    var ptScale = scale;
+    var px = (pt.x - logogram.cx) * ptScale;
+    var py = (pt.y - logogram.cy) * ptScale;
+    var lifeRatio = pt.life / pt.maxLife;
+    var fade = Math.min(1, (1 - lifeRatio) * 3) * Math.min(1, lifeRatio * 2);
+    var isVapor = pt.size > 15 && pt.life > 5;
+    if (isVapor) continue;
+    var particleAlpha = fade * alpha * (0.4 + (1 - pt.size/30) * 0.6);
+    if (particleAlpha > 0.01) {
+      var grad = ctx.createRadialGradient(px, py, 0, px, py, pt.size * ptScale);
+      grad.addColorStop(0, pt.color + Math.floor(Math.min(255, particleAlpha * 255)).toString(16).padStart(2,'0'));
+      grad.addColorStop(0.6, pt.color + Math.floor(Math.min(255, particleAlpha * 128)).toString(16).padStart(2,'0'));
+      grad.addColorStop(1, pt.color + '00');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(px, py, pt.size * ptScale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
 
-			<span style="color:#a855f7; font-size:22px">Live&nbsp;<strong><span style="background-color:#ffff33; color:#000000; padding:0 2px">REAL-TIME</span></strong>&nbsp;Sol Solar System Relative Planetary Orbital Positions from </span><span style="color:#a855f7; font-size:22px"><strong><a href="https://hamqsl.com" target="_top"><span style="color:#a855f7">https://hamqsl.com</span></a></strong></span><span style="color:#a855f7; font-size:22px"> &amp; </span><span style="color:#a855f7; font-size:22px"><strong><a href="http://n0nbh.com" target="_top"><span style="color:#a855f7">http://n0nbh.com</span></a></strong></span><span style="color:#a855f7; font-size:22px"> &amp; used with permission (C) Paul Herrman:</span></p>
-			<a href="https://www.hamqsl.com/solarsystem.php"><img src="https://www.hamqsl.com/solarsystem.php" style="height:485px; width:800px" /></a></td>
-		</tr>
-	</tbody>
-</table>
+// ===== STATE MACHINE =====
+var STATE = {
+  IDLE: 0,
+  FORMING: 1,
+  DISPLAYING: 2,
+  TRANSLATING: 3,
+  COUNTDOWN: 4
+};
 
-<p>&nbsp;</p>
-<!-- OPS DIV / COMMS DEPT -->
+var currentState = STATE.IDLE;
+var stateStartTime = 0;
+var currentLogogram = null;
+var animFrameId = null;
+var translationActive = false;
+var translationSeed = 0;
 
-<div style="background-color:#12141c; border-radius:8px; border:3px solid #00ff66; box-shadow:0 0 15px rgba(0, 255, 102, 0.4); color:#f4f4f4; margin-bottom:25px; padding:15px; text-align:left">
-<p style="color:#00ff66 !important; font-size:14px; font-weight:bold; letter-spacing:1px; margin-bottom:12px; margin-top:0; text-shadow:0 0 8px rgba(0, 255, 102, 0.4)">&nbsp;</p>
+// ===== UI ELEMENTS =====
+var promptEl = document.getElementById('prompt');
+var countdownEl = document.getElementById('countdown');
+var translationPanel = document.getElementById('translationPanel');
+var textInput = document.getElementById('textInput');
+var translateBtn = document.getElementById('translateBtn');
+var settingsToggle = document.getElementById('settingsToggle');
+var settingsPanel = document.getElementById('settingsPanel');
+var settingsClose = document.getElementById('settingsClose');
 
-<h2><strong><span style="font-size:28px"><span style="color:#00ff66">&bull; Operations Division / Communications Department</span></span></strong></h2>
-<br />
-<span style="color:#00ff66; font-size:22px">Confirmed, Scrubbed and Sanitized Localized Terrestrial Contacts (as of 2026-11-08):</span><br />
-&nbsp;
-<div class="qrz-center-wrapper">
-<div style="background-color:#000000; border-radius:4px; display:inline-block; padding:4px"><img alt="Contacts Map" class="qrz-responsive-asset" src="/hampages/k2vg/RegattsQSOs8.jpg" style="height:397px; width:800px" /></div>
-</div>
+// ===== SLIDER BINDINGS =====
+var sliderMap = {
+  pForm: ['FORMATION_DURATION', 'vForm', function(v){ return parseFloat(v).toFixed(1); }],
+  pDisp: ['DISPLAY_DURATION', 'vDisp', function(v){ return parseFloat(v).toFixed(1); }],
+  pGap: ['GAP_RATIO', 'vGap', function(v){ return parseInt(v); }],
+  pVapor: ['VAPOR_INTENSITY', 'vVapor', function(v){ return (parseInt(v)/100).toFixed(2); }],
+  pWisp: ['WISPINESS', 'vWisp', function(v){ return (parseInt(v)/100).toFixed(2); }],
+  pFuzz: ['FUZZINESS', 'vFuzz', function(v){ return (parseInt(v)/100).toFixed(2); }],
+  pColor: ['COLOR_VARIATION', 'vColor', function(v){ return (parseInt(v)/100).toFixed(2); }],
+  pTendril: ['TENDRIL_COUNT', 'vTendril', function(v){ return parseInt(v); }],
+  pPoint: ['POINT_COMPLEXITY', 'vPoint', function(v){ return parseInt(v); }]
+};
 
-<div style="background-color:#12141c; border-radius:8px; color:#f4f4f4; padding:15px; text-align:left">
-<p style="color:#00ff66 !important; font-size:14px; font-weight:bold; letter-spacing:1px; margin-bottom:12px; margin-top:0; text-shadow:0 0 8px rgba(0, 255, 102, 0.4)"><br />
-<span style="font-size:22px">&bull; LOG TELEMETRY: ACTIVE TERRESTRIAL&nbsp;HAILS<br />
-<br />
-Past Terrestrial Hails and Contacts</span></p>
+for (var key in sliderMap) {
+  (function(k) {
+    var el = document.getElementById(k);
+    var valEl = document.getElementById(sliderMap[k][1]);
+    if (el) {
+      el.addEventListener('input', function() {
+        CONFIG[this.id] = parseFloat(this.value);
+        valEl.textContent = sliderMap[this.id][2](this.value);
+        // Fix gap ratio: slider 0-40 needs to map to 0.00-0.40
+        if (this.id === 'pGap') {
+          CONFIG.GAP_RATIO = parseInt(this.value) / 100;
+        }
+      });
+    }
+  })(key);
+}
 
-<p style="color:#e0e0e0 !important; font-size:13px; line-height:1.5; margin-bottom:15px"><span style="font-size:22px"><span style="color:#ffffff">(SP) </span><span style="color:#00ff66">Live </span><strong><span style="background-color:#ffff33; color:#000000; padding:0 2px">REAL-TIME</span></strong><span style="color:#00ff66">&nbsp;chronological streaming engine synchronized via the primary UFP/Starfleet logbook database server at Starfleet Headquarters in </span><strong><span style="color:#9b59b6">San Francisco, California </span></strong><span style="color:#00ff66">(but heavily disguised from appearing as such):</span></span></p>
+document.getElementById('pEnableTrans').addEventListener('change', function() {
+  CONFIG.ENABLE_TRANSLATION_MODULE = this.checked;
+});
+document.getElementById('pAutoReturn').addEventListener('change', function() {
+  CONFIG.AUTO_RETURN_TO_QRZ = this.checked;
+});
 
-<div style="background-color:#ffffff; border-radius:6px; margin-bottom:0; margin-left:auto; margin-right:auto; margin-top:0; max-width:800px; overflow:hidden; text-align:center"><iframe class="logbook-feed" frameborder="0" scrolling="yes" src="https://logbook.qrz.com/lbstat/K2VG/" style="display: block; margin: 0 auto;"></iframe></div>
-</div>
-</div>
+settingsToggle.addEventListener('click', function() {
+  settingsPanel.classList.toggle('open');
+});
+settingsClose.addEventListener('click', function() {
+  settingsPanel.classList.remove('open');
+});
 
-<div style="height:25px">&nbsp;</div>
+// ===== PROMPT / TRANSLATION FLOW =====
+var escapeTimeout = null;
 
-<!-- OPS DIV / ENG DEPT -->
+promptEl.addEventListener('click', function() {
+  if (currentState === STATE.IDLE) {
+    startIdleCycle();
+  }
+});
 
-<div style="background-color:#15181f; border-radius:8px; border:3px solid #ff3333; box-shadow:0 0 12px rgba(255,51,51,0.5),0 0 28px rgba(255,51,51,0.2); color:#f4f4f4; margin-bottom:0px; margin-top:20px; padding:20px">
-<div style="height:25px">&nbsp;</div>
+function startIdleCycle() {
+  if (currentState === STATE.TRANSLATING) {
+    abortTranslation();
+  }
+  if (CONFIG.ENABLE_TRANSLATION_MODULE) {
+    translationPanel.classList.add('active');
+    textInput.value = '';
+    textInput.focus();
+  } else {
+    beginFormationPhase();
+  }
+}
 
-<h2><strong><span style="font-size:28px"><span style="color:#ff4444 !important">&bull; Operations Division / Engineering Department</span></span></strong></h2>
+function abortTranslation() {
+  translationPanel.classList.remove('active');
+  translationActive = false;
+  currentState = STATE.IDLE;
+  if (escapeTimeout) { clearTimeout(escapeTimeout); escapeTimeout = null; }
+  ctx.fillStyle = CONFIG.BACKGROUND_COLOR;
+  ctx.fillRect(0, 0, W, H);
+  promptEl.classList.remove('visible');
+}
 
-<div style="background-color:#15181f; border-radius:8px; color:#f4f4f4; margin-bottom:0px; margin-top:20px; padding:20px">
-<p style="color:#e0e0e0; line-height:1.6"><span style="color:#f39c12 !important"><span style="font-size:22px">A chronometric log of continuous engineering developments &amp; station hardware trials:</span> </span></p>
+// Click outside translation panel to abort
+document.addEventListener('click', function(e) {
+  if (currentState === STATE.TRANSLATING || translationPanel.classList.contains('active')) {
+    if (!translationPanel.contains(e.target) && e.target !== promptEl &&
+        !promptEl.contains(e.target) && e.target.id !== 'settingsToggle' &&
+        !settingsPanel.contains(e.target)) {
+      abortTranslation();
+    }
+  }
+});
 
-<ul class="qrz-ul-leveling" style="list-style-type:square; padding-left:25px">
-	<li><span class="white-lbl" style="font-weight:normal">[ Experiment 1:</span> <span style="color:#2ecc71"><span class="green-val" style="font-weight:normal">2026-07-03 to PRESENT:</span></span> <span style="color:#f39c12 !important">100&#39; End Fed Random Wire (EFRW) 16 gauge stranded copper clad aluminum indoor/outdoor loop around the windows/balcony facing due West (~50-60&#39; above sea level and 15-20&#39; above ground level) with additional </span><span style="color:#3498db">UNCLASSIFIED</span><span style="color:#f39c12 !important"> stealth component ranging between 10-15&#39; above ground level/60&#39;~above sea level with MFJ-914 running 2 50&#39; 16 gauge</span> <span style="color:#f39c12 !important">counterpoises. ]</span></li>
-	<li><span class="white-lbl" style="font-weight:normal">[ Experiment 2:</span> <span style="color:#2ecc71"><span class="green-val" style="font-weight:normal">2026-06-14 to 2026-07-03:</span></span> <span style="color:#f39c12 !important">Same config as #3 (prior) but added a stealth component that has proven to be EPIC. ]</span></li>
-	<li><span class="white-lbl" style="font-weight:normal">[ Experiment 3:</span> <span style="color:#2ecc71"><span class="green-val" style="font-weight:normal">2026-06-06 to 2026-06-14:</span> </span><span style="color:#f39c12 !important">100&#39; and 58&#39; (trimmed off 10&#39; from 68&#39; since it was close to a resonant length) EFRW (which seemed significantly better on 20m) concurrently with MFJ-914 (running 2 50&#39; 16 gauge counterpoises) 16 gauge stranded copper clad aluminum indoor/outdoor balcony loop around the windows/balcony facing due West. ]</span></li>
-	<li><span class="white-lbl" style="font-weight:normal">[ Experiment 4:</span> <span style="color:#2ecc71"><span class="green-val" style="font-weight:normal">2026-05-21 to 2026-06-06:</span></span> <span style="color:#f39c12 !important">Added MFJ-914 (running 2 50&#39; 16 gauge counterpoises) and went back to just the 68&#39; EFRW 16 gauge stranded copper clad aluminum indoor/outdoor balcony loop around the windows/balcony facing due West. ]</span></li>
-	<li><span class="white-lbl" style="font-weight:normal">[ Experiment 5:</span> <span style="color:#2ecc71"><span class="green-val" style="font-weight:normal">2026-04-01 to 2026-05-21:</span></span> <span style="color:#f39c12 !important">Ran both 100&#39; and 68&#39; EFRW concurrently which seemed slightly better across all the bands most of the time (especially 80m and 160m in the mornings) 16 gauge stranded copper clad aluminum indoor/outdoor balcony loop around the windows/balcony facing due West. ]</span></li>
-	<li><span class="white-lbl" style="font-weight:normal">[ Experiment 6:</span> <span style="color:#2ecc71"><span class="green-val" style="font-weight:normal">2026-03-11 to 2026-03-31:</span></span> <span style="color:#f39c12 !important">68&#39; 16 gauge stranded copper clad aluminum indoor/outdoor balcony loop around the windows/balcony facing due West. ]</span></li>
-	<li><span class="white-lbl" style="font-weight:normal">[ Experiment 7:</span> <span style="color:#2ecc71"><span class="green-val" style="font-weight:normal">2026-03-09 to 2026-03-11:</span></span> <span style="color:#f39c12 !important">100&#39; 16 gauge stranded copper clad aluminum indoor/outdoor balcony loop around the windows/balcony facing due West. ]</span></li>
-	<li><span class="white-lbl" style="font-weight:normal">[ Experiment 8:</span> <span style="color:#2ecc71"><span class="green-val" style="font-weight:normal">2026-03-09 to 2026-03-09:</span></span> <span style="color:#f39c12 !important">68&#39; 16 gauge stranded copper clad aluminum indoor/outdoor balcony loop around the windows/balcony facing due West. ]</span></li>
-	<li><span class="white-lbl" style="font-weight:normal">[ Experiment 9:</span> <span style="color:#2ecc71"><span class="green-val" style="font-weight:normal">2026-02-03 to 2026-03-08:</span></span> <span style="color:#f39c12 !important">100&#39; 16 gauge stranded copper clad aluminum running West/Northwest along fence in an L shape averaging 10&#39; above ground level/50&#39; above sea level. ]</span></li>
-	<li><span class="white-lbl" style="font-weight:normal">[ Experiment 10:</span><span style="color:#2ecc71"><span class="green-val" style="font-weight:normal">2026-01-26 to 2026-02-02:</span></span><span style="color:#f39c12 !important"> 68&#39; 16 gauge stranded copper clad aluminum outdoor running West/Northwest along fence in an L shape averaging 10&#39; above ground level/50&#39; above sea level.]</span></li>
-</ul>
-</div>
-</div>   
-<!-- BOTTOM -->
+translateBtn.addEventListener('click', function(e) {
+  e.stopPropagation();
+  var text = textInput.value.trim();
+  if (!text) return;
+  translationActive = true;
+  translationSeed = textToHash(text);
+  textInput.blur();
+  translationPanel.classList.remove('active');
+  beginFormationPhase();
+});
 
-<div style="align-items:center; background-color:#0b0c10; box-sizing:border-box; display:flex; font-family:'Century Gothic','AppleGothic','Futura',sans-serif; justify-content:space-between; margin-bottom:0; margin-left:auto; margin-right:auto; margin-top:0px; max-width:100%; padding:5px 6%; width:100%">
-<div class="sciences-blue-pulse" style="background-color:#0066cc !important; border-radius:4px; box-sizing:border-box; color:#ffffff !important; display:inline-flex; flex-direction:column; justify-content:center; padding:9px 5px; text-align:center; transition:all 0.3s ease; width:27%">
-<div style="font-size:8px !important; font-weight:bold; letter-spacing:1px; line-height:1; margin-bottom:2px; text-shadow:none !important; text-transform:uppercase">QUANTUM DECODER</div>
+textInput.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') translateBtn.click();
+});
 
-<div style="font-family:monospace; font-size:14px !important; font-weight:bold; letter-spacing:1px; line-height:1; text-shadow:none !important">MONITORING...</div>
-</div>
+// ===== FORMATION / DISPLAY CYCLE =====
+function beginFormationPhase() {
+  currentState = STATE.FORMING;
+  stateStartTime = performance.now();
+  promptEl.classList.remove('visible');
+  countdownEl.classList.remove('visible');
+  countdownEl.textContent = '';
+  var complexity = translationSeed % 10;
+  currentLogogram = generateLogogram(translationSeed, complexity);
+  addInkSources(
+    currentLogogram.cx, currentLogogram.cy,
+    currentLogogram.radius,
+    currentLogogram.rng,
+    currentLogogram.tendrilCount,
+    currentLogogram.pointComplexity,
+    CONFIG.WISPINESS,
+    CONFIG.FUZZINESS,
+    currentLogogram.hasGap,
+    currentLogogram.gapAngle
+  );
+}
 
-<div style="background-color:#cc0000 !important; border-radius:4px; box-shadow:inset 0 0 10px rgba(255,255,255,0.5); box-sizing:border-box; color:#ffffff !important; display:inline-flex; flex-direction:column; justify-content:center; padding:9px 5px; text-align:center; width:27%">
-<div style="font-size:8px !important; font-weight:bold; letter-spacing:2px; line-height:1; margin-bottom:2px; opacity:0.8; text-align:center; text-shadow:none !important; text-transform:uppercase">CONDITION ALERT</div>
+function beginDisplayPhase() {
+  currentState = STATE.DISPLAYING;
+  stateStartTime = performance.now();
+}
 
-<div class="override-tactical-flash" id="alertBeacon2" style="font-size:14px !important; font-weight:bold; letter-spacing:1.5px; line-height:1; text-align:center">&bull; CRITICAL&nbsp;&bull;</div>
-</div>
+function beginCountdownPhase() {
+  currentState = STATE.COUNTDOWN;
+  stateStartTime = performance.now();
+  promptEl.textContent = 'TAP TO RETURN TO BETA FIVE COMM-STATION';
+  promptEl.classList.add('visible');
+  if (CONFIG.AUTO_RETURN_TO_QRZ) {
+    var remaining = CONFIG.DISPLAY_DURATION;
+    var interval = 100;
+    var countdownMs = remaining;
+    countdownEl.classList.add('visible');
+    var cdInterval = setInterval(function() {
+      countdownMs -= interval;
+      if (countdownMs <= 0) {
+        countdownMs = 0;
+        clearInterval(cdInterval);
+        countdownEl.textContent = '';
+      }
+      var secs = Math.ceil(countdownMs / 1000);
+      countdownEl.textContent = secs + 's';
+    }, interval);
+    escapeTimeout = setTimeout(function() {
+      window.location.href = CONFIG.QRZ_URL;
+    }, remaining);
+  } else {
+    countdownEl.textContent = '';
+    countdownEl.classList.remove('visible');
+  }
+}
 
-<div class="astrogator-warp-flash" style="background-color:#ffcc00 !important; border-radius:4px; box-sizing:border-box; color:#000000 !important; display:inline-flex; flex-direction:column; justify-content:center; padding:9px 5px; text-align:center; transition:all 0.3s ease; width:27%">
-<div style="color:#000000 !important; font-size:8px !important; font-weight:bold; letter-spacing:1px; line-height:1; margin-bottom:2px; text-shadow:none !important; text-transform:uppercase">ASTROGATOR OVER-RIDE</div>
+promptEl.addEventListener('click', function() {
+  if (currentState === STATE.COUNTDOWN) {
+    if (escapeTimeout) { clearTimeout(escapeTimeout); escapeTimeout = null; }
+    countdownEl.classList.remove('visible');
+    window.location.href = CONFIG.QRZ_URL;
+  }
+});
 
-<div style="color:#000000 !important; font-family:monospace; font-size:14px !important; font-weight:bold; letter-spacing:0.5px; line-height:1; text-shadow:none !important">TIMELINE LOCKED</div>
-</div>
-</div>
-<!-- FOOTER -->
+// ===== ANIMATION LOOP =====
+var lastTime = 0;
 
-<table border="0" cellpadding="8" cellspacing="0" style="color:#666666 !important; font-family:monospace; margin-top:15px; width:100%">
-	<tbody>
-		<tr>
-			<td style="color:#ffffff !important; font-family:monospace !important; font-size:11px !important; text-align:left; width:33.33%">&bull; AUTHORIZED SL9 GUEST ACCESS &bull;</td>
-			<td style="color:#ffffff !important; font-family:monospace !important; font-size:11px !important; text-align:center; width:33.33%">BETA FIVE COMMUNICATIONS TERMINAL</td>
-			<td style="color:#ffffff !important; font-family:monospace !important; font-size:11px !important; text-align:right; width:33.33%">SUBSPACE LOG STATUS: PROCESSING...</td>
-		</tr>
-	</tbody>
-</table>
+function animate(timestamp) {
+  if (!lastTime) lastTime = timestamp;
+  var dt = (timestamp - lastTime) / 1000;
+  lastTime = timestamp;
+  if (dt > 0.1) dt = 0.016;
+  fluidStep(dt * 0.5);
+
+  if (currentState === STATE.FORMING) {
+    var elapsed = timestamp - stateStartTime;
+    var formationProgress = Math.min(1, elapsed / CONFIG.FORMATION_DURATION);
+    renderLogogram(currentLogogram, formationProgress, 1);
+    if (elapsed >= CONFIG.FORMATION_DURATION) {
+      beginDisplayPhase();
+    }
+  }
+  else if (currentState === STATE.DISPLAYING) {
+    var elapsed = timestamp - stateStartTime;
+    var pulse = 1 + Math.sin(elapsed * 0.002) * 0.03;
+    renderLogogram(currentLogogram, 1, pulse);
+    if (elapsed >= CONFIG.DISPLAY_DURATION) {
+      beginCountdownPhase();
+    }
+  }
+  else if (currentState === STATE.COUNTDOWN) {
+    renderLogogram(currentLogogram, 1, 1);
+  }
+  else if (currentState === STATE.IDLE) {
+    ctx.fillStyle = CONFIG.BACKGROUND_COLOR;
+    ctx.fillRect(0, 0, W, H);
+    var hazeAlpha = 0.02 + CONFIG.VAPOR_INTENSITY * 0.02;
+    ctx.fillStyle = 'rgba(70,70,70,' + hazeAlpha + ')';
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  animFrameId = requestAnimationFrame(animate);
+}
+
+// ===== INIT =====
+ctx.fillStyle = CONFIG.BACKGROUND_COLOR;
+ctx.fillRect(0, 0, W, H);
+animFrameId = requestAnimationFrame(animate);
+
+document.addEventListener('touchstart', function(e) {
+  // Prevent double-fire on some devices
+}, { passive: true });
+
+console.log('[BETA FIVE] Heptapod Logogram Terminal initialized — K2VG');
+console.log('[BETA FIVE] Fluid dynamics engine: Jos Stam Stable Fluids — particle advection');
+console.log('[BETA FIVE] Grid resolution:', GRID, '— Mobile-optimized');
+</script>
+</body>
+</html>
