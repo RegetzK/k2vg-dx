@@ -481,7 +481,38 @@ html, body {
   height: 0;
 }
 
-/* --- Loading State --- */
+/* --- Return to QRZ Button --- */
+#returnBtn {
+  position: fixed;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 18px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #666;
+  background: transparent;
+  border: 1px solid #444;
+  padding: 10px 24px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.5s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+#returnBtn.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#returnBtn:hover {
+  color: #999;
+  border-color: #777;
+}
+
+/* --- Loading State --- */   
 body.loading {
   background: #000;
 }
@@ -576,7 +607,10 @@ body.loading::after {
 <!-- Scanlines -->
 <div id="scanlines"></div>
 
-<script>
+<!-- Return to QRZ -->
+<button id="returnBtn">RETURN TO BETA FIVE COMM-STATION</button>
+
+<script>   
 'use strict';
 
 /* ============================================================
@@ -685,6 +719,12 @@ const stardateDelta = document.getElementById('stardate-delta');
 const returnText    = document.getElementById('returnText');
 const enduranceEl   = document.getElementById('endurance');
 const scanlinesEl   = document.getElementById('scanlines');
+const returnBtn     = document.getElementById('returnBtn');
+
+// --- Return button: show at 5s, click to break out ---
+returnBtn.addEventListener('click', () => {
+  window.top.location.href = 'https://www.qrz.com/db/K2VG';
+});   
 
 // --- State ---
 let state = {
@@ -806,7 +846,14 @@ function animate() {
   renderWave(now);
   updateEndurance(phase, t);
   updateCaptions(state.elapsed);
-  handlePhaseTransitions(phase, t);
+
+  // Show return button at 5s
+  if (state.elapsed >= 5000 && state.elapsed < TIMING.PHASE5_END) {
+    if (!returnBtn.classList.contains('visible')) {
+      returnBtn.classList.add('visible');
+    }
+  }   
+ handlePhaseTransitions(phase, t);
 
   if (phase !== PHASE.DONE) {
     state.animFrame = requestAnimationFrame(animate);
@@ -1276,7 +1323,13 @@ function finishSequence() {
   scanlinesEl.classList.remove('active');
   document.querySelectorAll('.caption').forEach(c => c.classList.remove('visible', 'fade-out'));
 
-  notifyParent();
+  // Hide return button, auto-redirect after 2s
+  returnBtn.classList.remove('visible');
+  setTimeout(() => {
+    window.top.location.href = 'https://www.qrz.com/db/K2VG';
+  }, 2000);
+
+  notifyParent();   
 
   setTimeout(() => {
     returnText.classList.remove('visible');
@@ -1407,8 +1460,9 @@ document.addEventListener('keydown', (e) => {
     enduranceEl.style.opacity = '0';
     scanlinesEl.classList.remove('active');
     document.querySelectorAll('.caption').forEach(c => c.classList.remove('visible', 'fade-out'));
+    returnBtn.classList.remove('visible');
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-    gargCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    gargCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);   
 
     setTimeout(startSequence, 500);
   }
