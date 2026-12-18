@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-18T14:04:28Z",
+  "timestamp": "2026-12-18T14:13:27Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -13,7 +13,7 @@
     "flare_risk": "N/A"
   },
   "telemetry": {
-    "status": "ONLINE",
+    "status": "DEGRADED",
     "dx_tracks": [
       {
         "call": "NCC-1701",
@@ -54,58 +54,6 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
-      },
-      {
-        "call": "EN35UARL",
-        "grid": "KO31",
-        "band": null,
-        "freq": 14.07641,
-        "db": -13,
-        "dxcc": "Ukraine",
-        "dxcc_code": "UR",
-        "timestamp": 1797602262000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "G4XEE",
-        "grid": "IO90",
-        "band": null,
-        "freq": 14.074903,
-        "db": -19,
-        "dxcc": "England",
-        "dxcc_code": "G",
-        "timestamp": 1797602135000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "OT7K",
-        "grid": "JO21",
-        "band": null,
-        "freq": 14.07501,
-        "db": -21,
-        "dxcc": "Belgium",
-        "dxcc_code": "ON",
-        "timestamp": 1797601917000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "EM35UARL",
-        "grid": "KO50",
-        "band": null,
-        "freq": 14.075262,
-        "db": -19,
-        "dxcc": "Ukraine",
-        "dxcc_code": "UR",
-        "timestamp": 1797601273000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
       }
     ]
   }
