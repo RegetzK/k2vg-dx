@@ -8,7 +8,6 @@
 <style>
   :root {
     --ether: #c8ccca;
-    --ink: #171b1c;
     --ui-ink: #303536;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -68,29 +67,42 @@
 <script>
 "use strict";
 
-/* All durations are milliseconds. Button appears at 5s and activates at 10s. */
 const CONFIG = {
   destination: "https://www.qrz.com/db/K2VG",
+
+  // Phase lengths in milliseconds; total animation is 15 seconds.
   formMs: 5000,
   holdMs: 5000,
   dissolveMs: 5000,
+
+  // Button appears at 5 seconds and becomes clickable at 10 seconds.
   buttonShowMs: 5000,
   buttonEnableMs: 10000,
 
-  /* Geometry: radius is relative to the smaller canvas dimension. */
+  // Glyph radius relative to the smaller canvas dimension.
   radiusMin: 0.255,
   radiusMax: 0.315,
+
+  // Ring detail, thickness, and variable dark mass.
   samples: 150,
-  gapChance: 0.30,
-  gapRatioMin: 0.018,
-  gapRatioMax: 0.050,
+  ringThicknessMultiplier: 1.15, // Raise for a heavier overall ring.
   massZonesMin: 3,
   massZonesMax: 7,
+
+  // Number of larger, more prominent features, separate from 4 starts.
+  mainElementsMin: 1,
+  mainElementsMax: 3,
+
+  // A gap appears on 35% of visits; size is a fraction of circumference.
+  gapChance: 0.35,
+  gapRatioMin: 0.10,
+  gapRatioMax: 0.15,
+
+  // Increase tendril counts or vapor particles for added complexity.
   tendrilsMin: 14,
   tendrilsMax: 32,
   vaporParticles: 120,
   pixelRatioLimit: 2,
-
   background: "#c8ccca",
   ink: "#171b1c"
 };
@@ -100,10 +112,9 @@ const ctx = canvas.getContext("2d", { alpha: false });
 const button = document.getElementById("returnButton");
 </script>
 <script>
-/* Per-visit seed: reload to generate a different glyph. */
 function makeSeed() {
   const data = new Uint32Array(1);
-  if (crypto && crypto.getRandomValues) {
+  if (window.crypto && crypto.getRandomValues) {
     crypto.getRandomValues(data);
     return data[0] || 1;
   }
@@ -126,7 +137,10 @@ const smooth = t => {
   t = clamp(t, 0, 1);
   return t * t * (3 - 2 * t);
 };
-const lerp = (a, b, t) => a + (b - a) * t;
+
+function angularDistance(a, b) {
+  return Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+}
 
 const radiusFactor = between(CONFIG.radiusMin, CONFIG.radiusMax);
 const zoneCount = integer(CONFIG.massZonesMin, CONFIG.massZonesMax);
@@ -136,21 +150,45 @@ const zones = Array.from({ length: zoneCount }, () => ({
   strength: between(0.55, 1.0)
 }));
 
-/* Angular distance handles wraparound at 0 / 2π. */
-function angularDistance(a, b) {
-  return Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
-}
 function zoneWeight(angle) {
   let value = 0;
   for (const z of zones) {
     const d = angularDistance(angle, z.angle);
-    const influence = Math.exp(-0.5 * (d / z.width) ** 2);
-    value = Math.max(value, influence * z.strength);
+    value = Math.max(value, Math.exp(-0.5 * (d / z.width) ** 2) * z.strength);
   }
   return value;
 }
 
-/* Low-amplitude broad contour changes keep the silhouette round. */
+/* Four distinct starts, with small per-visit shifts around the circle. */
+const rotation = between(0, Math.PI * 2);
+const startPoints = Array.from({ length: 4 }, (_, i) => ({
+  angle: rotation + i * Math.PI / 2 + between(-0.10, 0.10),
+  width: between(0.10, 0.17),
+  scale: between(0.90, 1.12)
+}));
+
+/* Prominent final features vary separately: 1, 2, or 3 per visit. */
+const elementCount = integer(CONFIG.mainElementsMin, CONFIG.mainElementsMax);
+let elementScales;
+if (elementCount === 1) {
+  elementScales = [between(0.95, 1.18)];
+} else if (elementCount === 2) {
+  elementScales = rand() < 0.5
+    ? [between(0.88, 1.05), between(0.88, 1.05)]
+    : [between(0.68, 0.84), between(1.04, 1.22)];
+} else {
+  elementScales = rand() < 0.5
+    ? [between(0.86, 1.02), between(0.86, 1.02), between(0.86, 1.02)]
+    : [between(0.62, 0.78), between(0.84, 1.00), between(1.08, 1.25)];
+}
+</script>
+<script>
+const elements = elementScales.map(scale => ({
+  angle: between(0, Math.PI * 2),
+  scale,
+  width: between(0.11, 0.22) * scale
+}));
+
 const waves = Array.from({ length: 5 }, () => ({
   frequency: integer(2, 5),
   phase: between(0, Math.PI * 2),
@@ -162,60 +200,93 @@ function contourOffset(angle) {
   return n;
 }
 
-/* Each sample is a short segment of the shared circular ink structure. */
+function elementWeight(angle) {
+  let value = 0;
+  for (const e of elements) {
+    const d = angularDistance(angle, e.angle);
+    const influence = Math.exp(-0.5 * (d / e.width) ** 2);
+    value = Math.max(value, influence * e.scale);
+  }
+  return value;
+}
+
+/* Find the farthest point from the four starts to normalize arc growth. */
+let startReach = 0;
+for (let i = 0; i < 720; i++) {
+  const angle = i / 720 * Math.PI * 2;
+  let nearest = Math.PI;
+  for (const p of startPoints)
+    nearest = Math.min(nearest, angularDistance(angle, p.angle));
+  startReach = Math.max(startReach, nearest);
+}
+
+/* Four arcs expand and coalesce; size differences affect their growth fronts. */
+function formationAt(angle, progress) {
+  let reveal = 0;
+  for (const p of startPoints) {
+    const d = angularDistance(angle, p.angle);
+    const normalized = clamp((d - p.width * 0.5) / startReach, 0, 1);
+    const start = 0.035 + normalized * 0.77 / p.scale;
+    reveal = Math.max(reveal, smooth((progress - start) / 0.19));
+  }
+  return reveal;
+}
+
 const ring = [];
-const rotation = between(0, Math.PI * 2);
 for (let i = 0; i <= CONFIG.samples; i++) {
   const angle = rotation + (i / CONFIG.samples) * Math.PI * 2;
-  const mass = zoneWeight(angle);
+  const mass = Math.max(zoneWeight(angle), elementWeight(angle) * 0.72);
   ring.push({
     angle,
     offset: contourOffset(angle) + between(-0.003, 0.003),
     mass,
-    width: between(0.010, 0.027) + mass * between(0.025, 0.070),
-    alpha: between(0.30, 0.68) + mass * 0.28,
-    rough: between(0.65, 1.35)
+    width: (between(0.010, 0.027) + mass * between(0.025, 0.070))
+      * CONFIG.ringThicknessMultiplier,
+    alpha: between(0.30, 0.68) + mass * 0.28
   });
 }
+
+/* Dense zones and prominent features both attract tendrils and vapor. */
+const massSources = [
+  ...zones,
+  ...elements.map(e => ({
+    angle: e.angle,
+    width: e.width,
+    strength: clamp(e.scale, 0.55, 1.3)
+  }))
+];
 </script>
 <script>
-/* Curved filaments grow out of dark mass zones, not uniformly around the ring. */
 const tendrils = [];
 const tendrilCount = integer(CONFIG.tendrilsMin, CONFIG.tendrilsMax);
 for (let i = 0; i < tendrilCount; i++) {
-  const z = choose(zones);
-  const angle = z.angle + between(-z.width * 1.6, z.width * 1.6);
+  const z = choose(massSources);
   tendrils.push({
-    angle,
+    angle: z.angle + between(-z.width * 1.6, z.width * 1.6),
     length: between(0.035, 0.19) * (0.6 + z.strength),
     bend: between(-0.60, 0.60),
     curl: between(-0.55, 0.55),
     width: between(0.010, 0.030) * (0.75 + z.strength),
     alpha: between(0.24, 0.68),
-    delay: between(0.10, 0.62),
-    seed: between(0, Math.PI * 2)
+    delay: between(0.10, 0.62)
   });
 }
-
-/* Vapor particles are biased toward the ring and its dense ink zones. */
 const vapor = [];
 for (let i = 0; i < CONFIG.vaporParticles; i++) {
-  const z = choose(zones);
-  const angle = z.angle + between(-z.width * 2.0, z.width * 2.0);
+  const z = choose(massSources);
   vapor.push({
-    angle,
+    angle: z.angle + between(-z.width * 2, z.width * 2),
     radial: between(0.91, 1.10),
     size: between(0.012, 0.050),
     alpha: between(0.035, 0.14),
     delay: between(0, 0.72),
     drift: between(-0.018, 0.018),
-    shade: choose(["32,38,39", "49,56,57", "72,80,81"])
+    shade: choose([0, 1, 2])
   });
 }
 
-/* Draw soft marks from cached sprites instead of rebuilding gradients each frame. */
 const sprites = [];
-function makeSoftSprite(rgb, size) {
+function makeSoftSprite(rgb) {
   const c = document.createElement("canvas");
   c.width = c.height = 128;
   const g = c.getContext("2d");
@@ -226,117 +297,97 @@ function makeSoftSprite(rgb, size) {
   grad.addColorStop(1, `rgba(${rgb},0)`);
   g.fillStyle = grad;
   g.fillRect(0, 0, 128, 128);
-  return { image: c, size };
+  return c;
 }
-for (const rgb of ["25,30,31", "43,49,50", "68,76,77"]) {
-  for (let i = 0; i < 5; i++) sprites.push(makeSoftSprite(rgb, 0.018 + i * 0.012));
-}
-function drawSoft(x, y, size, alpha, shadeIndex = 0) {
+for (const rgb of ["25,30,31", "43,49,50", "68,76,77"])
+  sprites.push(makeSoftSprite(rgb));
+
+let viewWidth = 1, viewHeight = 1, dpr = 1;
+function center() { return { x: viewWidth * 0.5, y: viewHeight * 0.47 }; }
+function baseRadius() { return Math.min(viewWidth, viewHeight) * radiusFactor; }
+function drawSoft(x, y, size, alpha, shade = 0) {
   if (alpha <= 0) return;
-  const sprite = sprites[shadeIndex * 5 + clamp(Math.floor(size * 100), 0, 4)];
   const pixels = size * baseRadius() * 2;
   ctx.globalAlpha = clamp(alpha, 0, 1);
-  ctx.drawImage(sprite.image, x - pixels, y - pixels, pixels * 2, pixels * 2);
+  ctx.drawImage(sprites[shade], x - pixels, y - pixels, pixels * 2, pixels * 2);
   ctx.globalAlpha = 1;
 }
 </script>
 <script>
-let viewWidth = 1, viewHeight = 1, dpr = 1;
-function center() { return { x: viewWidth * 0.5, y: viewHeight * 0.47 }; }
-function baseRadius() { return Math.min(viewWidth, viewHeight) * radiusFactor; }
-
 function paintBackground() {
   const { x, y } = center();
-  const r = Math.max(viewWidth, viewHeight) * 0.78;
-  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  const g = ctx.createRadialGradient(x, y, 0, x, y, Math.max(viewWidth, viewHeight) * 0.78);
   g.addColorStop(0, "#d4d8d6");
   g.addColorStop(0.65, CONFIG.background);
   g.addColorStop(1, "#bfc4c2");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, viewWidth, viewHeight);
 }
-
 function pointAt(sample) {
   const { x, y } = center();
   const r = baseRadius() * (1 + sample.offset);
   return { x: x + Math.cos(sample.angle) * r, y: y + Math.sin(sample.angle) * r };
 }
 
-/* Broad smoky ink masses underneath the sharper, darker ring. */
+/* The gap is randomized once per visit; adjust its chance and size in CONFIG. */
+const gapCenter = between(0, Math.PI * 2);
+const gapRatio = rand() < CONFIG.gapChance
+  ? between(CONFIG.gapRatioMin, CONFIG.gapRatioMax) : 0;
+function gapAt(angle) {
+  return gapRatio > 0 && angularDistance(angle, gapCenter) < Math.PI * gapRatio;
+}
+
 function drawRingSmoke(progress, opacity, time) {
-  const r = baseRadius();
+  const r = baseRadius(), { x, y } = center();
   for (let i = 0; i < ring.length - 1; i += 2) {
-    const p = ring[i];
-    if (p.angle < rotation + Math.PI * 2 * progress) {
-      const q = pointAt(p);
-      const mass = 0.35 + p.mass * 0.65;
-      drawSoft(q.x, q.y, 0.045 + p.width * 1.5,
-        opacity * mass * 0.75, p.mass > 0.45 ? 0 : 1);
-    }
+    const p = ring[i], reveal = formationAt(p.angle, progress);
+    if (reveal <= 0) continue;
+    const q = pointAt(p);
+    drawSoft(q.x, q.y, 0.045 + p.width * 1.5,
+      opacity * (0.35 + p.mass * 0.65) * 0.75 * reveal,
+      p.mass > 0.45 ? 0 : 1);
   }
-  /* A few detached wisps appear before their ring sections fully join. */
   for (const p of vapor) {
-    const local = clamp((progress - p.delay) / (1 - p.delay), 0, 1);
+    const local = smooth((progress - p.delay) / (1 - p.delay));
     if (!local) continue;
     const a = p.angle + Math.sin(time * 0.45 + p.angle) * p.drift;
-    const rr = r * p.radial;
-    const { x, y } = center();
-    drawSoft(x + Math.cos(a) * rr, y + Math.sin(a) * rr,
-      p.size, opacity * p.alpha * smooth(local), 2);
+    drawSoft(x + Math.cos(a) * r * p.radial,
+      y + Math.sin(a) * r * p.radial,
+      p.size, opacity * p.alpha * local, p.shade);
   }
 }
 
 function drawInkBand(progress, opacity, time) {
-  const visible = Math.max(1, Math.floor((ring.length - 1) * progress));
   const r = baseRadius();
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-
-  /* Soft under-stroke gives the band a smoky edge. */
-  for (let i = 0; i < visible; i++) {
+  for (let i = 0; i < ring.length - 1; i++) {
     const a = ring[i], b = ring[i + 1];
     if (gapAt(a.angle)) continue;
-    const p = pointAt(a), q = pointAt(b);
-    const w = r * a.width;
+    const reveal = formationAt((a.angle + b.angle) * 0.5, progress);
+    if (reveal <= 0) continue;
+    const p = pointAt(a), q = pointAt(b), w = r * a.width;
+
     ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
-    ctx.strokeStyle = `rgba(28,33,34,${opacity * (0.11 + a.mass * 0.12)})`;
+    ctx.strokeStyle = `rgba(28,33,34,${opacity * (0.11 + a.mass * 0.12) * reveal})`;
     ctx.lineWidth = w * 2.6; ctx.stroke();
-  }
 
-  /* Dark central ink varies around the ring; mass zones become broad and dense. */
-  for (let i = 0; i < visible; i++) {
-    const a = ring[i], b = ring[i + 1];
-    if (gapAt(a.angle)) continue;
-    const p = pointAt(a), q = pointAt(b);
-    const w = r * a.width;
     const flicker = 0.94 + 0.06 * Math.sin(time * 0.8 + a.angle * 3);
     ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
-    ctx.strokeStyle = `rgba(20,24,25,${opacity * a.alpha * flicker})`;
+    ctx.strokeStyle = `rgba(20,24,25,${opacity * a.alpha * flicker * reveal})`;
     ctx.lineWidth = w; ctx.stroke();
   }
 }
-
-let gapCenter = between(0, Math.PI * 2);
-let gapRatio = rand() < CONFIG.gapChance
-  ? between(CONFIG.gapRatioMin, CONFIG.gapRatioMax) : 0;
-function gapAt(angle) {
-  if (!gapRatio) return false;
-  const d = Math.atan2(Math.sin(angle - gapCenter), Math.cos(angle - gapCenter));
-  return Math.abs(d) < Math.PI * gapRatio;
-}
-
-function drawTendrils(progress, opacity, time) {
-  const { x: cx, y: cy } = center();
-  const r = baseRadius();
+</script>
+<script>
+function drawTendrils(progress, opacity) {
+  const { x: cx, y: cy } = center(), r = baseRadius();
   for (const t of tendrils) {
-    const local = clamp((progress - t.delay) / (1 - t.delay), 0, 1);
-    if (local <= 0) continue;
-    const reveal = smooth(local);
-    const a = t.angle;
-    const inner = r * (1 + contourOffset(a));
-    const length = r * t.length * reveal;
-    const x0 = cx + Math.cos(a) * inner;
-    const y0 = cy + Math.sin(a) * inner;
+    const local = smooth((progress - t.delay) / (1 - t.delay));
+    if (!local) continue;
+    const a = t.angle, inner = r * (1 + contourOffset(a));
+    const length = r * t.length * local;
+    const x0 = cx + Math.cos(a) * inner, y0 = cy + Math.sin(a) * inner;
     const bend = a + t.bend;
     const x1 = cx + Math.cos(bend) * (inner + length);
     const y1 = cy + Math.sin(bend) * (inner + length);
@@ -344,22 +395,22 @@ function drawTendrils(progress, opacity, time) {
     const mx = (x0 + x1) * 0.5 + Math.cos(curl) * length * t.curl;
     const my = (y0 + y1) * 0.5 + Math.sin(curl) * length * t.curl;
 
-    /* Soft halo follows the curved, tapered stroke. */
     ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(mx, my, x1, y1);
-    ctx.strokeStyle = `rgba(34,40,41,${opacity * t.alpha * reveal * 0.22})`;
-    ctx.lineWidth = r * t.width * 2.6; ctx.lineCap = "round"; ctx.stroke();
+    ctx.strokeStyle = `rgba(34,40,41,${opacity * t.alpha * local * 0.22})`;
+    ctx.lineWidth = r * t.width * 2.6;
+    ctx.lineCap = "round"; ctx.stroke();
 
-    /* Taper is approximated by short curved sections of decreasing width. */
     for (let k = 0; k < 5; k++) {
       const u0 = k / 5, u1 = (k + 1) / 5;
       const at = u => ({
         x: (1-u)*(1-u)*x0 + 2*(1-u)*u*mx + u*u*x1,
         y: (1-u)*(1-u)*y0 + 2*(1-u)*u*my + u*u*y1
       });
-      const p = at(u0), q = at(u1), width = r * t.width * (1 - u0 * 0.82);
+      const p = at(u0), q = at(u1);
       ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
-      ctx.strokeStyle = `rgba(22,27,28,${opacity * t.alpha * reveal})`;
-      ctx.lineWidth = width; ctx.lineCap = "round"; ctx.stroke();
+      ctx.strokeStyle = `rgba(22,27,28,${opacity * t.alpha * local})`;
+      ctx.lineWidth = r * t.width * (1 - u0 * 0.82);
+      ctx.lineCap = "round"; ctx.stroke();
     }
   }
 }
@@ -368,17 +419,14 @@ function drawResidual(progress, opacity, time) {
   if (progress < 0.88) return;
   const amount = (progress - 0.88) / 0.12;
   const { x, y } = center(), r = baseRadius();
-  for (const z of zones) {
+  for (const z of massSources) {
     const a = z.angle + Math.sin(time * 0.3 + z.angle) * 0.012;
     drawSoft(x + Math.cos(a) * r, y + Math.sin(a) * r,
-      0.11 + z.strength * 0.04, opacity * amount * 0.33, 2);
+      0.11 + z.strength * 0.04, opacity * amount * 0.20, 2);
   }
 }
-</script>
-<script>
-let startedAt = performance.now();
-let redirected = false;
 
+let startedAt = performance.now(), redirected = false;
 function resizeCanvas() {
   const rect = canvas.getBoundingClientRect();
   viewWidth = Math.max(1, rect.width);
@@ -396,49 +444,35 @@ resizeCanvas();
 function returnToStation() {
   if (redirected) return;
   redirected = true;
-  try {
-    window.top.location.href = CONFIG.destination;
-  } catch (_) {
-    window.location.href = CONFIG.destination;
-  }
+  try { window.top.location.href = CONFIG.destination; }
+  catch (_) { window.location.href = CONFIG.destination; }
 }
 button.addEventListener("click", returnToStation);
 
 function frame(now) {
   const elapsed = now - startedAt;
-  const formEnd = CONFIG.formMs;
-  const holdEnd = formEnd + CONFIG.holdMs;
+  const holdEnd = CONFIG.formMs + CONFIG.holdMs;
   const total = holdEnd + CONFIG.dissolveMs;
-  const progress = clamp(elapsed / formEnd, 0, 1);
-
-  let opacity = 1;
-  if (elapsed >= holdEnd) {
-    opacity = 1 - smooth((elapsed - holdEnd) / CONFIG.dissolveMs);
-  }
+  const progress = clamp(elapsed / CONFIG.formMs, 0, 1);
+  const opacity = elapsed >= holdEnd
+    ? 1 - smooth((elapsed - holdEnd) / CONFIG.dissolveMs) : 1;
 
   paintBackground();
   drawRingSmoke(progress, opacity, elapsed / 1000);
   drawInkBand(progress, opacity, elapsed / 1000);
-  drawTendrils(progress, opacity, elapsed / 1000);
+  drawTendrils(progress, opacity);
   drawResidual(progress, opacity, elapsed / 1000);
 
   if (elapsed >= CONFIG.buttonShowMs) button.classList.add("is-visible");
   if (elapsed >= CONFIG.buttonEnableMs) button.disabled = false;
 
-  if (elapsed < total && !redirected) {
-    requestAnimationFrame(frame);
-  } else if (!redirected) {
-    returnToStation();
-  }
+  if (elapsed < total && !redirected) requestAnimationFrame(frame);
+  else if (!redirected) returnToStation();
 }
-
-/* Reduced-motion preference: show the completed glyph without animation. */
-if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+if (matchMedia("(prefers-reduced-motion: reduce)").matches)
   startedAt -= CONFIG.formMs;
-}
 requestAnimationFrame(frame);
 
-/* Pause visual updates in background tabs; elapsed timing still continues. */
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && !redirected) requestAnimationFrame(frame);
 });
