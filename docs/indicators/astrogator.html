@@ -481,26 +481,25 @@ html, body {
   height: 0;
 }
 
-/* --- Return to QRZ Button --- */
 #returnBtn {
   position: fixed;
-  bottom: 4%;
+  bottom: 2%;
   left: 50%;
   transform: translateX(-50%);
   z-index: 40;
   font-family: 'Courier New', Courier, monospace;
-  font-size: 18px;
-  letter-spacing: 2px;
+  font-size: 11px;
+  letter-spacing: 1px;
   text-transform: uppercase;
-  color: #666;
+  color: #555;
   background: transparent;
-  border: 1px solid #444;
-  padding: 10px 24px;
+  border: 1px solid #333;
+  padding: 5px 12px;
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
   transition: opacity 1.5s ease, color 0.3s ease, border-color 0.3s ease;
-}
+}   
 
 #returnBtn.visible {
   opacity: 1;
