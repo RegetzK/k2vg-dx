@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-18T15:13:26Z",
+  "timestamp": "2026-12-18T15:23:17Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,32 @@
         "lore": true
       },
       {
+        "call": "AK6RI-1",
+        "grid": "CM87",
+        "band": null,
+        "freq": 18.101693,
+        "db": -15,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1797606855000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "K1HTV-4",
+        "grid": "FM18",
+        "band": null,
+        "freq": 18.101715,
+        "db": -10,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1797606840000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "EI4HQ",
         "grid": "IO51",
         "band": null,
@@ -63,6 +89,19 @@
         "db": -19,
         "dxcc": "Ireland",
         "dxcc_code": "EI",
+        "timestamp": 1797606750000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "PA4LA",
+        "grid": "JO21",
+        "band": null,
+        "freq": 18.101693,
+        "db": -18,
+        "dxcc": "Netherlands",
+        "dxcc_code": "PA",
         "timestamp": 1797606750000,
         "direction": "tx",
         "status": "SPOTTED",
@@ -77,32 +116,6 @@
         "dxcc": "England",
         "dxcc_code": "G",
         "timestamp": 1797606735000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "AA1SL",
-        "grid": "EL95",
-        "band": null,
-        "freq": 18.1017,
-        "db": -18,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1797606720000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "EA8/DF4UE",
-        "grid": "IL38",
-        "band": null,
-        "freq": 18.101694,
-        "db": -17,
-        "dxcc": "Canary Islands",
-        "dxcc_code": "EA8",
-        "timestamp": 1797606720000,
         "direction": "tx",
         "status": "SPOTTED",
         "lore": false
@@ -134,11 +147,50 @@
         "lore": false
       },
       {
+        "call": "AA1SL",
+        "grid": "EL95",
+        "band": null,
+        "freq": 18.1017,
+        "db": -18,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1797606720000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "EA8/DF4UE",
+        "grid": "IL38",
+        "band": null,
+        "freq": 18.101694,
+        "db": -17,
+        "dxcc": "Canary Islands",
+        "dxcc_code": "EA8",
+        "timestamp": 1797606720000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "KD6FOZ",
         "grid": "CM95",
         "band": null,
         "freq": 18.101692,
         "db": -17,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1797606705000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "W6ABL",
+        "grid": "CM96",
+        "band": null,
+        "freq": 18.101756,
+        "db": -18,
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1797606705000,
