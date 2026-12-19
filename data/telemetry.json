@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-19T17:43:09Z",
+  "timestamp": "2026-12-19T17:53:08Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -64,19 +64,6 @@
         "dxcc": "Spain",
         "dxcc_code": "EA",
         "timestamp": 1797701171000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "YV4EBD",
-        "grid": "FK60",
-        "band": null,
-        "freq": 18.101126,
-        "db": -11,
-        "dxcc": "Venezuela",
-        "dxcc_code": "YV",
-        "timestamp": 1797698952000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
