@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-19T15:23:09Z",
+  "timestamp": "2026-12-19T15:33:11Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,45 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "F6BIA",
+        "grid": "JN18",
+        "band": null,
+        "freq": 18.102067,
+        "db": -14,
+        "dxcc": "France",
+        "dxcc_code": "F",
+        "timestamp": 1797694271000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "F4DIA",
+        "grid": "JN36",
+        "band": null,
+        "freq": 18.100849,
+        "db": -16,
+        "dxcc": "France",
+        "dxcc_code": "F",
+        "timestamp": 1797693932000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "G0JHC",
+        "grid": "IO83",
+        "band": null,
+        "freq": 18.101356,
+        "db": -16,
+        "dxcc": "England",
+        "dxcc_code": "G",
+        "timestamp": 1797693731000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "PV8AJ",
@@ -121,19 +160,6 @@
         "lore": false
       },
       {
-        "call": "F6BIA",
-        "grid": "JN18",
-        "band": null,
-        "freq": 21.075141,
-        "db": -15,
-        "dxcc": "France",
-        "dxcc_code": "F",
-        "timestamp": 1797692552000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "EI2CN",
         "grid": "IO63",
         "band": null,
@@ -155,19 +181,6 @@
         "dxcc": "Belgium",
         "dxcc_code": "ON",
         "timestamp": 1797692101000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "G0JHC",
-        "grid": "IO83",
-        "band": null,
-        "freq": 18.101356,
-        "db": -18,
-        "dxcc": "England",
-        "dxcc_code": "G",
-        "timestamp": 1797691713000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
@@ -225,19 +238,6 @@
         "lore": false
       },
       {
-        "call": "F4DIA",
-        "grid": "JN36",
-        "band": null,
-        "freq": 18.101346,
-        "db": -19,
-        "dxcc": "France",
-        "dxcc_code": "F",
-        "timestamp": 1797690542000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "K1RA-4",
         "grid": "FM18",
         "band": null,
@@ -264,19 +264,6 @@
         "lore": false
       },
       {
-        "call": "F4EGM",
-        "grid": "JN29",
-        "band": null,
-        "freq": 21.075694,
-        "db": -14,
-        "dxcc": "France",
-        "dxcc_code": "F",
-        "timestamp": 1797692520000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "WOLFGANG",
         "grid": "JN47",
         "band": null,
@@ -284,6 +271,19 @@
         "db": -18,
         "dxcc": "",
         "dxcc_code": "",
+        "timestamp": 1797692520000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "F4EGM",
+        "grid": "JN29",
+        "band": null,
+        "freq": 21.075694,
+        "db": -14,
+        "dxcc": "France",
+        "dxcc_code": "F",
         "timestamp": 1797692520000,
         "direction": "tx",
         "status": "SPOTTED",
@@ -316,19 +316,6 @@
         "lore": false
       },
       {
-        "call": "K1HTV-4",
-        "grid": "FM18",
-        "band": null,
-        "freq": 21.075716,
-        "db": -16,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1797692460000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "IT9KBT/P",
         "grid": "JN61",
         "band": null,
@@ -336,6 +323,19 @@
         "db": -15,
         "dxcc": "Italy",
         "dxcc_code": "I",
+        "timestamp": 1797692460000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "K1HTV-4",
+        "grid": "FM18",
+        "band": null,
+        "freq": 21.075716,
+        "db": -16,
+        "dxcc": "United States",
+        "dxcc_code": "K",
         "timestamp": 1797692460000,
         "direction": "tx",
         "status": "SPOTTED",
@@ -368,6 +368,19 @@
         "lore": false
       },
       {
+        "call": "K5JBT",
+        "grid": "EL29",
+        "band": null,
+        "freq": 21.075762,
+        "db": -4,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1797692415000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "AK5SD",
         "grid": "EM10",
         "band": null,
@@ -381,14 +394,53 @@
         "lore": false
       },
       {
-        "call": "K5JBT",
-        "grid": "EL29",
+        "call": "GM0MAK",
+        "grid": "IO87",
         "band": null,
-        "freq": 21.075762,
-        "db": -4,
+        "freq": 21.075691,
+        "db": -16,
+        "dxcc": "Scotland",
+        "dxcc_code": "GM",
+        "timestamp": 1797692400000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "EI4HQ",
+        "grid": "IO51",
+        "band": null,
+        "freq": 21.075693,
+        "db": -15,
+        "dxcc": "Ireland",
+        "dxcc_code": "EI",
+        "timestamp": 1797692400000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "ON8WR",
+        "grid": "JO11",
+        "band": null,
+        "freq": 21.075736,
+        "db": -15,
+        "dxcc": "Belgium",
+        "dxcc_code": "ON",
+        "timestamp": 1797692400000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "N6GN4",
+        "grid": "DN70",
+        "band": null,
+        "freq": 21.075691,
+        "db": 4,
         "dxcc": "United States",
         "dxcc_code": "K",
-        "timestamp": 1797692415000,
+        "timestamp": 1797692400000,
         "direction": "tx",
         "status": "SPOTTED",
         "lore": false
@@ -440,58 +492,6 @@
         "db": -9,
         "dxcc": "United States",
         "dxcc_code": "K",
-        "timestamp": 1797692400000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "N6GN4",
-        "grid": "DN70",
-        "band": null,
-        "freq": 21.075691,
-        "db": 4,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1797692400000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "GM0MAK",
-        "grid": "IO87",
-        "band": null,
-        "freq": 21.075691,
-        "db": -16,
-        "dxcc": "Scotland",
-        "dxcc_code": "GM",
-        "timestamp": 1797692400000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "EI4HQ",
-        "grid": "IO51",
-        "band": null,
-        "freq": 21.075693,
-        "db": -15,
-        "dxcc": "Ireland",
-        "dxcc_code": "EI",
-        "timestamp": 1797692400000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "ON8WR",
-        "grid": "JO11",
-        "band": null,
-        "freq": 21.075736,
-        "db": -15,
-        "dxcc": "Belgium",
-        "dxcc_code": "ON",
         "timestamp": 1797692400000,
         "direction": "tx",
         "status": "SPOTTED",
