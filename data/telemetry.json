@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-19T16:23:09Z",
+  "timestamp": "2026-12-19T16:33:07Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,32 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "F6BIA",
+        "grid": "JN18",
+        "band": null,
+        "freq": 18.10221,
+        "db": -12,
+        "dxcc": "France",
+        "dxcc_code": "F",
+        "timestamp": 1797697466000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "PV8AJ",
+        "grid": "FJ92",
+        "band": null,
+        "freq": 18.101502,
+        "db": -17,
+        "dxcc": "Brazil",
+        "dxcc_code": "PY",
+        "timestamp": 1797697302000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "F8AEJ",
@@ -134,19 +160,6 @@
         "lore": false
       },
       {
-        "call": "PV8AJ",
-        "grid": "FJ92",
-        "band": null,
-        "freq": 18.101504,
-        "db": -18,
-        "dxcc": "Brazil",
-        "dxcc_code": "PY",
-        "timestamp": 1797695936000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "F4DIA",
         "grid": "JN36",
         "band": null,
@@ -168,19 +181,6 @@
         "dxcc": "Ecuador",
         "dxcc_code": "HC",
         "timestamp": 1797695906000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "F6BIA",
-        "grid": "JN18",
-        "band": null,
-        "freq": 18.102011,
-        "db": -15,
-        "dxcc": "France",
-        "dxcc_code": "F",
-        "timestamp": 1797695546000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
