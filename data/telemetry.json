@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-19T14:03:15Z",
+  "timestamp": "2026-12-19T14:13:06Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,32 @@
         "lore": true
       },
       {
+        "call": "F4MXT/P",
+        "grid": "JN25",
+        "band": null,
+        "freq": 18.101287,
+        "db": -18,
+        "dxcc": "France",
+        "dxcc_code": "F",
+        "timestamp": 1797688961000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "SP5GRM",
+        "grid": "JO92",
+        "band": null,
+        "freq": 18.101089,
+        "db": -17,
+        "dxcc": "Poland",
+        "dxcc_code": "SP",
+        "timestamp": 1797688952000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "HB9ACA",
         "grid": "JN36",
         "band": null,
@@ -103,19 +129,6 @@
         "dxcc": "Ukraine",
         "dxcc_code": "UR",
         "timestamp": 1797686027000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "DF8XC",
-        "grid": "JO41",
-        "band": null,
-        "freq": 14.075782,
-        "db": -20,
-        "dxcc": "Fed. Rep. of Germany",
-        "dxcc_code": "DL",
-        "timestamp": 1797685737000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
@@ -602,19 +615,6 @@
         "lore": false
       },
       {
-        "call": "KJ6MKI",
-        "grid": "CM88",
-        "band": null,
-        "freq": 14.075695,
-        "db": -13,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1797686475000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "C6AVD",
         "grid": "FL15",
         "band": null,
@@ -672,6 +672,19 @@
         "band": null,
         "freq": 14.075695,
         "db": 8,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1797686475000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "KJ6MKI",
+        "grid": "CM88",
+        "band": null,
+        "freq": 14.075695,
+        "db": -13,
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1797686475000,
