@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-19T10:43:16Z",
+  "timestamp": "2026-12-19T10:53:16Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -60,10 +60,10 @@
         "grid": "FH99",
         "band": null,
         "freq": 14.07651,
-        "db": -18,
+        "db": -17,
         "dxcc": "Brazil",
         "dxcc_code": "PY",
-        "timestamp": 1797675961000,
+        "timestamp": 1797677373000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
