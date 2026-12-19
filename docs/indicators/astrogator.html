@@ -141,18 +141,17 @@ function makeStars(){
   const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
   const colors=["#dce7ff","#b9d9ff","#ffe4c4","#f8fbff"];
 
-  stars=Array.from({length:Math.min(300,Math.floor(W*H/3200))},()=>{
-    return {
-      x:rand()*W,
-      y:rand()*H,
-      r:.45+rand()*.9,
-      a:.28+rand()*.62,
-      color:colors[Math.floor(rand()*colors.length)],
-      phase:rand()*Math.PI*2,
-      rate:.7+rand()*1.4,
-      twinkle:.18+rand()*.3
-    };
+  stars=Array.from({length:Math.min(300,Math.floor(W*H/3200))},()=>({
+    x:rand()*W,
+    y:rand()*H,
+    r:.45+rand()*.9,
+    a:.28+rand()*.62, 
+    color:colors[Math.floor(rand()*colors.length)],
+    phase:rand()*Math.PI*2,
+    rate:.7+rand()*1.4,
+    twinkle:.18+rand()*.3
   }));
+}
 
 addEventListener("resize",resize,{passive:true});
 resize();
@@ -191,7 +190,7 @@ function background(time=0){
   }
 
   for(const s of stars){
-    const pulse=1-s.twinkle*(.5+.5*Math.sin(time*.001*s.rate+s.phase));
+    const pulse=1-s.twinkle*(.6+.4*Math.sin(time*.0015*s.rate+s.phase));
     ctx.globalAlpha=s.a*pulse;
     ctx.fillStyle=s.color;
     ctx.beginPath();
