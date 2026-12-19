@@ -74,10 +74,10 @@
   </div>
   <div id="controls">
     <button id="decipherButton" class="ctl" type="button" disabled>
-      <span>[ DECIPHER LOGOGRAM INTO ENGLISH<span id="decipherCount" aria-hidden="true"></span> ]</span>
+      <span>[DECIPHER LOGOGRAM (ENGLISH)<span id="decipherCount" aria-hidden="true"></span>]</span>
     </button>
     <button id="returnButton" class="ctl" type="button" disabled>
-      [ RETURN TO BETA FIVE COMM-STATION ]
+      [RETURN TO BETA FIVE COMM-STATION]
     </button>
   </div>
 </main>
@@ -143,7 +143,7 @@ const CONFIG = {
 
   // Increase tendril counts or vapor particles for added complexity.
   tendrilsMin: 14,
-  tendrilsMax: 48,
+  tendrilsMax: 32,
   vaporParticles: 120,
   pixelRatioLimit: 2,
   background: "#969c9b",
@@ -245,6 +245,90 @@ function decodeLine() {
     ? CONFIG.words[index]
     : CONFIG.fallbackWord;
 }
+
+/* ---- Infrasound reveal: Arrival-style organic rumble ---------------------
+   Synthesized live (no samples, no assets): beating sub-oscillators for the
+   grumble, a brown-noise wind bed under a drifting lowpass, a descending
+   deep sine for weight, and a slow breathing pulse. Slams on click to
+   startle, then softens until the glyph finishes fading. ------------------ */
+let audioCtx = null;
+function playRumble(durationMs) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+
+    const t0 = audioCtx.currentTime + 0.03;
+    const dur = Math.max(2, durationMs / 1000);
+
+    const comp = audioCtx.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.knee.value = 12;
+    comp.ratio.value = 4; comp.attack.value = 0.01; comp.release.value = 0.4;
+    comp.connect(audioCtx.destination);
+
+    const master = audioCtx.createGain();
+    master.connect(comp);
+    /* Startle: 50 ms slam to 0.9, then long exponential softening to silence
+       timed to land just as the glyph finishes dissolving. */
+    master.gain.setValueAtTime(0.0001, t0);
+    master.gain.exponentialRampToValueAtTime(0.9, t0 + 0.05);
+    master.gain.exponentialRampToValueAtTime(0.35, t0 + dur * 0.35);
+    master.gain.exponentialRampToValueAtTime(0.16, t0 + dur * 0.65);
+    master.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+    /* Sub drone: 38 Hz pair beating at ~0.7 Hz (the grumble) over a deep
+       sine that slides 26 -> 21 Hz (settling weight). */
+    const sub = audioCtx.createGain(); sub.gain.value = 0.5; sub.connect(master);
+    const voices = [
+      { type: "triangle", f: 38.0, g: 0.45 },
+      { type: "sine",     f: 38.7, g: 0.30 }
+    ].map(v => {
+      const o = audioCtx.createOscillator(), og = audioCtx.createGain();
+      o.type = v.type; o.frequency.value = v.f; og.gain.value = v.g;
+      o.connect(og); og.connect(sub);
+      o.start(t0); o.stop(t0 + dur);
+      return o;
+    });
+    const deep = audioCtx.createOscillator(), deepG = audioCtx.createGain();
+    deep.type = "sine";
+    deep.frequency.setValueAtTime(26, t0);
+    deep.frequency.linearRampToValueAtTime(21, t0 + dur);
+    deepG.gain.value = 0.85;
+    deep.connect(deepG); deepG.connect(sub);
+    deep.start(t0); deep.stop(t0 + dur);
+
+    /* Breathing: ~0.45 Hz wobble on the sub bus. */
+    const lfo = audioCtx.createOscillator(), lfoG = audioCtx.createGain();
+    lfo.frequency.value = 0.45; lfoG.gain.value = 0.16;
+    lfo.connect(lfoG); lfoG.connect(sub.gain);
+    lfo.start(t0); lfo.stop(t0 + dur);
+
+    /* Wind bed: looped brown noise through a lowpass whose cutoff is swept
+       by a very slow LFO — the processed "tension wind" around the shell. */
+    const n = Math.floor(audioCtx.sampleRate * 2);
+    const buf = audioCtx.createBuffer(1, n, audioCtx.sampleRate);
+    const ch = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < n; i++) {
+      last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+      ch[i] = last * 3.5;
+    }
+    const wind = audioCtx.createBufferSource();
+    wind.buffer = buf; wind.loop = true;
+    const filt = audioCtx.createBiquadFilter();
+    filt.type = "lowpass"; filt.frequency.value = 70; filt.Q.value = 0.8;
+    const windG = audioCtx.createGain(); windG.gain.value = 0.9;
+    wind.connect(filt); filt.connect(windG); windG.connect(master);
+    const windLfo = audioCtx.createOscillator(), windLfoG = audioCtx.createGain();
+    windLfo.frequency.value = 0.07; windLfoG.gain.value = 55;
+    windLfo.connect(windLfoG); windLfoG.connect(filt.frequency);
+    wind.start(t0); wind.stop(t0 + dur);
+    windLfo.start(t0); windLfo.stop(t0 + dur);
+
+    setTimeout(() => { try { master.disconnect(); } catch (_) {} },
+      durationMs + 300);
+  } catch (_) { /* audio unsupported: stay silent */ }
+}
+
 function rand() {
   randomState = (randomState + 0x6D2B79F5) | 0;
   let t = randomState;
@@ -613,6 +697,7 @@ decipherButton.addEventListener("click", () => {
   decipheredAt = nowElapsed;
   decipherButton.disabled = true;
   canvas.setAttribute("aria-label", "Decoded: " + decipherLine);
+  playRumble(holdEnd + dissolveSpan() - nowElapsed);
 });
 
 function updateControls(elapsed, holdEnd) {
