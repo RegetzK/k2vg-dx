@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-19T17:33:09Z",
+  "timestamp": "2026-12-19T17:43:09Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -77,32 +77,6 @@
         "dxcc": "Venezuela",
         "dxcc_code": "YV",
         "timestamp": 1797698952000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "CT3MD",
-        "grid": "IM13",
-        "band": null,
-        "freq": 18.10098,
-        "db": -19,
-        "dxcc": "Madeira Islands",
-        "dxcc_code": "CT3",
-        "timestamp": 1797698427000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "G0JHC",
-        "grid": "IO83",
-        "band": null,
-        "freq": 18.101356,
-        "db": -18,
-        "dxcc": "England",
-        "dxcc_code": "G",
-        "timestamp": 1797698012000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
