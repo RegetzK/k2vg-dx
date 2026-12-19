@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-19T13:03:13Z",
+  "timestamp": "2026-12-19T13:13:18Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,32 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "DF8XC",
+        "grid": "JO41",
+        "band": null,
+        "freq": 14.075782,
+        "db": -20,
+        "dxcc": "Fed. Rep. of Germany",
+        "dxcc_code": "DL",
+        "timestamp": 1797685737000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "HK4SAN",
+        "grid": "FJ26",
+        "band": null,
+        "freq": 14.074894,
+        "db": -5,
+        "dxcc": "Colombia",
+        "dxcc_code": "HK",
+        "timestamp": 1797685288000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       }
     ]
   }
