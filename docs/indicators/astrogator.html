@@ -40,6 +40,14 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   width:min(92vw,520px);opacity:0;transition:opacity .7s;text-shadow:0 1px 5px #000
 }
 #clock.on{opacity:1}
+#clock.dilation #clock-value{
+  animation:clockPulse 1.5s ease-in-out infinite;
+  color:#fff0b5
+}
+@keyframes clockPulse{
+  0%,100%{text-shadow:0 1px 5px #000,0 0 4px #ffb56c55}
+  50%{text-shadow:0 1px 5px #000,0 0 15px #ffd98c,0 0 27px #ff8f56aa}
+}
 #clock-label{font-size:clamp(11px,2.5vw,13.5px);letter-spacing:1px;color:#b9d5ff}
 #clock-value{margin-top:4px;font-size:clamp(25.5px,4.5vw,36px);font-weight:bold;letter-spacing:2px}
 #clock-note{margin-top:3px;font-size:clamp(10px,2.2vw,12px);letter-spacing:.5px;color:#ff9b8e}
@@ -85,10 +93,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="caption" id="capA">ENDURANCE // STABLE GARGANTUA ORBIT</div>
   <div class="caption" id="capB">SUPER MASSIVE QUANTUM SINGULARITY</div>
   <div class="caption" id="capC">RANGER // MILLER’S PLANET DESCENT</div>
-  <div class="caption" id="capD">ONE HOUR HERE ≈ 7 HOURS OFFPLANET</div>
+  <div class="caption" id="capD">ONE HOUR HERE // 7 YEARS FAR AWAY</div>
 </div>
 <div id="clock">
-  <div id="clock-label">STARDATE // FACTORING TIME DILATION</div>
+  <div id="clock-label">STARDATE // PLANETARY TIME DILATION</div>
   <div id="clock-value">2068.120</div>
   <div id="clock-note">LOCAL TIME ACCELERATING</div>
 </div>
@@ -127,28 +135,72 @@ function resize(){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   makeStars();
 }
+
 function makeStars(){
   let seed=84271;
   const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
-  stars=Array.from({length:Math.min(220,Math.floor(W*H/4200))},()=>({
-    x:rand()*W,y:rand()*H,r:.35+rand()*.75,a:.18+rand()*.55
+  const colors=["#dce7ff","#b9d9ff","#ffe4c4","#f8fbff"];
+
+  stars=Array.from({length:Math.min(300,Math.floor(W*H/3200))},()=>{
+    return {
+      x:rand()*W,
+      y:rand()*H,
+      r:.45+rand()*.9,
+      a:.28+rand()*.62,
+      color:colors[Math.floor(rand()*colors.length)],
+      phase:rand()*Math.PI*2,
+      rate:.7+rand()*1.4,
+      twinkle:.18+rand()*.3
+    };
   }));
-}
+
 addEventListener("resize",resize,{passive:true});
 resize();
 
-function background(){
-  ctx.fillStyle="#02030a";ctx.fillRect(0,0,W,H);
+
+function background(time=0){
+  ctx.fillStyle="#02030a";
+  ctx.fillRect(0,0,W,H);
+
+  // Very faint, fixed nebula haze; a few broad gradients, not particle clouds.
+  const haze=ctx.createRadialGradient(W*.46,H*.32,0,W*.46,H*.32,Math.min(W,H)*.8);
+  haze.addColorStop(0,"rgba(42,34,64,.25)");
+  haze.addColorStop(.48,"rgba(22,31,57,.09)");
+  haze.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=haze;
+  ctx.fillRect(0,0,W,H);
+
+  const cloud=ctx.createRadialGradient(W*.18,H*.72,0,W*.18,H*.72,Math.min(W,H)*.42);
+  cloud.addColorStop(0,"rgba(37,76,113,.09)");
+  cloud.addColorStop(.55,"rgba(35,55,91,.035)");
+  cloud.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=cloud;
+  ctx.fillRect(0,0,W,H);
+
+  // Sparse, dim cluster away from the main subjects.
+  for(let i=0;i<18;i++){
+    const a=i*2.399;
+    const radius=7+((i*19)%46);
+    const sx=W*.19+Math.cos(a)*radius;
+    const sy=H*.25+Math.sin(a)*radius*.62;
+    ctx.globalAlpha=.2+(i%4)*.035;
+    ctx.fillStyle=i%5===0?"#c6ddff":"#b9c7e8";
+    ctx.beginPath();
+    ctx.arc(sx,sy,.45+(i%3)*.18,0,Math.PI*2);
+    ctx.fill();
+  }
+
   for(const s of stars){
-    ctx.globalAlpha=s.a;ctx.fillStyle="#dce7ff";
-    ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
+    const pulse=1-s.twinkle*(.5+.5*Math.sin(time*.001*s.rate+s.phase));
+    ctx.globalAlpha=s.a*pulse;
+    ctx.fillStyle=s.color;
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fill();
   }
   ctx.globalAlpha=1;
-  const haze=ctx.createRadialGradient(W*.46,H*.32,0,W*.46,H*.32,Math.min(W,H)*.8);
-  haze.addColorStop(0,"rgba(30,24,45,.19)");
-  haze.addColorStop(1,"rgba(0,0,0,0)");
-  ctx.fillStyle=haze;ctx.fillRect(0,0,W,H);
 }
+
 function blackHole(time,alpha=1){
   const cx=W*.51,cy=H*.34,R=Math.min(W,H)*.115;
   const turn=time*.000173;
@@ -173,6 +225,22 @@ function blackHole(time,alpha=1){
     ctx.strokeStyle=`rgba(255,${225-i*17},${170-i*18},${.17-i*.017})`;
     ctx.lineWidth=Math.max(1,R*.055);ctx.stroke();
   }
+
+  // Small, uneven bright sectors suggest turbulent hot matter.
+  for(let i=0;i<9;i++){
+    const a=turn*(1.33+i*.035)+i*2.17;
+    const span=.12+.08*(.5+.5*Math.sin(turn*5+i*2.1));
+    const rr=R*(1.26+(i%4)*.16);
+    ctx.beginPath();
+    ctx.ellipse(
+      Math.sin(turn*2.2+i)*R*.018,
+      Math.cos(turn*1.8+i*1.7)*R*.012,
+      rr*1.65,rr*1.65,turn*1.33+i*.02,a,a+span
+    );
+    ctx.strokeStyle=`rgba(255,${244-i*5},${218-i*10},${.24+.2*(.5+.5*Math.sin(turn*4+i))})`;
+    ctx.lineWidth=Math.max(1.5,R*.075);
+    ctx.stroke();
+  }
   ctx.restore();
 
   // Lensed arcs above and below the event horizon.
@@ -195,9 +263,9 @@ function blackHole(time,alpha=1){
   ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);
   ctx.fillStyle="#000";ctx.fill();
   ctx.beginPath();ctx.arc(cx,cy,R*1.035,turn*1.33,turn*1.33+Math.PI*1.55);
-  ctx.strokeStyle="rgba(215,239,255,.68)";ctx.lineWidth=Math.max(1.2,R*.027);ctx.stroke();
+  ctx.strokeStyle="rgba(215,239,255,.56)";ctx.lineWidth=Math.max(1.2,R*.027);ctx.stroke();
   ctx.beginPath();ctx.arc(cx,cy,R*1.07,turn*1.33+Math.PI,turn*1.33+Math.PI*1.55);
-  ctx.strokeStyle="rgba(255,251,232,.82)";ctx.lineWidth=Math.max(1.2,R*.035);ctx.stroke();
+  ctx.strokeStyle="rgba(255,251,232,.7)";ctx.lineWidth=Math.max(1.2,R*.035);ctx.stroke();
   ctx.restore();
 }
 
@@ -240,6 +308,7 @@ function planet(time){
   ctx.fillStyle=shadow;ctx.fillRect(x-r,y-r,r*2,r*2);
   ctx.restore();
 
+  // Thin atmospheric rim separates the planet from the dark background.
   const air=ctx.createRadialGradient(x,y,r*.82,x,y,r*1.28);
   air.addColorStop(0,"rgba(50,95,155,0)");
   air.addColorStop(.44,"rgba(95,155,225,.21)");
@@ -248,7 +317,6 @@ function planet(time){
   ctx.fillStyle=air;ctx.beginPath();ctx.arc(x,y,r*1.28,0,Math.PI*2);ctx.fill();
   ctx.restore();
 }
-
 function endurance(x,y,scale,rotation=0,alpha=1){
   ctx.save();ctx.translate(x,y);ctx.rotate(rotation);ctx.scale(scale,scale);
   ctx.globalAlpha=alpha;ctx.strokeStyle="rgba(208,224,236,.78)";ctx.lineWidth=1.4;
@@ -282,106 +350,56 @@ function ranger(x,y,scale,angle=0,alpha=1,thrust=0){
     exhaust.addColorStop(0,`rgba(175,225,255,${Math.min(.95,thrust*1.25)})`);
     exhaust.addColorStop(.32,`rgba(75,165,255,${Math.min(.72,thrust*.9)})`);
     exhaust.addColorStop(1,"rgba(55,125,255,0)");
-
     ctx.fillStyle=exhaust;
     ctx.beginPath();
-    ctx.moveTo(-3,7);
-    ctx.lineTo(0,7+len);
-    ctx.lineTo(3,7);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(-3,7);ctx.lineTo(0,7+len);ctx.lineTo(3,7);
+    ctx.closePath();ctx.fill();
   }
 
   // Dark, angular outer wing edge.
-  ctx.fillStyle="#343a3e";
-  ctx.strokeStyle="#697176";
-  ctx.lineWidth=1;
+  ctx.fillStyle="#343a3e";ctx.strokeStyle="#697176";ctx.lineWidth=1;
   ctx.beginPath();
-  ctx.moveTo(-4,-10);  // clipped, blunt nose
-  ctx.lineTo(4,-10);
-  ctx.lineTo(7,-7);
-  ctx.lineTo(16,-1);   // broad delta shoulders
-  ctx.lineTo(12,4);
-  ctx.lineTo(7,5);
-  ctx.lineTo(5,9);
-  ctx.lineTo(-5,9);
-  ctx.lineTo(-7,5);
-  ctx.lineTo(-12,4);
-  ctx.lineTo(-16,-1);
-  ctx.lineTo(-7,-7);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
+  ctx.moveTo(-4,-10);ctx.lineTo(4,-10);
+  ctx.lineTo(7,-7);ctx.lineTo(16,-1);ctx.lineTo(12,4);
+  ctx.lineTo(7,5);ctx.lineTo(5,9);ctx.lineTo(-5,9);
+  ctx.lineTo(-7,5);ctx.lineTo(-12,4);ctx.lineTo(-16,-1);
+  ctx.lineTo(-7,-7);ctx.closePath();
+  ctx.fill();ctx.stroke();
 
   // Light central hull.
-  ctx.fillStyle="#a4a8a7";
-  ctx.strokeStyle="#d0d2ce";
-  ctx.lineWidth=.9;
+  ctx.fillStyle="#a4a8a7";ctx.strokeStyle="#d0d2ce";ctx.lineWidth=.9;
   ctx.beginPath();
-  ctx.moveTo(-3.5,-9);
-  ctx.lineTo(3.5,-9);
-  ctx.lineTo(5,-6);
-  ctx.lineTo(8,1);
-  ctx.lineTo(5,6);
-  ctx.lineTo(3,8);
-  ctx.lineTo(-3,8);
-  ctx.lineTo(-5,6);
-  ctx.lineTo(-8,1);
-  ctx.lineTo(-5,-6);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
+  ctx.moveTo(-3.5,-9);ctx.lineTo(3.5,-9);ctx.lineTo(5,-6);
+  ctx.lineTo(8,1);ctx.lineTo(5,6);ctx.lineTo(3,8);
+  ctx.lineTo(-3,8);ctx.lineTo(-5,6);ctx.lineTo(-8,1);
+  ctx.lineTo(-5,-6);ctx.closePath();
+  ctx.fill();ctx.stroke();
 
   // Swept wing surfaces.
   ctx.fillStyle="#737a7d";
   ctx.beginPath();
-  ctx.moveTo(-6,-6);
-  ctx.lineTo(-14,-1);
-  ctx.lineTo(-11,2);
-  ctx.lineTo(-6,3);
-  ctx.lineTo(-3,0);
-  ctx.closePath();
-  ctx.fill();
-
+  ctx.moveTo(-6,-6);ctx.lineTo(-14,-1);ctx.lineTo(-11,2);
+  ctx.lineTo(-6,3);ctx.lineTo(-3,0);ctx.closePath();ctx.fill();
   ctx.beginPath();
-  ctx.moveTo(6,-6);
-  ctx.lineTo(14,-1);
-  ctx.lineTo(11,2);
-  ctx.lineTo(6,3);
-  ctx.lineTo(3,0);
-  ctx.closePath();
-  ctx.fill();
+  ctx.moveTo(6,-6);ctx.lineTo(14,-1);ctx.lineTo(11,2);
+  ctx.lineTo(6,3);ctx.lineTo(3,0);ctx.closePath();ctx.fill();
 
   // Small dark cockpit/windows and panel marks.
   ctx.fillStyle="#20272c";
   ctx.beginPath();
-  ctx.moveTo(-2.5,-5);
-  ctx.lineTo(2.5,-5);
-  ctx.lineTo(3.3,-2.5);
-  ctx.lineTo(0,-1);
-  ctx.lineTo(-3.3,-2.5);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.strokeStyle="rgba(225,230,231,.42)";
-  ctx.lineWidth=.7;
+  ctx.moveTo(-2.5,-5);ctx.lineTo(2.5,-5);ctx.lineTo(3.3,-2.5);
+  ctx.lineTo(0,-1);ctx.lineTo(-3.3,-2.5);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="rgba(225,230,231,.42)";ctx.lineWidth=.7;
   ctx.beginPath();
-  ctx.moveTo(0,-.5);
-  ctx.lineTo(0,7);
-  ctx.moveTo(-5,4);
-  ctx.lineTo(-2,5);
-  ctx.moveTo(5,4);
-  ctx.lineTo(2,5);
+  ctx.moveTo(0,-.5);ctx.lineTo(0,7);
+  ctx.moveTo(-5,4);ctx.lineTo(-2,5);
+  ctx.moveTo(5,4);ctx.lineTo(2,5);
   ctx.stroke();
 
   // Rear engine block and twin dark outlets.
-  ctx.fillStyle="#4a5053";
-  ctx.fillRect(-5,7,10,2);
-
+  ctx.fillStyle="#4a5053";ctx.fillRect(-5,7,10,2);
   ctx.fillStyle="#20272c";
-  ctx.fillRect(-4.2,7.3,2.5,1.3);
-  ctx.fillRect(1.7,7.3,2.5,1.3);
-
+  ctx.fillRect(-4.2,7.3,2.5,1.3);ctx.fillRect(1.7,7.3,2.5,1.3);
   ctx.restore();
 }
 
@@ -408,16 +426,39 @@ function wave(level,time){
     ctx.beginPath();ctx.arc(x,yAt(x)-2,1.5,0,Math.PI*2);ctx.fill();
   }
 }
+function touchdown(time){
+  const x=W*.58,y=H*.64,r=Math.min(W,H)*.054;
+  const p=smooth((time-13700)/1800);
+  if(p<=0||p>=1)return;
+
+  // A restrained contact ring and a few blue-white spray glints.
+  const ringR=r*(.32+p*1.45);
+  ctx.save();
+  ctx.globalAlpha=(1-p)*.72;
+  ctx.strokeStyle="rgba(205,235,255,.9)";
+  ctx.lineWidth=Math.max(1.2,r*.035);
+  ctx.beginPath();
+  ctx.ellipse(x,y+r*.72,ringR,ringR*.23,0,0,Math.PI*2);
+  ctx.stroke();
+
+  for(let i=0;i<9;i++){
+    const a=i*2.399+time*.0008;
+    const dist=r*(.18+p*(.75+(i%3)*.12));
+    const sx=x+Math.cos(a)*dist;
+    const sy=y+Math.sin(a)*dist*.32+r*.58;
+    ctx.fillStyle=`rgba(205,235,255,${(1-p)*(.35+(i%3)*.14)})`;
+    ctx.beginPath();ctx.arc(sx,sy,Math.max(.7,r*.018),0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+}
 
 function stardateValue(elapsed){
   const start=2068*1000+120;
 
-  // Small background progression outside the planet stay:
-  // 50 units = about 18 days on this Stardate scale.
+  // Small background progression outside the planet stay.
   const normalProgress=50*clamp(elapsed/DURATION);
 
-  // About 23 years, 4 months, and 8 days pass externally
-  // during the compressed Miller's Planet landing sequence.
+  // About 23 years, 4 months, and 8 days pass during the landing sequence.
   const planetProgress=smooth((elapsed-15000)/11000);
   const planetTime=23350*planetProgress;
 
@@ -435,7 +476,7 @@ function scene(elapsed){
   if(t>=18000&&t<26000)water=.03+.82*ease((t-18000)/8000);
   else if(t>=26000&&t<33000)water=.85*(1-ease((t-26000)/7000));
 
-  background();
+  background(t);
   planet(t);
   blackHole(t,t<1200?smooth(t/1200):1);
 
@@ -462,7 +503,7 @@ function scene(elapsed){
     rx=mix(W*.84,px,q);ry=mix(H*.20,py,q);
     rAlpha=t<5600?smooth((t-5000)/600):1;
 
-    // Aim along the descent, then rotate into a brief braking burn.
+    // Aim along descent, then rotate into a brief braking burn.
     ra=heading(px-W*.84,py-H*.20);
     const brake=smooth((t-12500)/1500);
     ra+=Math.PI*brake;
@@ -483,35 +524,35 @@ function scene(elapsed){
     rx=mix(W*.62,ex,q);ry=mix(H*.55,ey,q);
     rs=mix(.4,.25,q);rAlpha=1;
 
-    // Rotate into reverse thrust as it slows for Endurance.
+    // Rotate into reverse thrust while slowing for Endurance.
     const brake=smooth((t-37000)/2000);
     ra=heading(ex-W*.62,ey-H*.55)+Math.PI*brake;
     thrust=mix(.35,.18,brake);
   }else if(t>=39000){
     rx=ex;ry=ey;rs=.25;rAlpha=0;
   }
-
   wave(water,t);
+  touchdown(t);
   endurance(ex,ey,es,er,ea);
   if(rAlpha>0)ranger(rx,ry,rs,ra,rAlpha,thrust);
 
+  const landed=t>=15000&&t<26000;
 
-const landed=t>=15000&&t<26000;
+  if(t>=5000&&t<42000){
+    clock.classList.add("on");
+    clock.classList.toggle("dilation",landed);
+    clockValue.textContent=stardateValue(t);
 
-if(t>=5000&&t<42000){
-  clock.classList.add("on");
-  clockValue.textContent=stardateValue(t);
-
-  clockNote.textContent=t<15000
-    ?"LOCAL TIME NORMAL"
-    :t<26000
-      ?"MILLER'S PLANET // TIME DILATION // 1 HOUR ≈ 7 YEARS"
-      :t<39000
-        ?"RENDEZVOUS // TIME OFFSET ESTABLISHED"
-        :"LOCAL TIME NORMAL";
-}else{
-  clock.classList.remove("on");
-}
+    clockNote.textContent=t<15000
+      ?"LOCAL TIME NORMAL"
+      :landed
+        ?"MILLER'S PLANET // 1 HOUR ≈ 7 YEARS"
+        :t<39000
+          ?"RENDEZVOUS // TIME OFFSET ESTABLISHED"
+          :"LOCAL TIME NORMAL";
+  }else{
+    clock.classList.remove("on","dilation");
+  }
 
   caps.forEach((el,i)=>{
     const ranges=[[500,7000],[1500,10500],[5000,17000],[21000,33000]];
@@ -522,7 +563,7 @@ if(t>=5000&&t<42000){
     t<14000?"RANGER DESCENT":
     t<15000?"LANDING SEQUENCE":
     t<39000?"TIME DILATION EFFECT RELATIVE TO OBSERVER":
-    "RETURN VECTOR ESTABLISHED // GARGANTUA-SIDE WORMHOLE → EARTH-SATURN";
+    "RETURN VECTOR ESTABLISHED // GARGANTUA-SIDE WORMHOLE → SATURN";
 
   statusText.textContent=t>=39000
     ?"NOMINAL TEMPORAL MECHANICS RE-ESTABLISHED"
@@ -533,6 +574,7 @@ if(t>=5000&&t<42000){
     redirectTimer=setTimeout(goToQRZ,2500);
   }
 }
+
 function frame(now){
   const elapsed=Math.min(now-startTime,DURATION);
   scene(elapsed);
@@ -542,7 +584,7 @@ function frame(now){
 function start(){
   if(raf)cancelAnimationFrame(raf);
   if(redirectTimer){clearTimeout(redirectTimer);redirectTimer=0}
-  clock.classList.remove("on");
+  clock.classList.remove("on","dilation");
   statusText.classList.remove("on");
   caps.forEach(el=>el.classList.remove("on"));
   panelText.textContent="TIMELINE LOCKED";
