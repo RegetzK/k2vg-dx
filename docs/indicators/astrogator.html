@@ -190,7 +190,7 @@ function background(time=0){
   }
 
   for(const s of stars){
-    const pulse=1-s.twinkle*(.6+.4*Math.sin(time*.0015*s.rate+s.phase));
+    const pulse=1-s.twinkle*(.5+.5*Math.sin(time*.001*s.rate+s.phase));
     ctx.globalAlpha=s.a*pulse;
     ctx.fillStyle=s.color;
     ctx.beginPath();
