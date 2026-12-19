@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#c8ccca">
+<meta name="theme-color" content="#969c9b">
 <title>Ink Logogram</title>
 <style>
   :root {
-    --ether: #c8ccca;
+    --ether: #969c9b;
     --ui-ink: #303536;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -26,56 +26,99 @@
     position: fixed; inset: 0; display: grid;
     grid-template-rows: minmax(0, 1fr) auto;
     justify-items: center; align-items: center;
-    padding: max(12px, var(--safe-top)) 12px max(18px, var(--safe-bottom));
+    row-gap: 8px;
+    padding: max(12px, var(--safe-top)) 12px max(16px, var(--safe-bottom));
     overflow: hidden; background: var(--ether);
+  }
+  #glyphWrap {
+    width: 100%; height: 100%; min-height: 0;
+    display: grid; place-items: center; overflow: hidden;
   }
   #glyphCanvas {
     display: block;
-    width: min(92vw, 72vh, 640px);
-    height: min(92vw, 72vh, 640px);
-    max-width: 100%; max-height: 100%;
     touch-action: none;
   }
-  #returnButton {
-    min-height: 48px; margin-top: 8px; padding: 10px 12px;
+  #controls {
+    display: flex; flex-wrap: wrap;
+    justify-content: center; align-items: stretch;
+    gap: 10px; width: 100%;
+  }
+  .ctl {
+    min-height: 48px; padding: 10px 12px;
     border: 1px solid rgba(40,45,45,.58); border-radius: 2px;
     background: rgba(225,228,226,.76); color: var(--ui-ink);
-    font: 18px/1.2 "Courier New", monospace; text-align: center;
+    font: 17px/1.2 "Courier New", monospace; text-align: center;
     cursor: pointer; visibility: hidden; opacity: 0;
-    transition: opacity 600ms ease;
+    transition: opacity 600ms ease, visibility 0s linear 600ms;
     -webkit-tap-highlight-color: transparent;
   }
-  #returnButton.is-visible { visibility: visible; opacity: 1; }
-  #returnButton:disabled { cursor: default; opacity: .65; }
-  #returnButton:focus-visible { outline: 2px solid #202526; outline-offset: 3px; }
-  @media (max-height: 520px) {
-    #glyphCanvas { width: min(72vw, 68vh, 500px); height: min(72vw, 68vh, 500px); }
-    #returnButton { min-height: 42px; padding: 7px 10px; font-size: 16px; }
+  .ctl.is-visible { visibility: visible; opacity: 1; transition: opacity 600ms ease; }
+  .ctl:disabled { cursor: default; opacity: .65; }
+  .ctl:focus-visible { outline: 2px solid #202526; outline-offset: 3px; }
+  #decipherCount {
+    display: inline-block; min-width: 5ch; text-align: left;
+    font-variant-numeric: tabular-nums; white-space: pre;
+  }
+  @media (max-width: 560px) {
+    .ctl { font-size: 16px; padding: 10px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    #returnButton { transition-duration: 0ms; }
+    .ctl, .ctl.is-visible { transition-duration: 0ms; }
   }
 </style>
 </head>
 <body>
 <main id="stage" aria-label="Animated ink logogram">
-  <canvas id="glyphCanvas" role="img" aria-label="A circular ink glyph forms and dissolves"></canvas>
-  <button id="returnButton" type="button" disabled>
-    [ RETURN TO BETA FIVE COMM-STATION ]
-  </button>
+  <div id="glyphWrap">
+    <canvas id="glyphCanvas" role="img" aria-label="A circular ink glyph forms and dissolves"></canvas>
+  </div>
+  <div id="controls">
+    <button id="decipherButton" class="ctl" type="button" disabled>
+      <span>[ DECIPHER LOGOGRAM INTO ENGLISH<span id="decipherCount" aria-hidden="true"></span> ]</span>
+    </button>
+    <button id="returnButton" class="ctl" type="button" disabled>
+      [ RETURN TO BETA FIVE COMM-STATION ]
+    </button>
+  </div>
 </main>
+
 <script>
+
 "use strict";
 
 const CONFIG = {
   destination: "https://www.qrz.com/db/K2VG",
 
-  // Phase lengths in milliseconds; total animation is 15 seconds.
+  // Phase lengths in milliseconds (default total 15 seconds).
   formMs: 5000,
-  holdMs: 5000,
+  holdMs: 10000,
   dissolveMs: 5000,
 
-  // Button appears at 5 seconds and becomes clickable at 10 seconds.
+  // Extra dissolve time granted once DECIPHER is tapped.
+  decipherExtraMs: 5000,
+  // Fade-in time for the revealed translation (ms).
+  decipherFadeMs: 350,
+
+  // Translation engine: astrophysics dictionary, one word per visit/logogram.
+  // A shuffle-bag in localStorage guarantees no repeats within the deck.
+  words: [
+    "PULSAR", "QUASAR", "BLAZAR", "MAGNETAR", "NEBULA", "SUPERNOVA",
+    "LEPTON", "HYPERNOVA", "DILITHIUM", "TETRYON", "SUPERCLUSTER", "INSOLINEAR",
+    "FILAMENT", "PROTOSTAR", "SINGULARITY", "SULLIVAN BELT", "SUPERGIANT", "HYPERGIANT",
+    "REDSHIFT", "BLUESHIFT", "PARSEC", "TACHYON", "FERMION", "BOSON",
+    "PHOTOSPHERE", "CHROMOSPHERE", "HELIOSPHERE", "MAGNETOSPHERE",
+    "IONOSPHERE", "PROTOPLANET", "SAURIAN", "REGOLITH", "HELIOPAUSE",
+    "PLANETESIMAL", "EXOPLANET", "ANTIMATTER", "POSITRON", "PERIHELION",
+    "APHELION", "PERIGEE", "PLASMA", "PERIASTRON", "APASTRON", "LAGRANGE",
+    "WILLIAMS BOX", "AURORA", "TERRAFORM", "ECLIPTIC", "SOLSTICE", "EQUINOX",
+    "LIBRATION", "PRECESSION", "NUTATION", "PARALLAX", "OCCULTATION",
+    "TRANSIT", "SUNSPOT", "HYPERSPACE", "WARPCORE", "EXOSPHERE", "TRILITHIUM",
+    "PHOTON", "NEUTRINO", "QUARK", "GLUON", "MULTIVERSE", "ACCRETION",
+    "ENTROPY", "LUMINOSITY", "NACELLE", "TRAJECTORY", "GRAVITON"
+  ],
+  fallbackWord: "WORMHOLE",
+
+  // Buttons appear at 5 s; DECIPHER is live 5-10 s; RETURN enables at 10 s.
   buttonShowMs: 5000,
   buttonEnableMs: 10000,
 
@@ -85,7 +128,7 @@ const CONFIG = {
 
   // Ring detail, thickness, and variable dark mass.
   samples: 150,
-  ringThicknessMultiplier: 1.15, // Raise for a heavier overall ring.
+  ringThicknessMultiplier: 1.15,
   massZonesMin: 3,
   massZonesMax: 7,
 
@@ -100,28 +143,108 @@ const CONFIG = {
 
   // Increase tendril counts or vapor particles for added complexity.
   tendrilsMin: 14,
-  tendrilsMax: 32,
+  tendrilsMax: 48,
   vaporParticles: 120,
   pixelRatioLimit: 2,
-  background: "#c8ccca",
-  ink: "#171b1c"
+  background: "#969c9b",
+  ink: "#171b1c",
+  decipherInk: "#0b0e0f"
 };
 
 const canvas = document.getElementById("glyphCanvas");
 const ctx = canvas.getContext("2d", { alpha: false });
+const wrap = document.getElementById("glyphWrap");
 const button = document.getElementById("returnButton");
-</script>
-<script>
-function makeSeed() {
-  const data = new Uint32Array(1);
-  if (window.crypto && crypto.getRandomValues) {
-    crypto.getRandomValues(data);
-    return data[0] || 1;
-  }
-  return (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
-}
-let randomState = makeSeed();
+const decipherButton = document.getElementById("decipherButton");
+const decipherCount = document.getElementById("decipherCount");
+/* ---- Translation engine -------------------------------------------------
+   Each visit draws a dictionary index from a persisted shuffle-bag, packs
+   (index, checksum, nonce) into a 32-bit codeword, encrypts it with a
+   4-round Feistel cipher, and seeds the glyph PRNG with the ciphertext.
+   The glyph therefore encodes its own translation; DECIPHER decrypts and
+   validates it. ------------------------------------------------------------------- */
+const CIPHER_KEYS = [0x51ED, 0x270B, 0x49A2, 0x6F3C];
+const WORD_COUNT = CONFIG.words.length;
+const INDEX_BITS = Math.max(1, Math.ceil(Math.log2(WORD_COUNT)));
+const CHECK_BITS = 4, SHIFT = INDEX_BITS + CHECK_BITS;
 
+function mix16(x) {                       /* Feistel round fn: no inverse needed */
+  x ^= x >>> 8;
+  x = Math.imul(x, 0x45d9);
+  x ^= x >>> 7;
+  x = Math.imul(x, 0x3e9b);
+  return (x ^ (x >>> 9)) & 0xffff;
+}
+function encrypt(cw) {
+  let l = cw >>> 16, r = cw & 0xffff;
+  for (const k of CIPHER_KEYS) { const nr = (l ^ mix16(k ^ r)) & 0xffff; l = r; r = nr; }
+  return ((l << 16) | r) >>> 0;
+}
+function decrypt(p) {
+  let l = p >>> 16, r = p & 0xffff;
+  for (let i = CIPHER_KEYS.length - 1; i >= 0; i--) {
+    const nl = (r ^ mix16(CIPHER_KEYS[i] ^ l)) & 0xffff; r = l; l = nl;
+  }
+  return ((l << 16) | r) >>> 0;
+}
+function checkBits(index, nonce) {
+  let x = Math.imul(index + 1, 0x9E3779B1) ^ nonce;
+  x ^= x >>> 15; x = Math.imul(x, 0x85EBCA6B); x ^= x >>> 13;
+  return (x >>> (32 - CHECK_BITS)) & ((1 << CHECK_BITS) - 1);
+}
+/* Shuffle-bag: pops one word index per visit from a persisted deck, so a
+   word cannot recur until the whole dictionary has been dealt once. */
+function drawIndex(count) {
+  const KEY = "inkGlyphDeck";
+  try {
+    let deck = JSON.parse(localStorage.getItem(KEY));
+    if (!Array.isArray(deck)) deck = [];
+    deck = deck.filter(i => Number.isInteger(i) && i >= 0 && i < count);
+    if (!deck.length) {
+      deck = Array.from({ length: count }, (_, i) => i);
+      for (let i = count - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      const last = Number(localStorage.getItem(KEY + "Last"));
+      if (deck[count - 1] === last)            // no repeat across refills
+        [deck[count - 1], deck[0]] = [deck[0], deck[count - 1]];
+    }
+    const index = deck.pop();
+    localStorage.setItem(KEY, JSON.stringify(deck));
+    localStorage.setItem(KEY + "Last", String(index));
+    return index;
+  } catch (_) {
+    return Math.floor(Math.random() * count);  // storage unavailable
+  }
+}
+function makeSeed() {
+  let payload = 0, buf = null;
+  if (window.crypto && crypto.getRandomValues) buf = new Uint32Array(1);
+  while (payload === 0) {                          /* splitmix rejects 0 */
+    let nonce;
+    if (buf) { crypto.getRandomValues(buf); nonce = buf[0]; }
+    else nonce = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+    nonce &= (1 << (32 - SHIFT)) - 1;
+    const index = drawIndex(WORD_COUNT);
+    const cw = ((nonce << SHIFT) | (checkBits(index, nonce) << INDEX_BITS) | index) >>> 0;
+    payload = encrypt(cw);
+  }
+  return payload;
+}
+/* Decode from the ORIGINAL ciphertext. rand() advances randomState during
+   glyph construction, so decrypt must read the captured payload, not it. */
+const seedPayload = makeSeed();
+let randomState = seedPayload;
+function decodeLine() {
+  const cw = decrypt(seedPayload);
+  const index = cw & ((1 << INDEX_BITS) - 1);
+  const nonce = cw >>> SHIFT;
+  const check = (cw >>> INDEX_BITS) & ((1 << CHECK_BITS) - 1);
+  return index < WORD_COUNT && checkBits(index, nonce) === check
+    ? CONFIG.words[index]
+    : CONFIG.fallbackWord;
+}
 function rand() {
   randomState = (randomState + 0x6D2B79F5) | 0;
   let t = randomState;
@@ -181,8 +304,7 @@ if (elementCount === 1) {
     ? [between(0.86, 1.02), between(0.86, 1.02), between(0.86, 1.02)]
     : [between(0.62, 0.78), between(0.84, 1.00), between(1.08, 1.25)];
 }
-</script>
-<script>
+
 const elements = elementScales.map(scale => ({
   angle: between(0, Math.PI * 2),
   scale,
@@ -255,8 +377,7 @@ const massSources = [
     strength: clamp(e.scale, 0.55, 1.3)
   }))
 ];
-</script>
-<script>
+
 const tendrils = [];
 const tendrilCount = integer(CONFIG.tendrilsMin, CONFIG.tendrilsMax);
 for (let i = 0; i < tendrilCount; i++) {
@@ -312,14 +433,13 @@ function drawSoft(x, y, size, alpha, shade = 0) {
   ctx.drawImage(sprites[shade], x - pixels, y - pixels, pixels * 2, pixels * 2);
   ctx.globalAlpha = 1;
 }
-</script>
-<script>
+
 function paintBackground() {
   const { x, y } = center();
   const g = ctx.createRadialGradient(x, y, 0, x, y, Math.max(viewWidth, viewHeight) * 0.78);
-  g.addColorStop(0, "#d4d8d6");
-  g.addColorStop(0.65, CONFIG.background);
-  g.addColorStop(1, "#bfc4c2");
+  g.addColorStop(0, "#a9afae");
+  g.addColorStop(0.65, "#9ba1a0");
+  g.addColorStop(1, CONFIG.background);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, viewWidth, viewHeight);
 }
@@ -336,7 +456,6 @@ const gapRatio = rand() < CONFIG.gapChance
 function gapAt(angle) {
   return gapRatio > 0 && angularDistance(angle, gapCenter) < Math.PI * gapRatio;
 }
-
 function drawRingSmoke(progress, opacity, time) {
   const r = baseRadius(), { x, y } = center();
   for (let i = 0; i < ring.length - 1; i += 2) {
@@ -378,8 +497,7 @@ function drawInkBand(progress, opacity, time) {
     ctx.lineWidth = w; ctx.stroke();
   }
 }
-</script>
-<script>
+
 function drawTendrils(progress, opacity) {
   const { x: cx, y: cy } = center(), r = baseRadius();
   for (const t of tendrils) {
@@ -426,19 +544,57 @@ function drawResidual(progress, opacity, time) {
   }
 }
 
+/* English reveal: fades in over decipherFadeMs, then shares the glyph's
+   dissolve opacity so text and ink fade out as one. */
+function drawDecipher(elapsed, opacity) {
+  if (decipheredAt === null) return;
+  const reveal = smooth((elapsed - decipheredAt) / CONFIG.decipherFadeMs);
+  if (reveal <= 0) return;
+  const alpha = clamp(opacity * reveal, 0, 1);
+  if (alpha <= 0) return;
+
+  const { x, y } = center(), r = baseRadius();
+  const inner = r * 1.35;                  // chord width inside the ink band
+  const maxWidth = inner;
+  let fontPx = r * 0.40;
+
+  ctx.save();
+  ctx.font = `bold ${fontPx}px "Courier New", monospace`;
+  const measured = ctx.measureText(decipherLine).width;
+  if (measured > maxWidth) {
+    fontPx *= maxWidth / measured;
+    ctx.font = `bold ${fontPx}px "Courier New", monospace`;
+  }
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = `rgba(11,14,15,${alpha})`;
+  ctx.fillText(decipherLine, x, y);
+  ctx.restore();
+}
+
 let startedAt = performance.now(), redirected = false;
+let decipheredAt = null, shownSeconds = -1;
+const decipherLine = decodeLine();
+
+function dissolveSpan() {
+  return CONFIG.dissolveMs + (decipheredAt !== null ? CONFIG.decipherExtraMs : 0);
+}
+
 function resizeCanvas() {
-  const rect = canvas.getBoundingClientRect();
-  viewWidth = Math.max(1, rect.width);
-  viewHeight = Math.max(1, rect.height);
+  const rect = wrap.getBoundingClientRect();
+  const size = Math.max(1, Math.floor(Math.min(rect.width, rect.height, 640)));
+  canvas.style.width = size + "px";
+  canvas.style.height = size + "px";
+  viewWidth = size;
+  viewHeight = size;
   dpr = Math.min(window.devicePixelRatio || 1, CONFIG.pixelRatioLimit);
-  canvas.width = Math.round(viewWidth * dpr);
-  canvas.height = Math.round(viewHeight * dpr);
+  canvas.width = Math.round(size * dpr);
+  canvas.height = Math.round(size * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 window.addEventListener("resize", resizeCanvas, { passive: true });
 window.addEventListener("orientationchange", resizeCanvas, { passive: true });
-if ("ResizeObserver" in window) new ResizeObserver(resizeCanvas).observe(canvas);
+if ("ResizeObserver" in window) new ResizeObserver(resizeCanvas).observe(wrap);
 resizeCanvas();
 
 function returnToStation() {
@@ -449,22 +605,52 @@ function returnToStation() {
 }
 button.addEventListener("click", returnToStation);
 
+decipherButton.addEventListener("click", () => {
+  if (decipherButton.disabled || decipheredAt !== null) return;
+  const nowElapsed = performance.now() - startedAt;
+  const holdEnd = CONFIG.formMs + CONFIG.holdMs;
+  if (nowElapsed < CONFIG.buttonShowMs || nowElapsed >= holdEnd) return;
+  decipheredAt = nowElapsed;
+  decipherButton.disabled = true;
+  canvas.setAttribute("aria-label", "Decoded: " + decipherLine);
+});
+
+function updateControls(elapsed, holdEnd) {
+  if (elapsed >= CONFIG.buttonShowMs) {
+    button.classList.add("is-visible");
+    decipherButton.classList.add("is-visible");
+  }
+  if (elapsed >= CONFIG.buttonEnableMs) button.disabled = false;
+
+  const remaining = holdEnd - elapsed;
+  const active = decipheredAt === null && remaining > 0;
+  if (elapsed >= CONFIG.buttonShowMs) decipherButton.disabled = !active;
+
+  const seconds = elapsed >= CONFIG.buttonShowMs && active
+    ? Math.ceil(remaining / 1000) : 0;
+  if (seconds !== shownSeconds) {
+    shownSeconds = seconds;
+    decipherCount.textContent = seconds > 0 ? ` · ${seconds}s` : "";
+  }
+}
+
 function frame(now) {
   const elapsed = now - startedAt;
   const holdEnd = CONFIG.formMs + CONFIG.holdMs;
-  const total = holdEnd + CONFIG.dissolveMs;
+  const dissolve = dissolveSpan();
+  const total = holdEnd + dissolve;
   const progress = clamp(elapsed / CONFIG.formMs, 0, 1);
   const opacity = elapsed >= holdEnd
-    ? 1 - smooth((elapsed - holdEnd) / CONFIG.dissolveMs) : 1;
+    ? 1 - smooth((elapsed - holdEnd) / dissolve) : 1;
 
   paintBackground();
   drawRingSmoke(progress, opacity, elapsed / 1000);
   drawInkBand(progress, opacity, elapsed / 1000);
   drawTendrils(progress, opacity);
   drawResidual(progress, opacity, elapsed / 1000);
+  drawDecipher(elapsed, opacity);
 
-  if (elapsed >= CONFIG.buttonShowMs) button.classList.add("is-visible");
-  if (elapsed >= CONFIG.buttonEnableMs) button.disabled = false;
+  updateControls(elapsed, holdEnd);
 
   if (elapsed < total && !redirected) requestAnimationFrame(frame);
   else if (!redirected) returnToStation();
