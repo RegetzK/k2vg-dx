@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-19T16:33:07Z",
+  "timestamp": "2026-12-19T16:43:13Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,32 @@
         "lore": true
       },
       {
+        "call": "CT3MD",
+        "grid": "IM13",
+        "band": null,
+        "freq": 18.10098,
+        "db": -19,
+        "dxcc": "Madeira Islands",
+        "dxcc_code": "CT3",
+        "timestamp": 1797698427000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "G0JHC",
+        "grid": "IO83",
+        "band": null,
+        "freq": 18.101356,
+        "db": -18,
+        "dxcc": "England",
+        "dxcc_code": "G",
+        "timestamp": 1797698012000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "F6BIA",
         "grid": "JN18",
         "band": null,
@@ -95,19 +121,6 @@
         "lore": false
       },
       {
-        "call": "CT3MD",
-        "grid": "IM13",
-        "band": null,
-        "freq": 18.100981,
-        "db": -17,
-        "dxcc": "Madeira Islands",
-        "dxcc_code": "CT3",
-        "timestamp": 1797696956000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "F6IFJ",
         "grid": "JO20",
         "band": null,
@@ -129,19 +142,6 @@
         "dxcc": "Spain",
         "dxcc_code": "EA",
         "timestamp": 1797696857000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "G0JHC",
-        "grid": "IO83",
-        "band": null,
-        "freq": 18.101356,
-        "db": -13,
-        "dxcc": "England",
-        "dxcc_code": "G",
-        "timestamp": 1797696581000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
@@ -207,19 +207,6 @@
         "dxcc": "France",
         "dxcc_code": "F",
         "timestamp": 1797694998000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "F1TXI",
-        "grid": "IN96",
-        "band": null,
-        "freq": 18.101812,
-        "db": -16,
-        "dxcc": "France",
-        "dxcc_code": "F",
-        "timestamp": 1797694652000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
