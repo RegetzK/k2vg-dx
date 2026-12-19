@@ -74,7 +74,7 @@
   </div>
   <div id="controls">
     <button id="decipherButton" class="ctl" type="button" disabled>
-      <span>[DECIPHER LOGOGRAM (ENGLISH)<span id="decipherCount" aria-hidden="true"></span>]</span>
+      <span>[DECIPHER LOGOGRAM (EN)<span id="decipherCount" aria-hidden="true"></span>]</span>
     </button>
     <button id="returnButton" class="ctl" type="button" disabled>
       [RETURN TO BETA FIVE COMM-STATION]
@@ -110,7 +110,7 @@ const CONFIG = {
     "IONOSPHERE", "PROTOPLANET", "SAURIAN", "REGOLITH", "HELIOPAUSE",
     "PLANETESIMAL", "EXOPLANET", "ANTIMATTER", "POSITRON", "PERIHELION",
     "APHELION", "PERIGEE", "PLASMA", "PERIASTRON", "APASTRON", "LAGRANGE",
-    "WILLIAMS BOX", "AURORA", "TERRAFORM", "ECLIPTIC", "SOLSTICE", "EQUINOX",
+    "WILLIAMS RAW BOX", "AURORA", "TERRAFORM", "ECLIPTIC", "SOLSTICE", "EQUINOX",
     "LIBRATION", "PRECESSION", "NUTATION", "PARALLAX", "OCCULTATION",
     "TRANSIT", "SUNSPOT", "HYPERSPACE", "WARPCORE", "EXOSPHERE", "TRILITHIUM",
     "PHOTON", "NEUTRINO", "QUARK", "GLUON", "MULTIVERSE", "ACCRETION",
@@ -261,18 +261,18 @@ function playRumble(durationMs) {
     const dur = Math.max(2, durationMs / 1000);
 
     const comp = audioCtx.createDynamicsCompressor();
-    comp.threshold.value = -18; comp.knee.value = 12;
-    comp.ratio.value = 4; comp.attack.value = 0.01; comp.release.value = 0.4;
+    comp.threshold.value = -8; comp.knee.value = 10;
+    comp.ratio.value = 3; comp.attack.value = 0.005; comp.release.value = 0.4;
     comp.connect(audioCtx.destination);
 
     const master = audioCtx.createGain();
     master.connect(comp);
-    /* Startle: 50 ms slam to 0.9, then long exponential softening to silence
-       timed to land just as the glyph finishes dissolving. */
+    /* Startle: 30 ms slam to 1.6, steep fall to half within a second,
+       settling to silence exactly as the glyph finishes dissolving. */
     master.gain.setValueAtTime(0.0001, t0);
-    master.gain.exponentialRampToValueAtTime(0.9, t0 + 0.05);
-    master.gain.exponentialRampToValueAtTime(0.35, t0 + dur * 0.35);
-    master.gain.exponentialRampToValueAtTime(0.16, t0 + dur * 0.65);
+    master.gain.exponentialRampToValueAtTime(2.6, t0 + 0.03);
+    master.gain.exponentialRampToValueAtTime(0.5, t0 + 0.9);
+    master.gain.exponentialRampToValueAtTime(0.22, t0 + dur * 0.4);
     master.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
 
     /* Sub drone: 38 Hz pair beating at ~0.7 Hz (the grumble) over a deep
@@ -323,6 +323,18 @@ function playRumble(durationMs) {
     windLfo.connect(windLfoG); windLfoG.connect(filt.frequency);
     wind.start(t0); wind.stop(t0 + dur);
     windLfo.start(t0); windLfo.stop(t0 + dur);
+
+    /* Counter-tone: thin high sine rising as the low rumble fades — the
+       film "tinnitus/tension" inversion. Own envelope, bypasses master. */
+    const high = audioCtx.createOscillator(), highG = audioCtx.createGain();
+    high.type = "sine";
+    high.frequency.setValueAtTime(2400, t0);
+    high.frequency.linearRampToValueAtTime(3100, t0 + dur);  // slow rise = unease
+    highG.gain.setValueAtTime(0.0001, t0);
+    highG.gain.exponentialRampToValueAtTime(0.05, t0 + dur * 0.9);
+    highG.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); // dies WITH the glyph
+    high.connect(highG); highG.connect(comp);
+    high.start(t0); high.stop(t0 + dur);
 
     setTimeout(() => { try { master.disconnect(); } catch (_) {} },
       durationMs + 300);
