@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-19T18:23:08Z",
+  "timestamp": "2026-12-19T18:33:08Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,19 +54,6 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
-      },
-      {
-        "call": "EA4T",
-        "grid": "IN70",
-        "band": null,
-        "freq": 14.075306,
-        "db": -19,
-        "dxcc": "Spain",
-        "dxcc_code": "EA",
-        "timestamp": 1797701171000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
       }
     ]
   }
