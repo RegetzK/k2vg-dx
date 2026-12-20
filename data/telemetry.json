@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-20T22:23:05Z",
+  "timestamp": "2026-12-20T22:33:03Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,32 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "PY2MZ",
+        "grid": "GG66",
+        "band": null,
+        "freq": 14.076112,
+        "db": -18,
+        "dxcc": "Brazil",
+        "dxcc_code": "PY",
+        "timestamp": 1797805353000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "PY5AL",
+        "grid": "GG54",
+        "band": null,
+        "freq": 14.07531,
+        "db": -19,
+        "dxcc": "Brazil",
+        "dxcc_code": "PY",
+        "timestamp": 1797805318000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "PY4LH",
