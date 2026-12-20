@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-20T19:13:07Z",
+  "timestamp": "2026-12-20T19:23:10Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,19 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "HC1CB",
+        "grid": "FI09",
+        "band": null,
+        "freq": 21.076144,
+        "db": -19,
+        "dxcc": "Ecuador",
+        "dxcc_code": "HC",
+        "timestamp": 1797794082000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       }
     ]
   }
