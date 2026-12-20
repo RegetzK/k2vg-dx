@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-20T18:23:09Z",
+  "timestamp": "2026-12-20T18:33:06Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -77,19 +77,6 @@
         "dxcc": "Ecuador",
         "dxcc_code": "HC",
         "timestamp": 1797788082000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "EA7Z",
-        "grid": "IM67",
-        "band": null,
-        "freq": 21.076552,
-        "db": -17,
-        "dxcc": "Spain",
-        "dxcc_code": "EA",
-        "timestamp": 1797787548000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
