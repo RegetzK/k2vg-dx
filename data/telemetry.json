@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-20T21:03:08Z",
+  "timestamp": "2026-12-20T21:13:04Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,19 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "HK3TY",
+        "grid": "FJ24",
+        "band": null,
+        "freq": 14.076032,
+        "db": -14,
+        "dxcc": "Colombia",
+        "dxcc_code": "HK",
+        "timestamp": 1797800637000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "PV8AJ",
