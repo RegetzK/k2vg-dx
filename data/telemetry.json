@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-20T20:13:11Z",
+  "timestamp": "2026-12-20T20:23:10Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,14 +56,14 @@
         "lore": true
       },
       {
-        "call": "HC1CB",
-        "grid": "FI09",
+        "call": "PV8AJ",
+        "grid": "FJ92",
         "band": null,
-        "freq": 21.076144,
+        "freq": 21.075501,
         "db": -19,
-        "dxcc": "Ecuador",
-        "dxcc_code": "HC",
-        "timestamp": 1797794082000,
+        "dxcc": "Brazil",
+        "dxcc_code": "PY",
+        "timestamp": 1797797667000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
