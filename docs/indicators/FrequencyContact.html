@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K2VG // BETA FIVE // CROSS-TIME INTERCEPT</title>
+<style>
+  /* ── CONFIGURABLE COLOR PALETTE ── */
+  :root {
+    /* Beta Five / TOS Base */
+    --beta-black: #05070a;
+    --beta-green: #00ff41;
+    --beta-dim: #008f11;
+    
+    /* Contact (1997) Sci-Fi */
+    --contact-blue: #4da6ff;
+    --contact-glow: #00ccff;
+    
+    /* Frequency (2000) Amber / Personal */
+    --freq-amber: #ff9933;
+    --freq-gold: #ffcc66;
+    
+    /* LCARS Chrome (from QRZ viewscreen) */
+    --lcars-eggplant: #664466;
+    --lcars-anakiwa: #99ccff;
+    --lcars-tanoi: #ffcc99;
+    --lcars-carrot: #ff9933;
+    
+    /* CRT Effects */
+    --crt-scanline: rgba(0, 255, 65, 0.04);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+
+  body {
+    background: var(--beta-black);
+    color: var(--beta-green);
+    font-family: 'Courier New', Courier, monospace;
+    height: 100vh;
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── CRT SCANLINES OVERLAY ── */
+  #scanlines {
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      var(--crt-scanline) 2px,
+      var(--crt-scanline) 4px
+    );
+    pointer-events: none;
+    z-index: 999;
+    animation: drift 10s linear infinite;
+  }
+
+  @keyframes drift { from { transform: translateY(0); } to { transform: translateY(4px); } }
+
+  /* ── TOP BAR (LCARS CHROME) ── */
+  #top-bar {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    background: linear-gradient(180deg, var(--lcars-eggplant) 0%, rgba(102,68,102,0.2) 100%);
+    border-bottom: 2px solid var(--lcars-anakiwa);
+    z-index: 100;
+  }
+
+  .lcars-pill {
+    background: var(--lcars-carrot);
+    color: #000;
+    font-family: 'Arial Black', sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 14px;
+    margin-right: 12px;
+    letter-spacing: 1px;
+  }
+
+  #system-id {
+    color: var(--lcars-tanoi);
+    font-weight: bold;
+    font-size: 13px;
+    letter-spacing: 2px;
+    flex: 1;
+  }
+
+  #timer {
+    color: var(--lcars-anakiwa);
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+  /* ── MAIN CANVAS ── */
+  #signal-canvas {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    display: block;
+    touch-action: none;
+  }
+
+
+  /* ── LOG / STATUS DISPLAY ── */
+  #log-display {
+    position: absolute;
+    bottom: 140px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    max-width: 700px;
+    background: rgba(5, 7, 10, 0.9);
+    border: 1px solid var(--beta-dim);
+    border-left: 4px solid var(--beta-green);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--beta-green);
+    z-index: 90;
+    transition: all 0.5s;
+    text-shadow: 0 0 5px var(--beta-green);
+  }
+
+  #log-display.locked {
+    border-color: var(--contact-blue);
+    color: var(--contact-blue);
+    text-shadow: 0 0 8px var(--contact-blue);
+  }
+
+  /* ── BOTTOM CONTROL PANEL ── */
+  #control-panel {
+    position: relative;
+    z-index: 100;
+    background: rgba(10, 14, 22, 0.95);
+    border-top: 2px solid var(--lcars-anakiwa);
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .tuner-group {
+    flex: 1;
+    min-width: 280px;
+  }
+
+  .tuner-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--lcars-tanoi);
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 12px;
+    background: #1a2030;
+    border: 1px solid var(--lcars-carrot);
+    border-radius: 6px;
+    outline: none;
+    cursor: ew-resize;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--lcars-carrot);
+    border: 2px solid #fff;
+    box-shadow: 0 0 10px var(--lcars-carrot);
+    cursor: pointer;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  button {
+    background: transparent;
+    color: var(--lcars-tanoi);
+    border: 2px solid var(--lcars-carrot);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-family: 'Arial Black', sans-serif;
+    font-size: 11px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  button:hover, button.active {
+    background: var(--lcars-carrot);
+    color: #000;
+    box-shadow: 0 0 15px rgba(255, 153, 51, 0.6);
+  }
+
+  /* ── QRZ PAYOFF OVERLAY ── */
+  #payoff-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 7, 10, 0.97);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s ease;
+  }
+
+  #payoff-overlay.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  #payoff-overlay h1 {
+    font-family: 'Arial Black', sans-serif;
+    font-size: 32px;
+    color: var(--contact-blue);
+    text-shadow: 0 0 20px var(--contact-blue);
+    margin-bottom: 16px;
+    letter-spacing: 4px;
+    text-align: center;
+  }
+
+  #payoff-overlay p {
+    color: var(--lcars-tanoi);
+    font-size: 16px;
+    margin-bottom: 32px;
+    text-align: center;
+    max-width: 600px;
+    line-height: 1.6;
+  }
+
+  #qrz-link {
+    display: inline-block;
+    background: var(--contact-blue);
+    color: #000;
+    font-family: 'Arial Black', sans-serif;
+    font-size: 18px;
+    padding: 16px 40px;
+    border-radius: 12px;
+    text-decoration: none;
+    letter-spacing: 2px;
+    box-shadow: 0 0 30px rgba(77, 166, 255, 0.6);
+    transition: all 0.3s;
+  }
+
+  #qrz-link:hover {
+    background: #fff;
+    box-shadow: 0 0 50px rgba(255, 255, 255, 0.8);
+    transform: scale(1.05);
+  }
+
+  #return-btn {
+    margin-top: 32px;
+    background: transparent;
+    color: var(--beta-green);
+    border: 2px solid var(--beta-green);
+    padding: 10px 24px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  #return-btn:hover {
+    background: var(--beta-green);
+    color: #000;
+    box-shadow: 0 0 20px var(--beta-green);
+  }
+
+  #overlay-timer {
+    margin-top: 20px;
+    font-size: 13px;
+    color: var(--lcars-tanoi);
+    letter-spacing: 2px;
+    font-family: 'Courier New', monospace;
+  }
+
+  #overlay-countdown {
+    color: var(--beta-green);
+    font-weight: bold;
+    font-size: 16px;
+    text-shadow: 0 0 8px var(--beta-green);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    #top-bar { padding: 0 10px; }
+    .lcars-pill { font-size: 9px; padding: 3px 8px; }
+    #system-id { font-size: 11px; }
+    #control-panel { padding: 12px; gap: 12px; }
+    #log-display { bottom: 120px; font-size: 11px; }
+    #payoff-overlay h1 { font-size: 22px; }
+    #qrz-link { padding: 12px 24px; font-size: 14px; }
+  }
+
+  #top-bar {
+    flex: 0 0 48px;
+  }
+
+  #control-panel {
+    flex: 0 0 auto;
+  }
+
+</style>
+</head>
+<body>
+
+<div id="scanlines"></div>
+
+<!-- TOP BAR -->
+<div id="top-bar">
+  <span class="lcars-pill">BETA FIVE</span>
+  <span id="system-id">AUX-COMM // SUBSPACE INTERCEPT // K2VG</span>
+  <span id="timer">T-MINUS: 45</span>
+</div>
+
+<!-- MAIN CANVAS -->
+<canvas id="signal-canvas">
+  Animated signal display. Use the frequency slider and controls below to interact.
+</canvas>
+
+<!-- LOG DISPLAY -->
+<div id="log-display">&gt; AWAITING CARRIER LOCK... SWEEP TUNER OR ENABLE AUTO-SCAN.</div>
+
+<!-- CONTROL PANEL -->
+<div id="control-panel">
+  <div class="tuner-group">
+    <div class="tuner-labels">
+      <span>21.000 MHz [15M // IONOSPHERE]</span>
+      <span id="freq-readout">FREQ: 21.000 MHz</span>
+      <span>1420.405 MHz [H-LINE // VEGA]</span>
+    </div>
+    <input type="range" id="freqSlider" min="0" max="1000" value="120">
+  </div>
+  <div class="btn-group">
+    <button id="audioBtn">AUDIO: OFF</button>
+    <button id="autoScanBtn">AUTO-SCAN</button>
+    <button id="decodePrimeBtn">DECODE PRIME SEQUENCE</button>
+    <button id="contactJohnBtn">CONTACT JOHN SULLIVAN 1969</button>
+  </div>
+</div>
+
+<!-- PAYOFF OVERLAY -->
+<div id="payoff-overlay">
+  <h1>SIGNAL CONFIRMED</h1>
+  <p>CROSS-TIME INTERCEPT COMPLETE. PRIME SEQUENCE VERIFIED. <br>RETURNING TRANSMISSION TO PRIMARY COMM-STATION.</p>
+  <button id="return-btn">[RETURN TO BETA FIVE COMM-STATION]</button>
+  <div id="overlay-timer">NAV IN: <span id="overlay-countdown">10</span>s</div>
+</div>
+<script>
+(() => {
+  // ╔═══════════════════════════════════════════════════════════╗
+  // ║  CONFIGURABLE PARAMETERS — EDIT HERE FOR FUTURE TWEAKS  ║
+  // ╚═══════════════════════════════════════════════════════════╝
+  
+  // QRZ Link Target
+  const QRZ_URL = "https://www.qrz.com/db/K2VG";
+  function goToQRZ() {
+    window.location.href = QRZ_URL;
+  }
+  
+  // Auto-Sequence Timeout (seconds)
+  const TIMEOUT_SECONDS = 45;
+  
+  // Tuner Target Positions (0-1000 scale)
+  const FREQ_TARGET = 285;     // ~21.3 MHz (Frequency: 1969 chrono-bleed)
+  const CONTACT_TARGET = 820;  // ~1420 MHz (Contact: Vega hydrogen line)
+  const LOCK_WINDOW = 40;      // Proximity required for "lock"
+  
+  // Prime Sequence Numbers (Contact SETI signal)
+  const PRIMES = [2, 3, 5, 7, 11, 13];
+  
+  // Prime Tone Frequencies (C4, D4, E4, F4, G4, A4)
+  const PRIME_TONES = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00];
+  
+  // Personal QSO Mode: Time-Based Trigger (Alexandria, VA = UTC-5 EST / UTC-4 EDT)
+  // Set to true to always enable personal mode for testing
+  const ALWAYS_PERSONAL_MODE = false;
+  
+  // Personal QSO Messages
+  const PUBLIC_MESSAGES = [
+    "CQ CQ CQ DE K2VG...",
+    "...BETA FIVE intercepting cross-time carrier...",
+    "JOHN SULLIVAN [1969]... DO YOU READ?",
+    "K2VG > JOHN SULLIVAN: DO NOT TAKE THE WAREHOUSE ROUTE.",
+    "JOHN SULLIVAN > K2VG: FRANK? IS THAT YOU?",
+    "SIGNAL FRAGILE... CHRONO-BLEED INTENSIFYING...",
+    "QSL? QSL? ... TRANSMISSION TERMINATED."
+  ];
+
+  const PERSONAL_MESSAGES = [
+    "CQ CQ CQ DE K2VG...",
+    "...BETA FIVE intercepting personal cross-time carrier...",
+    "JOHNNY [1969]... DO YOU READ?",
+    "K2VG > JOHNNY: STOP TALKING TO ME ON THE RADIO.",
+    "JOHNNY > K2VG: ...IS THAT YOU, WIFE?",
+    "SIGNAL FRAGILE... CHRONO-BLEED INTENSIFYING...",
+    "QSL? QSL? ... TRANSMISSION TERMINATED. [LOVE, K2VG]"
+  ];
+
+  // ╔═══════════════════════════════════════════════════════════╗
+  // ║  DOM ELEMENTS ────────────────────────────────────────── ║
+  // ╚═══════════════════════════════════════════════════════════╝
+  
+  const canvas = document.getElementById('signal-canvas');
+  const ctx = canvas.getContext('2d');
+  const slider = document.getElementById('freqSlider');
+  const freqReadout = document.getElementById('freq-readout');
+  const timerDisplay = document.getElementById('timer');
+  const logDisplay = document.getElementById('log-display');
+  const audioBtn = document.getElementById('audioBtn');
+  const autoScanBtn = document.getElementById('autoScanBtn');
+  const decodePrimeBtn = document.getElementById('decodePrimeBtn');
+  const contactJohnBtn = document.getElementById('contactJohnBtn');
+  const payoffOverlay = document.getElementById('payoff-overlay');
+  const returnBtn = document.getElementById('return-btn');
+  // QRZ Overlay Countdown
+  const overlayTimerEl = document.getElementById('overlay-timer');
+  const overlayCountdownEl = document.getElementById('overlay-countdown');
+  let overlaySeconds = 10;
+  let overlayInterval = null;
+
+  function startOverlayCountdown() {
+    overlaySeconds = 10;
+    overlayCountdownEl.textContent = overlaySeconds;
+    overlayTimerEl.style.display = 'block';
+    if (overlayInterval) clearInterval(overlayInterval);
+    overlayInterval = setInterval(() => {
+      overlaySeconds--;
+      overlayCountdownEl.textContent = overlaySeconds;
+      if (overlaySeconds <= 0) {
+        clearInterval(overlayInterval);
+        goToQRZ();
+      }
+    }, 1000);
+  }
+
+  // ╔═══════════════════════════════════════════════════════════╗
+  // ║  STATE MANAGEMENT ────────────────────────────────────── ║
+  // ╚═══════════════════════════════════════════════════════════╝
+  
+  let width = 0, height = 0;
+  let time = 0;
+  let dialValue = 120; // Starting position (near Frequency target)
+  let autoScan = false;
+  let freqPauseUntil = 0;
+  let freqPauseDone = false;
+  let freqHoldUntil = 0;
+  let freqHoldStarted = false;
+  let isDragging = false;
+  let dragStartX = 0, dragStartDial = 0;
+  let timeoutRemaining = TIMEOUT_SECONDS;
+  let timeoutActive = true;
+  let sequenceComplete = false;
+  let lastFrame = performance.now();
+
+  // Prime Decode State
+  let manualPrimeIndex = 0;
+
+  // Personal QSO State
+  let johnStep = 0;
+  let activeMessages = PUBLIC_MESSAGES;
+  let activeButtonLabel = "CONTACT JOHN SULLIVAN 1969";
+
+  // ╔═══════════════════════════════════════════════════════════╗
+  // ║  ZERO-TRUST PERSONAL MODE (Time-Based, No Secrets) ───── ║
+  // ╚═══════════════════════════════════════════════════════════╝
+  
+  function determinePersonalMode() {
+    if (ALWAYS_PERSONAL_MODE) return true;
+
+    const hour = Number(
+      new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        hour: '2-digit',
+        hourCycle: 'h23'
+      }).format(new Date())
+    );
+
+    return hour >= 20 && hour < 22;
+  }
+
+  // Apply personal mode
+  if (determinePersonalMode()) {
+    activeMessages = PERSONAL_MESSAGES;
+    activeButtonLabel = "CONTACT JOHNNY [1969]";
+  }
+
+  // Update button label dynamically
+  contactJohnBtn.textContent = activeButtonLabel;
+
+  // ╔═══════════════════════════════════════════════════════════╗
+  // ║  WEB AUDIO CONTEXT ───────────────────────────────────── ║
+  // ╚═══════════════════════════════════════════════════════════╝
+  
+  let audioCtx = null;
+  let audioEnabled = false;
+  let noiseGain = null;
+  let carrierOsc = null;
+  let carrierGain = null;
+
+  function initAudio() {
+    if (audioCtx) return;
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AudioContext();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    // White noise buffer (static)
+    const bufferSize = audioCtx.sampleRate * 2;
+    const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+
+    const noiseSource = audioCtx.createBufferSource();
+    noiseSource.buffer = noiseBuffer;
+    noiseSource.loop = true;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1100;
+    filter.Q.value = 1.4;
+
+    noiseGain = audioCtx.createGain();
+    noiseGain.gain.value = 0.05;
+
+    noiseSource.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(audioCtx.destination);
+    noiseSource.start();
+
+    // Carrier tone oscillator
+    carrierOsc = audioCtx.createOscillator();
+    carrierOsc.type = 'sine';
+    carrierOsc.frequency.value = 440;
+    carrierGain = audioCtx.createGain();
+    carrierGain.gain.value = 0;
+
+    carrierOsc.connect(carrierGain);
+    carrierGain.connect(audioCtx.destination);
+    carrierOsc.start();
+  }
+
+  // ╔═══════════════════════════════════════════════════════════╗
+  // ║  RESIZE & HiDPI SCALING ──────────────────────────────── ║
+  // ╚═══════════════════════════════════════════════════════════╝
+  
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    width = rect.width;
+    height = rect.height;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ╔═══════════════════════════════════════════════════════════╗
+  // ║  CANVAS DRAWING FUNCTIONS ────────────────────────────── ║
+  // ╚═══════════════════════════════════════════════════════════╝
+
+  
+  // Pre-generate starfield
+  const stars = Array.from({ length: 100 }, () => ({
+    x: Math.random(), y: Math.random(),
+    r: Math.random() * 1.2 + 0.3,
+    phase: Math.random() * Math.PI * 2
+  }));
+
+  /**
+   * Draws the space background: stars, grid, Vega marker, aurora
+   */
+  function drawBackground(freqLock, contactLock) {
+    ctx.fillStyle = '#05070a';
+    ctx.fillRect(0, 0, width, height);
+
+    // Subtle grid lines
+    ctx.strokeStyle = 'rgba(255, 153, 51, 0.06)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < width; x += 80) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+    }
+    for (let y = 0; y < height; y += 80) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+    }
+
+    // Twinkling stars
+    for (const s of stars) {
+      const twinkle = 0.3 + 0.7 * Math.sin(time * 1.5 + s.phase);
+      ctx.fillStyle = `rgba(200, 220, 255, ${twinkle * 0.6})`;
+      ctx.beginPath();
+      ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Vega marker (Alpha Lyrae) - appears near Contact lock
+    if (contactLock > 0.1) {
+      const vx = width * 0.85, vy = height * 0.2;
+      ctx.fillStyle = `rgba(77, 166, 255, ${0.5 + contactLock * 0.5})`;
+      ctx.beginPath(); ctx.arc(vx, vy, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '11px Courier New';
+      ctx.fillText('ALPHA LYRAE [VEGA]', vx + 10, vy + 4);
+    }
+
+    // Aurora Borealis curtains - intensify near Frequency lock
+    if (freqLock > 0.05) {
+      const alpha = freqLock * 0.4;
+      for (let layer = 0; layer < 3; layer++) {
+        ctx.beginPath();
+        ctx.moveTo(0, height * 0.4);
+        for (let x = 0; x <= width; x += 20) {
+          const wave = Math.sin(x * 0.006 + time * (0.8 + layer * 0.2) + layer) * 30;
+          ctx.lineTo(x, height * (0.25 + layer * 0.06) + wave);
+        }
+        ctx.lineTo(width, 0); ctx.lineTo(0, 0); ctx.closePath();
+        const grad = ctx.createLinearGradient(0, 0, 0, height * 0.5);
+        grad.addColorStop(0, 'rgba(0, 255, 65, 0)');
+        grad.addColorStop(0.5, `rgba(0, 255, 65, ${alpha})`);
+        grad.addColorStop(1, `rgba(184, 77, 255, ${alpha * 0.5})`);
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+    }
+  }
+
+  /**
+   * Draws the Contact nested rotating gyroscope rings
+   */
+  function drawContactRings(contactLock) {
+    if (contactLock < 0.1) return;
+    const cx = width * 0.5, cy = height * 0.45;
+    const baseR = Math.min(width, height) * 0.28;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = `rgba(77, 166, 255, ${contactLock * 0.7})`;
+    ctx.lineWidth = 2;
+
+    for (let i = 0; i < 4; i++) {
+      const r = baseR * (1 - i * 0.2);
+      const tilt = Math.sin(time * (1 + i * 0.4) + i) * 0.8;
+      const rot = time * (0.4 + i * 0.25) * (i % 2 === 0 ? 1 : -1);
+
+      ctx.save();
+      ctx.rotate(rot);
+      ctx.scale(1, Math.max(0.2, Math.abs(tilt)));
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  /**
+   * Draws the primary oscilloscope waveform with prime pulse pips
+   */
+  function drawWaveforms(freqLock, contactLock) {
+    const midY = height * 0.55;
+    const maxLock = Math.max(freqLock, contactLock);
+    const noiseAmp = Math.max(3, (1 - maxLock) * 35);
+
+    // Primary oscilloscope trace
+    ctx.beginPath();
+    ctx.strokeStyle = contactLock > 0.5 ? '#4da6ff' : freqLock > 0.5 ? '#00ff41' : '#ff9933';
+    ctx.lineWidth = 2.5;
+
+    for (let x = 0; x < width; x += 3) {
+      let y = midY + (Math.random() - 0.5) * noiseAmp;
+
+      // Frequency phase-aligned sine carrier
+      if (freqLock > 0.1) {
+        y += Math.sin(x * 0.025 - time * 4) * (40 * freqLock);
+      }
+      // Contact sharp prime-number carrier spike
+      if (contactLock > 0.1) {
+        const env = Math.exp(-((x - width * 0.5) ** 2) / 12000);
+        y += Math.sin(x * 0.2 - time * 20) * (80 * contactLock * env);
+      }
+
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Prime pulse pips (visible when Contact lock is strong)
+    if (contactLock > 0.6) {
+      const startY = height * 0.78;
+      ctx.font = '11px Courier New';
+      ctx.fillStyle = '#4da6ff';
+      ctx.textAlign = 'center';
+      ctx.fillText('VEGA PRIME SEQUENCE DETECTED', width * 0.5, startY - 12);
+      
+      PRIMES.forEach((p, i) => {
+        const px = width * 0.5 + (i - 3) * 24;
+        const active = Math.sin(time * 8 + i * 0.5) > 0;
+        ctx.fillStyle = active ? '#00ccff' : 'rgba(77, 166, 255, 0.2)';
+        ctx.beginPath();
+        ctx.arc(px, startY, 5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.textAlign = 'left';
+    }
+  }
+
+  /**
+   * Draws the retro analog tuner dial at the bottom of the canvas
+   */
+  function drawAnalogDial() {
+    const dialY = height - 50;
+    ctx.fillStyle = 'rgba(10, 14, 22, 0.9)';
+    ctx.fillRect(0, dialY - 10, width, 60);
+    ctx.strokeStyle = 'rgba(255, 153, 51, 0.4)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, dialY - 10); ctx.lineTo(width, dialY - 10); ctx.stroke();
+
+    const center = width * 0.5;
+    for (let i = -35; i <= 35; i++) {
+      const tickVal = Math.round(dialValue / 10) + i;
+      if (tickVal < 0 || tickVal > 100) continue;
+      const x = center + (tickVal * 10 - dialValue) * 5;
+      if (x < 0 || x > width) continue;
+
+      const isTarget = Math.abs(tickVal * 10 - FREQ_TARGET) < 15 || 
+                       Math.abs(tickVal * 10 - CONTACT_TARGET) < 15;
+      ctx.strokeStyle = isTarget ? '#00ff41' : 'rgba(255, 153, 51, 0.5)';
+      ctx.lineWidth = tickVal % 5 === 0 ? 2 : 1;
+      ctx.beginPath();
+      ctx.moveTo(x, dialY);
+      ctx.lineTo(x, dialY + (tickVal % 5 === 0 ? 18 : 10));
+      ctx.stroke();
+    }
+
+    // Center red/amber needle
+    ctx.strokeStyle = '#ff4d4d';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(center, dialY - 15);
+    ctx.lineTo(center, dialY + 25);
+    ctx.stroke();
+  }
+  // ╔═══════════════════════════════════════════════════════════╗
+  // ║  GAME LOGIC & TEXT EFFECTS ───────────────────────────── ║
+  // ╚═══════════════════════════════════════════════════════════╝
+  
+  /**
+   * Morphs text character-by-character during Frequency lock (glitch effect)
+   */
+  function getGlitchedText(strA, strB, blend) {
+    const maxLen = Math.max(strA.length, strB.length);
+    let out = '';
+    const glyphs = '#$%&@*+=-~?/';
+    for (let i = 0; i < maxLen; i++) {
+      const target = blend > 0.5 ? (strB[i] || ' ') : (strA[i] || ' ');
+      if (blend > 0.15 && blend < 0.85 && Math.random() < 0.15) {
+        out += glyphs[Math.floor(Math.random() * glyphs.length)];
+      } else {
+        out += target;
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Updates Web Audio synthesis based on lock strength
+   */
+  function updateAudio(freqLock, contactLock) {
+    if (!audioEnabled || !audioCtx) return;
+    const maxLock = Math.max(freqLock, contactLock);
+    noiseGain.gain.setTargetAtTime(0.05 * (1 - maxLock * 0.85), audioCtx.currentTime, 0.05);
+
+    if (contactLock > 0.5) {
+      carrierOsc.frequency.setTargetAtTime(660, audioCtx.currentTime, 0.02);
+      carrierGain.gain.setTargetAtTime(
+        Math.sin(time * 10) > 0 ? 0.08 * contactLock : 0,
+        audioCtx.currentTime, 0.015
+      );
+    } else if (freqLock > 0.5) {
+      carrierOsc.frequency.setTargetAtTime(432 + Math.sin(time * 6) * 15, audioCtx.currentTime, 0.05);
+      carrierGain.gain.setTargetAtTime(0.05 * freqLock, audioCtx.currentTime, 0.05);
+    } else {
+      carrierGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+    }
+  }
+
+  /**
+   * Triggers the final QRZ payoff overlay
+   */
+  function completeSequence() {
+    if (sequenceComplete) return;
+    sequenceComplete = true;
+    timeoutActive = false;
+    
+    // Snap dial to Contact target
+    dialValue = CONTACT_TARGET;
+    slider.value = CONTACT_TARGET;
+    
+    logDisplay.classList.add('locked');
+    logDisplay.textContent = '> SIGNAL LOCKED: 1420.405 MHz // PRIME SEQUENCE VERIFIED // K2VG IDENTITY CONFIRMED';
+    
+    // 10-second dwell on SIGNAL LOCKED state before overlay
+    setTimeout(() => {
+      payoffOverlay.classList.add('visible');
+      startOverlayCountdown();
+    }, 10000);
+  }
+
+  // ╔═══════════════════════════════════════════════════════════╗
+  // ║  MAIN ANIMATION LOOP ─────────────────────────────────── ║
+  // ╚═══════════════════════════════════════════════════════════╝
+  
+  function animate(now) {
+    const dt = Math.min(0.05, (now - lastFrame) / 1000);
+    lastFrame = now;
+    time += dt;
+
+    // ── Timer Countdown ──
+    if (timeoutActive && !isDragging && !autoScan) {
+      timeoutRemaining -= dt;
+      if (timeoutRemaining <= 0) {
+        timeoutRemaining = 0;
+        completeSequence();
+      }
+      timerDisplay.textContent = `T-MINUS: ${Math.ceil(timeoutRemaining)}`;
+    } else if (!timeoutActive) {
+      timerDisplay.textContent = 'LOCK CONFIRMED';
+    }
+
+    // ── Auto-Scan Logic ──
+    if (autoScan && !isDragging && !sequenceComplete) {
+      if (!freqPauseDone && dialValue < FREQ_TARGET && dialValue + dt * 55 >= FREQ_TARGET) {
+        dialValue = FREQ_TARGET;
+        freqPauseDone = true;
+        freqPauseUntil = time + 5;
+      } else if (freqPauseDone && time < freqPauseUntil) {
+        // Waver around the Frequency target for 5 seconds.
+        dialValue = FREQ_TARGET + Math.sin(time * 2.5) * 30;
+      } else if (freqPauseDone && !freqHoldStarted) {
+        // Lock precisely on the Frequency target for 5 seconds.
+        dialValue = FREQ_TARGET;
+        freqHoldStarted = true;
+        freqHoldUntil = time + 5;
+      } else if (freqHoldStarted && time < freqHoldUntil) {
+        dialValue = FREQ_TARGET;
+      } else {
+        dialValue += dt * 55;
+        if (dialValue > 1000) dialValue = 0;
+      }
+
+      slider.value = Math.round(dialValue);
+    }
+
+    // ── Calculate Lock Strengths (0.0 to 1.0) ──
+    const freqDist = Math.abs(dialValue - FREQ_TARGET);
+    const contactDist = Math.abs(dialValue - CONTACT_TARGET);
+    const freqLock = Math.max(0, 1 - freqDist / LOCK_WINDOW);
+    const contactLock = Math.max(0, 1 - contactDist / LOCK_WINDOW);
+
+    // ── Auto-Complete if manually tuned to Contact ──
+    if (contactLock > 0.8 && !sequenceComplete) {
+      completeSequence();
+    }
+
+    // ── Update HUD Readouts ──
+    const displayMHz = (21.0 + (dialValue / 1000) * 1399.405).toFixed(3);
+    freqReadout.textContent = `FREQ: ${displayMHz.padStart(9, '0')} MHz`;
+
+    if (contactLock > 0.6 && !sequenceComplete) {
+      logDisplay.classList.add('locked');
+      logDisplay.textContent = '> H-LINE CARRIER DETECTED // INITIATING PRIME DECODE...';
+    } else if (freqLock > 0.6 && !sequenceComplete) {
+      logDisplay.textContent = `> ${getGlitchedText(
+        'STARDATE 3192.4 // ROUTINE IONOSPHERIC STATIC.',
+        'CQ DX W2QYV [1969<->1999] // DO NOT TAKE THE WAREHOUSE ROUTE.',
+        freqLock
+      )}`;
+    } else if (!sequenceComplete) {
+      logDisplay.classList.remove('locked');
+      logDisplay.textContent = '> AWAITING CARRIER LOCK... SWEEP TUNER TO ISOLATE ANOMALOUS BLEED.';
+    }
+
+    // ── Render Canvas Layers ──
+    drawBackground(freqLock, contactLock);
+    drawContactRings(contactLock);
+    drawWaveforms(freqLock, contactLock);
+    drawAnalogDial();
+    updateAudio(freqLock, contactLock);
+
+    requestAnimationFrame(animate);
+  }
+
+  // ╔═══════════════════════════════════════════════════════════╗
+  // ║  EVENT LISTENERS ─────────────────────────────────────── ║
+  // ╚═══════════════════════════════════════════════════════════╝
+  
+  // ── Tuner Slider ──
+  slider.addEventListener('input', (e) => {
+    dialValue = Number(e.target.value);
+
+    if (autoScan) {
+      autoScan = false;
+      autoScanBtn.classList.remove('active');
+    }
+
+    if (timeoutActive) {
+      timeoutActive = false;
+      timerDisplay.textContent = 'USER OVERRIDE // CARRIER ACQUIRED';
+    }
+  });
+
+  // ── Canvas Drag Interaction ──
+  canvas.addEventListener('pointerdown', (e) => {
+    isDragging = true;
+    canvas.setPointerCapture(e.pointerId);
+    dragStartX = e.clientX;
+    dragStartDial = dialValue;
+    if (autoScan) {
+      autoScan = false;
+      autoScanBtn.classList.remove('active');
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - dragStartX;
+    const canvasWidth = canvas.getBoundingClientRect().width;
+    const sensitivity = 500 / canvasWidth;
+    dialValue = Math.max(0, Math.min(1000, dragStartDial - dx * sensitivity));
+    slider.value = Math.round(dialValue);
+  });
+
+  canvas.addEventListener('pointerup', () => {
+    isDragging = false;
+  });
+
+  canvas.addEventListener('pointercancel', () => {
+    isDragging = false;
+  });
+
+  // ── Audio Toggle ──
+  audioBtn.addEventListener('click', () => {
+    initAudio();
+    audioEnabled = !audioEnabled;
+    audioBtn.textContent = audioEnabled ? 'AUDIO: ON' : 'AUDIO: OFF';
+    audioBtn.classList.toggle('active', audioEnabled);
+    if (!audioEnabled) {
+      noiseGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.02);
+      carrierGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.02);
+    }
+  });
+
+  // ── Auto-Scan Toggle ──
+  autoScanBtn.addEventListener('click', () => {
+    autoScan = !autoScan;
+    autoScanBtn.classList.toggle('active', autoScan);
+    if (autoScan && timeoutActive) {
+      timeoutActive = false;
+      timerDisplay.textContent = 'AUTO-SCAN ACTIVE';
+    }
+  });
+
+  // ── Prime Sequence Manual Decode (Contact) ──
+  decodePrimeBtn.addEventListener('click', () => {
+    if (manualPrimeIndex >= PRIMES.length) return;
+    
+    // Play distinct tone for this prime
+    if (audioCtx) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = PRIME_TONES[manualPrimeIndex];
+      gain.gain.value = 0.1;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.15);
+    }
+    
+    // Update log
+    logDisplay.textContent = `> PRIME DECODED: ${PRIMES[manualPrimeIndex]}`;
+    logDisplay.classList.add('locked');
+    manualPrimeIndex++;
+    
+    // Auto-complete if all primes decoded
+    if (manualPrimeIndex >= PRIMES.length && !sequenceComplete) {
+      setTimeout(() => completeSequence(), 500);
+    }
+  });
+
+  // ── Personal QSO with "Johnny" (Frequency) ──
+  contactJohnBtn.addEventListener('click', () => {
+    if (johnStep >= activeMessages.length) {
+      johnStep = 0; // Reset if clicked again
+    }
+    
+    // Update log with the next message
+    logDisplay.textContent = `> ${activeMessages[johnStep]}`;
+    logDisplay.classList.add('locked');
+    johnStep++;
+    
+    // If we reach the end, trigger QRZ overlay
+    if (johnStep >= activeMessages.length && !sequenceComplete) {
+      setTimeout(() => completeSequence(), 1000);
+    }
+  });
+
+  // ── Return Button (Go to QRZ) ──
+  returnBtn.addEventListener('click', () => {
+    if (overlayInterval) clearInterval(overlayInterval);
+    goToQRZ();
+  });
+
+  // ╔═══════════════════════════════════════════════════════════╗
+  // ║  START ANIMATION LOOP ────────────────────────────────── ║
+  // ╚═══════════════════════════════════════════════════════════╝
+  
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
