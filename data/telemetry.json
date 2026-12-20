@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-20T17:44:46Z",
+  "timestamp": "2026-12-20T17:59:12Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,19 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "BG3UPS",
+        "grid": "OM67",
+        "band": null,
+        "freq": 21.076206,
+        "db": -11,
+        "dxcc": "China",
+        "dxcc_code": "BY",
+        "timestamp": 1797789387000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "HC1MD/2",
