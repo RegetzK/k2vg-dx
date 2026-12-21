@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-21T09:43:06Z",
+  "timestamp": "2026-12-21T09:53:10Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -59,11 +59,11 @@
         "call": "CT3MD",
         "grid": "IM13",
         "band": null,
-        "freq": 7.075561,
+        "freq": 7.075354,
         "db": -16,
         "dxcc": "Madeira Islands",
         "dxcc_code": "CT3",
-        "timestamp": 1797844726000,
+        "timestamp": 1797846387000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
