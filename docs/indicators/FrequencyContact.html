@@ -97,9 +97,10 @@
     touch-action: none;
   }
 
+  /* Log dialog — pinned under the LCARS bar, above the wave band */
   #log-display {
     position: absolute;
-    bottom: 140px;
+    top: 58px;
     left: 50%;
     transform: translateX(-50%);
     width: 80%;
@@ -134,8 +135,9 @@
     justify-content: space-between;
   }
 
+  /* Widened tuner — the primary manual feature */
   .tuner-group {
-    flex: 1;
+    flex: 2 1 340px;
     min-width: 280px;
   }
 
@@ -148,26 +150,58 @@
     letter-spacing: 1px;
   }
 
+  @keyframes tunerPulse {
+    0%, 100% { box-shadow: 0 0 6px rgba(255, 204, 102, 0.35); border-color: var(--lcars-carrot); }
+    50% { box-shadow: 0 0 18px rgba(255, 204, 102, 0.8); border-color: var(--freq-gold); }
+  }
+
   input[type="range"] {
     -webkit-appearance: none;
+    appearance: none;
     width: 100%;
-    height: 12px;
+    height: 14px;
     background: #1a2030;
     border: 1px solid var(--lcars-carrot);
-    border-radius: 6px;
+    border-radius: 7px;
     outline: none;
     cursor: ew-resize;
+    animation: tunerPulse 2.4s ease-in-out infinite;
   }
 
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
-    width: 24px;
-    height: 24px;
+    appearance: none;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
-    background: var(--lcars-carrot);
+    background: linear-gradient(180deg, var(--freq-gold) 0%, var(--lcars-carrot) 100%);
     border: 2px solid #fff;
-    box-shadow: 0 0 10px var(--lcars-carrot);
+    box-shadow: 0 0 12px var(--lcars-carrot);
     cursor: pointer;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, var(--freq-gold) 0%, var(--lcars-carrot) 100%);
+    border: 2px solid #fff;
+    box-shadow: 0 0 12px var(--lcars-carrot);
+    cursor: pointer;
+  }
+
+  @keyframes hintBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+  }
+
+  #tuner-hint {
+    margin-top: 6px;
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--lcars-tanoi);
+    animation: hintBlink 1.6s ease-in-out infinite;
   }
 
   .btn-group {
@@ -196,6 +230,17 @@
     box-shadow: 0 0 15px rgba(255, 153, 51, 0.6);
   }
 
+  button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    color: var(--beta-dim);
+    border-color: var(--beta-dim);
+    box-shadow: none;
+  }
+
+  button:disabled:hover { background: transparent; color: var(--beta-dim); }
+
+  /* ── CONTACT PAYOFF OVERLAY (BLUE) ── */
   #payoff-overlay {
     position: fixed;
     inset: 0;
@@ -226,7 +271,7 @@
   }
 
   #payoff-overlay p {
-    color: var(--lcars-tanoi);
+    color: var(--lcars-anakiwa);
     font-size: 16px;
     margin-bottom: 32px;
     text-align: center;
@@ -234,39 +279,55 @@
     line-height: 1.6;
   }
 
+  /* Cross-film bridge line — third color, applies to BOTH payoffs */
+  #bridge-line {
+    font-family: 'Arial Black', sans-serif;
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--freq-gold);
+    text-shadow: 0 0 12px rgba(255, 204, 102, 0.6);
+    letter-spacing: 3px;
+    text-align: center;
+    max-width: 90vw;
+    padding-top: 18px;
+  }
+
   #return-btn {
-    margin-top: 0;
-    background: transparent;
-    color: var(--beta-green);
-    border: 2px solid var(--beta-green);
-    padding: 10px 24px;
-    font-size: 12px;
+    background: var(--contact-blue);
+    color: #000;
+    font-family: 'Arial Black', sans-serif;
+    font-size: 18px;
+    padding: 16px 40px;
+    border-radius: 12px;
+    border: none;
     letter-spacing: 2px;
     cursor: pointer;
     transition: all 0.3s;
+    box-shadow: 0 0 30px rgba(77, 166, 255, 0.6);
   }
 
   #return-btn:hover {
-    background: var(--beta-green);
-    color: #000;
-    box-shadow: 0 0 20px var(--beta-green);
+    background: #fff;
+    box-shadow: 0 0 50px rgba(255, 255, 255, 0.8);
+    transform: scale(1.05);
   }
 
   #overlay-timer {
     margin-top: 20px;
     font-size: 13px;
-    color: var(--lcars-tanoi);
+    color: var(--lcars-anakiwa);
     letter-spacing: 2px;
     font-family: 'Courier New', monospace;
   }
 
   #overlay-countdown {
-    color: var(--beta-green);
+    color: var(--contact-blue);
     font-weight: bold;
     font-size: 16px;
-    text-shadow: 0 0 8px var(--beta-green);
+    text-shadow: 0 0 8px var(--contact-blue);
   }
 
+  /* ── FREQUENCY PAYOFF OVERLAY (AMBER) ── */
   #freq-overlay {
     position: fixed;
     inset: 0;
@@ -349,10 +410,13 @@
     .lcars-pill { font-size: 9px; padding: 3px 8px; }
     #system-id { font-size: 11px; }
     #control-panel { padding: 12px; gap: 12px; }
-    #log-display { bottom: 120px; font-size: 11px; }
+    #log-display { top: 54px; font-size: 11px; }
     #payoff-overlay h1 { font-size: 22px; }
     #freq-overlay h1 { font-size: 22px; }
+    #return-btn { padding: 12px 24px; font-size: 14px; }
     #freq-return-btn { padding: 12px 24px; font-size: 14px; }
+    #bridge-line { font-size: 12px; letter-spacing: 2px; }
+    #tuner-hint { font-size: 9px; }
   }
 
   #top-bar { flex: 0 0 48px; }
@@ -380,9 +444,10 @@
     <div class="tuner-labels">
       <span>21.000 MHz [15M // IONOSPHERE]</span>
       <span id="freq-readout">FREQ: 21.000 MHz</span>
-      <span>1420.405 MHz [H-LINE // VEGA]</span>
+      <span>1420.405751 MHz [H-LINE // VEGA]</span>
     </div>
     <input type="range" id="freqSlider" min="0" max="1000" value="120">
+    <div id="tuner-hint">◄ DRAG / SLIDE TO TUNE ►</div>
   </div>
   <div class="btn-group">
     <button id="audioBtn">AUDIO: OFF</button>
@@ -395,15 +460,17 @@
 <!-- CONTACT PAYOFF OVERLAY (BLUE) -->
 <div id="payoff-overlay">
   <h1>VEGA PRIMER SIGNAL RECEIVED // INTERLACED SUBCARRIER DETECTED</h1>
-  <p>SUBCARRIER DECODED. <br>'MACHINE' SCHEMATICS RECEIVED.</p>
+  <p>SUBCARRIER DECODED. <br>'MACHINE' SCHEMATICS RECEIVED.<br>THEY SHOULD HAVE SENT A POET.</p>
+  <p id="bridge-line">TWO ERAS. TWO FATHERS. ONE SKY.</p>
   <button id="return-btn">[RETURN TO BETA FIVE COMM-STATION]</button>
-  <div id="overlay-timer">NAV IN: <span id="overlay-countdown">10</span>s</div>
+  <div id="overlay-timer">NAV IN: <span id="overlay-countdown">15</span>s</div>
 </div>
 
 <!-- FREQUENCY PAYOFF OVERLAY (AMBER) -->
 <div id="freq-overlay">
   <h1>AURORAL-TEMPORAL TIMELINE CONTAMINATION CORRECTED</h1>
   <p>SUBJECT FRANK SULLIVAN: SURVIVES BUXTON WAREHOUSE FIRE</p>
+  <p id="bridge-line">TWO ERAS. TWO FATHERS. ONE SKY.</p>
   <button id="freq-return-btn">[RETURN TO BETA FIVE COMM-STATION]</button>
   <div id="freq-overlay-timer">NAV IN: <span id="freq-overlay-countdown">10</span>s</div>
 </div>
@@ -426,38 +493,37 @@
   const LOCK_WINDOW = 40;
 
   const PRIMES = [2, 3, 5, 7, 11, 13];
-  const PRIME_TONES = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00];
 
   const PUBLIC_MESSAGES = [
-    "INTERCEPTING 1969-1999 AURORAL-TEMPORAL ANOMALY SIGNAL.",
-    "JOHN SULLIVAN [1969]: WHO IS THIS? YOU'RE ON MY FREQUENCY.",
-    "FRANK SULLIVAN [1999]: DAD? ... IT'S ME. LITTLE CHIEF.",
-    "JOHN: YOU'RE TELLING ME YOU'RE MY SON — FROM THIRTY YEARS OUT?",
+    "10 OCT 1969 // SOLAR STORM PEAK // AURORAL BAND OPEN — 30 YEARS WIDE.",
+    "HEATHKIT CARRIER CONFIRMED // SAME RADIO, SAME STORM.",
+    "JOHN SULLIVAN [1999]: WHO IS THIS? YOU'RE ON MY FREQUENCY.",
+    "FRANK SULLIVAN [1969]: DAD? ... IT'S ME. LITTLE CHIEF.",
+    "TURN ON THE TV, LITTLE CHIEF // THE AMAZIN' METS TAKE THE SERIES.",
     "FRANK: THEN LISTEN. SOMETHING HAPPENS THAT NIGHT. THE WAREHOUSE.",
-    "JOHN: WHAT ARE YOU SAYING, FRANK?",
     "FRANK: DON'T TAKE THE WAREHOUSE WAY HOME. NOT TONIGHT. NOT EVER."
   ];
 
-  // Placeholder beats for the Contact (Vega / H-line) leg of the auto-scan cycle
+  // Beats for the Contact (Vega / H-line) leg of the auto-scan cycle
   const CONTACT_PUBLIC_MESSAGES = [
-    "CONTACT CARRIER ACQUIRED // H-LINE 1420.405 MHz.",
-    "VEGA PRIME SEQUENCE DETECTED // SUBCARRIER INTERLACE.",
-    "PRIME BEACON 2-3-5-7-11-13 // VERIFYING...",
-    "SCHEMATICS ARRIVING // FRAME 1 OF N DECODED.",
-    "SUBJECT: FRANK SULLIVAN [1999] // TIMELINE BRANCH OPEN.",
-    "TIMELINE CONTAMINATION DETECTED // CORRECTION IN PROGRESS.",
-    "TRANSMISSION COMPLETE // RETURN OR STANDBY FOR RELAY."
+    "SIGNAL ACQUIRED // ORIGIN: VEGA SYSTEM // H-LINE 1420.405 MHz.",
+    "PRIMER DETECTED // SUBCARRIER INTERLACE DETECTED.",
+    "PRIME BEACON 2-3-5-7-11-13 // DECODING...",
+    "HIDDEN LAYER FOUND // 1936 BERLIN OLYMPICS BROADCAST // RETURNED TO SENDER.",
+    "60,000+ DATA PAGES // THREE-DIMENSIONAL READING // PRIMER LOCATED.",
+    "FULL BLUEPRINT ASSEMBLY IN PROGRESS // MACHINE SCHEMATICS DECODED.",
+    "SOME CELESTIAL EVENT // NO WORDS... THEY SHOULD HAVE SENT A POET."
   ];
 
   // ── Auto-Scan phase timing ──
   const AUTO_ADVANCE_SPEED = 55;        // dial units per second (original sweep speed)
   const AUTO_WOBBLE_SECONDS = 5;        // wobble dwell before locking (original timing)
-  const AUTO_WOBBLE_AMP = 30;           // wobble amplitude (original)
-  const AUTO_MSG_INTERVAL = 1.4;        // seconds per message swap (1–2 s window)
-  const AUTO_FREQ_HOLD_SECONDS = AUTO_MSG_INTERVAL * PUBLIC_MESSAGES.length;           // ≈ 9.8 s
-  const AUTO_CONTACT_HOLD_SECONDS = AUTO_MSG_INTERVAL * CONTACT_PUBLIC_MESSAGES.length; // ≈ 9.8 s
-  const AUTO_FREQ_OVERLAY_SECONDS = 5;    // amber payoff, RETURN hidden, then continue
-  const AUTO_CONTACT_OVERLAY_SECONDS = 5; // blue payoff, then QRZ
+  const AUTO_WOBBLE_AMP = 30;           // wobble amplitude (original — pending Commander ruling on 25/38/50)
+  const AUTO_MSG_INTERVAL = 3;          // seconds per message swap (3 s window)
+  const AUTO_FREQ_HOLD_SECONDS = AUTO_MSG_INTERVAL * PUBLIC_MESSAGES.length;           // ≈ 21 s
+  const AUTO_CONTACT_HOLD_SECONDS = AUTO_MSG_INTERVAL * CONTACT_PUBLIC_MESSAGES.length; // ≈ 21 s
+  const AUTO_FREQ_OVERLAY_SECONDS = 10;   // amber payoff (doubled), RETURN hidden, then continue
+  const AUTO_CONTACT_OVERLAY_SECONDS = 10; // blue payoff, then endgame
 
   // ╔═══════════════════════════════════════════════════════════╗
   // ║  DOM ELEMENTS ────────────────────────────────────────── ║
@@ -499,34 +565,25 @@
   let frequencySequenceComplete = false;
   let lastFrame = performance.now();
 
-  // Manual log override — prevents animate() from overwriting button logs
-  let manualLogOverride = false;
-  let manualLogTimeout = null;
-
   // Timers
   let overlayInterval = null;
-  let overlaySeconds = 10;
+  let overlaySeconds = 15;
   let freqOverlayInterval = null;
   let freqOverlaySeconds = 10;
-  let johnTimeout = null;
-  let primeTimeout = null;
 
   // Delayed overlay reveal timers (tracked so reset can cancel them)
   let overlayShowTimeout = null;
   let freqOverlayShowTimeout = null;
 
-  // Prime Decode State
-  let manualPrimeIndex = 0;
+  // Prime decode state (progressive dot lighting during the scripted Vega run)
   let decodedPrimes = new Set();
-
-  // Sullivan message progression
-  let johnStep = 0;
 
   // Auto-scan phase machine
   let autoPhase = 'idle';   // idle | freq-sweep | freq-wobble | freq-hold | freq-overlay
                             //      | contact-sweep | contact-wobble | contact-hold | contact-overlay
   let autoPhaseTime = 0;    // seconds elapsed in the current phase
   let autoMsgIndex = -1;    // index of the last auto message written to the log
+  let runMode = null;       // null | 'auto' | 'freq' | 'contact' — which script drives the phase machine
 
   // ╔═══════════════════════════════════════════════════════════╗
   // ║  WEB AUDIO CONTEXT ───────────────────────────────────── ║
@@ -580,17 +637,36 @@
   }
 
   // ╔═══════════════════════════════════════════════════════════╗
-  // ║  RESIZE & HiDPI SCALING ──────────────────────────────── ║
+  // ║  RESIZE & HiDPI SCALING (DPR capped at 2 for mobile GPU) ║
   // ╚═══════════════════════════════════════════════════════════╝
+
+  let auroraGrads = null; // cached per-resize, not per-frame
+
+  function buildAuroraGradients() {
+    auroraGrads = [];
+    // Green core → cyan → white-blue crests; alpha decays per layer for blending
+    const layerAlpha = [1, 0.68, 0.42];
+    for (let layer = 0; layer < 3; layer++) {
+      const a = layerAlpha[layer];
+      const g = ctx.createLinearGradient(0, 0, 0, height * 0.55);
+      g.addColorStop(0.00, 'rgba(0, 255, 65, 0)');
+      g.addColorStop(0.38, `rgba(0, 255, 105, ${0.50 * a})`);
+      g.addColorStop(0.68, `rgba(0, 215, 255, ${0.30 * a})`);
+      g.addColorStop(0.88, `rgba(190, 225, 255, ${0.26 * a})`);
+      g.addColorStop(1.00, `rgba(255, 255, 255, ${0.20 * a})`);
+      auroraGrads.push(g);
+    }
+  }
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
     width = rect.width;
     height = rect.height;
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildAuroraGradients();
   }
   window.addEventListener('resize', resize);
   resize();
@@ -632,26 +708,33 @@
       ctx.fillStyle = `rgba(77, 166, 255, ${0.5 + contactLock * 0.5})`;
       ctx.beginPath(); ctx.arc(vx, vy, 4, 0, Math.PI * 2); ctx.fill();
       ctx.font = '11px Courier New';
-      ctx.fillText('ALPHA LYRAE [VEGA]', vx + 10, vy + 4);
+      const label = 'ALPHA LYRAE [VEGA]';
+      const labelWidth = ctx.measureText(label).width;
+      if (vx + 10 + labelWidth <= width) {
+        ctx.fillText(label, vx + 10, vy + 4);
+      } else {
+        // Narrow screen: flip the label to the left of the Vega dot
+        ctx.textAlign = 'right';
+        ctx.fillText(label, vx - 10, vy + 4);
+        ctx.textAlign = 'left';
+      }
     }
 
-    if (freqLock > 0.05) {
-      const alpha = freqLock * 0.4;
+    // Aurora — cached gradients, per-layer alpha blending (mobile-GPU friendly)
+    if (freqLock > 0.05 && auroraGrads) {
       for (let layer = 0; layer < 3; layer++) {
+        ctx.globalAlpha = freqLock * (1 - layer * 0.22);
         ctx.beginPath();
         ctx.moveTo(0, height * 0.4);
-        for (let x = 0; x <= width; x += 20) {
-          const wave = Math.sin(x * 0.006 + time * (0.8 + layer * 0.2) + layer) * 30;
+        for (let x = 0; x <= width; x += 24) {
+          const wave = Math.sin(x * 0.006 + time * (0.8 + layer * 0.25) + layer * 1.7) * 30;
           ctx.lineTo(x, height * (0.25 + layer * 0.06) + wave);
         }
         ctx.lineTo(width, 0); ctx.lineTo(0, 0); ctx.closePath();
-        const grad = ctx.createLinearGradient(0, 0, 0, height * 0.5);
-        grad.addColorStop(0, 'rgba(0, 255, 65, 0)');
-        grad.addColorStop(0.5, `rgba(0, 255, 65, ${alpha})`);
-        grad.addColorStop(1, `rgba(184, 77, 255, ${alpha * 0.5})`);
-        ctx.fillStyle = grad;
+        ctx.fillStyle = auroraGrads[layer];
         ctx.fill();
       }
+      ctx.globalAlpha = 1;
     }
   }
 
@@ -768,11 +851,8 @@
     if (onDismiss) onDismiss();
   }
 
-  returnBtn.addEventListener('click', () => dismissOverlay(payoffOverlay, resetToInitialState));
-  freqReturnBtn.addEventListener('click', () => dismissOverlay(freqOverlay, resetToInitialState));
-
   // ╔═══════════════════════════════════════════════════════════╗
-  // ║  GAME LOGIC & TEXT EFFECTS ───────────────────────────── ║
+  // ║  GAME LOGIC & AUDIO ──────────────────────────────────── ║
   // ╚═══════════════════════════════════════════════════════════╝
 
   function getGlitchedText(strA, strB, blend) {
@@ -814,7 +894,7 @@
   // ╚═══════════════════════════════════════════════════════════╝
 
   function startOverlayCountdown() {
-    overlaySeconds = 10;
+    overlaySeconds = 15; // blue payoff: extended for readability
     overlayCountdownEl.textContent = overlaySeconds;
     overlayTimerEl.style.display = 'block';
     if (overlayInterval) clearInterval(overlayInterval);
@@ -825,7 +905,7 @@
       if (overlaySeconds <= 0) {
         clearInterval(overlayInterval);
         overlayInterval = null;
-        goToQRZ();
+        resolveEndgame();
       }
     }, 1000);
   }
@@ -842,16 +922,16 @@
       if (freqOverlaySeconds <= 0) {
         clearInterval(freqOverlayInterval);
         freqOverlayInterval = null;
-        goToQRZ();
+        resolveEndgame();
       }
     }, 1000);
   }
 
   // ╔═══════════════════════════════════════════════════════════╗
-  // ║  DUAL ENDGAME FUNCTIONS ──────────────────────────────── ║
+  // ║  ENDGAME GATE & LEG FINALIZERS ───────────────────────── ║
   // ╚═══════════════════════════════════════════════════════════╝
 
-  // Blue payoff: Vega / contact target (820), timeout, or full prime decode
+  // Blue payoff via manual tuning to the Contact target (timeout or lock)
   function completeSequence() {
     if (sequenceComplete || frequencySequenceComplete) return;
     sequenceComplete = true;
@@ -873,28 +953,51 @@
     }, 10000);
   }
 
-  // Amber payoff: Sullivan message sequence completed via button
-  function completeFrequencySequence() {
-    if (frequencySequenceComplete || sequenceComplete) return;
-    frequencySequenceComplete = true;
-    timeoutActive = false;
-    johnStep = 0;
+  // Both payoffs done? QRZ. Otherwise back to init (demo state).
+  function resolveEndgame() {
+    if (sequenceComplete && frequencySequenceComplete) {
+      goToQRZ();
+    } else {
+      dismissOverlay(payoffOverlay, resetToInitialState);
+      dismissOverlay(freqOverlay, null);
+    }
+  }
 
-    dialValue = FREQ_TARGET;
-    slider.value = FREQ_TARGET;
-
+  // Flag + button-disable + lock line for a scripted leg finishing its hold
+  function styleAmber() {
     logDisplay.classList.remove('locked');
+    logDisplay.removeAttribute('style');
     logDisplay.style.borderColor = 'var(--freq-amber)';
     logDisplay.style.color = 'var(--freq-amber)';
     logDisplay.style.textShadow = '0 0 8px var(--freq-amber)';
-    logDisplay.textContent = '> CARRIER LOCKED: 21.300 MHz // PERSONAL CHANNEL ESTABLISHED // K2VG > JOHN';
+  }
 
-    if (freqOverlayShowTimeout) clearTimeout(freqOverlayShowTimeout);
-    freqOverlayShowTimeout = setTimeout(() => {
-      freqOverlayShowTimeout = null;
-      freqOverlay.classList.add('visible');
-      startFreqOverlayCountdown();
-    }, 5000);
+  function styleBlue() {
+    logDisplay.classList.add('locked');
+    logDisplay.removeAttribute('style');
+  }
+
+  function finishFreqLeg() {
+    if (frequencySequenceComplete) return;
+    frequencySequenceComplete = true;
+    timeoutActive = false;
+    dialValue = FREQ_TARGET;
+    slider.value = FREQ_TARGET;
+    contactJohnBtn.disabled = true;
+    styleAmber();
+    logDisplay.textContent = '> CARRIER LOCKED: 21.300 MHz // PERSONAL CHANNEL ESTABLISHED // K2VG > JOHN';
+  }
+
+  function finishContactLeg() {
+    if (sequenceComplete) return;
+    sequenceComplete = true;
+    timeoutActive = false;
+    decodedPrimes.clear();
+    dialValue = CONTACT_TARGET;
+    slider.value = CONTACT_TARGET;
+    decodePrimeBtn.disabled = true;
+    styleBlue();
+    logDisplay.textContent = '> SIGNAL LOCKED: 1420.405 MHz // PRIME SEQUENCE VERIFIED // K2VG IDENTITY CONFIRMED';
   }
 
   // ╔═══════════════════════════════════════════════════════════╗
@@ -920,17 +1023,18 @@
     autoPhaseTime = 0;
     autoMsgIndex = -1;
 
-    if (phase === 'freq-sweep')         setGreenLog('> AUTO-SCAN: SWEEPING CARRIER...');
-    else if (phase === 'freq-wobble')   setGreenLog('> SIGNAL DETECTED // FINE-TUNING LOCK...');
-    else if (phase === 'contact-sweep') setGreenLog('> AUTO-SCAN: SWEEPING VEGA BAND...');
+    if (phase === 'freq-sweep')          setGreenLog('> AUTO-SCAN: SWEEPING CARRIER...');
+    else if (phase === 'freq-wobble')    setGreenLog('> SIGNAL DETECTED // FINE-TUNING LOCK...');
+    else if (phase === 'contact-sweep')  setGreenLog('> AUTO-SCAN: SWEEPING VEGA BAND...');
     else if (phase === 'contact-wobble') setGreenLog('> H-LINE ACQUIRED // FINE-TUNING LOCK...');
   }
 
-  function cycleAutoMessages(list) {
+  function cycleAutoMessages(list, styleFn) {
     const idx = Math.min(list.length - 1, Math.floor(autoPhaseTime / AUTO_MSG_INTERVAL));
     if (idx !== autoMsgIndex) {
       autoMsgIndex = idx;
       setGreenLog(`> ${list[idx]}`);
+      if (styleFn) styleFn();
     }
   }
 
@@ -962,11 +1066,11 @@
   }
 
   function startAutoScan() {
-    if (manualLogTimeout) { clearTimeout(manualLogTimeout); manualLogTimeout = null; }
-    manualLogOverride = false;
+    stopAutoScan();
     resetOverlayChrome();
 
     autoScan = true;
+    runMode = 'auto';
     autoScanBtn.classList.add('active');
     timeoutActive = false;
     timerDisplay.textContent = 'AUTO-SCAN ACTIVE';
@@ -977,8 +1081,32 @@
     setAutoPhase('freq-sweep');
   }
 
+  // Single-leg scripted run triggered by the narrative buttons
+  function startLegRun(mode) {
+    if (mode === 'freq' && frequencySequenceComplete) return;
+    if (mode === 'contact' && sequenceComplete) return;
+    stopAutoScan();
+    resetOverlayChrome();
+
+    autoScan = true;
+    runMode = mode;
+    timeoutActive = false;
+    timerDisplay.textContent = mode === 'freq'
+      ? 'SCRIPTED RUN // 1969 CHANNEL'
+      : 'SCRIPTED RUN // VEGA CHANNEL';
+
+    if (mode === 'freq') {
+      if (dialValue >= FREQ_TARGET) dialValue = 0;
+      setAutoPhase('freq-sweep');
+    } else {
+      if (dialValue >= CONTACT_TARGET) dialValue = 0;
+      setAutoPhase('contact-sweep');
+    }
+  }
+
   function stopAutoScan() {
     autoScan = false;
+    runMode = null;
     autoScanBtn.classList.remove('active');
     autoPhase = 'idle';
     autoPhaseTime = 0;
@@ -1011,8 +1139,9 @@
 
       case 'freq-hold': {
         dialValue = FREQ_TARGET;
-        cycleAutoMessages(PUBLIC_MESSAGES);
+        cycleAutoMessages(PUBLIC_MESSAGES, styleAmber);
         if (autoPhaseTime >= AUTO_FREQ_HOLD_SECONDS) {
+          finishFreqLeg();
           setAutoPhase('freq-overlay');
           showFreqOverlayForAuto();
         }
@@ -1025,7 +1154,12 @@
           Math.max(0, Math.ceil(AUTO_FREQ_OVERLAY_SECONDS - autoPhaseTime));
         if (autoPhaseTime >= AUTO_FREQ_OVERLAY_SECONDS) {
           hideFreqOverlayForAuto();
-          setAutoPhase('contact-sweep');
+          if (runMode === 'auto') {
+            setAutoPhase('contact-sweep');
+          } else {
+            stopAutoScan();
+            resolveEndgame();
+          }
         }
         break;
       }
@@ -1050,8 +1184,11 @@
 
       case 'contact-hold': {
         dialValue = CONTACT_TARGET;
-        cycleAutoMessages(CONTACT_PUBLIC_MESSAGES);
+        cycleAutoMessages(CONTACT_PUBLIC_MESSAGES, styleBlue);
+        // Light the prime dots progressively as the beats advance
+        decodedPrimes.add(Math.min(PRIMES.length - 1, Math.floor(autoPhaseTime / AUTO_MSG_INTERVAL)));
         if (autoPhaseTime >= AUTO_CONTACT_HOLD_SECONDS) {
+          finishContactLeg();
           setAutoPhase('contact-overlay');
           showContactOverlayForAuto();
         }
@@ -1063,8 +1200,8 @@
         overlayCountdownEl.textContent =
           Math.max(0, Math.ceil(AUTO_CONTACT_OVERLAY_SECONDS - autoPhaseTime));
         if (autoPhaseTime >= AUTO_CONTACT_OVERLAY_SECONDS) {
-          autoPhase = 'idle';
-          goToQRZ();
+          stopAutoScan();
+          resolveEndgame();
         }
         break;
       }
@@ -1087,19 +1224,14 @@
     dialValue = 120;
     slider.value = 120;
 
-    manualPrimeIndex = 0;
-    johnStep = 0;
     decodedPrimes.clear();
+    contactJohnBtn.disabled = false;
+    decodePrimeBtn.disabled = false;
 
     if (overlayInterval) { clearInterval(overlayInterval); overlayInterval = null; }
     if (freqOverlayInterval) { clearInterval(freqOverlayInterval); freqOverlayInterval = null; }
-    if (johnTimeout) { clearTimeout(johnTimeout); johnTimeout = null; }
-    if (primeTimeout) { clearTimeout(primeTimeout); primeTimeout = null; }
     if (overlayShowTimeout) { clearTimeout(overlayShowTimeout); overlayShowTimeout = null; }
     if (freqOverlayShowTimeout) { clearTimeout(freqOverlayShowTimeout); freqOverlayShowTimeout = null; }
-    if (manualLogTimeout) { clearTimeout(manualLogTimeout); manualLogTimeout = null; }
-
-    manualLogOverride = false;
 
     payoffOverlay.classList.remove('visible');
     freqOverlay.classList.remove('visible');
@@ -1130,7 +1262,7 @@
       timerDisplay.textContent = 'LOCK CONFIRMED';
     }
 
-    // ── Auto-Scan Phase Machine ──
+    // ── Auto-Scan / Scripted Run Phase Machine ──
     if (autoScan && !isDragging) {
       updateAutoScan(dt);
     }
@@ -1152,8 +1284,8 @@
     const displayMHz = (21.0 + (dialValue / 1000) * 1399.405).toFixed(3);
     freqReadout.textContent = `FREQ: ${displayMHz.padStart(9, '0')} MHz`;
 
-    // ── Log Display (manual mode only; auto-scan owns the log during a run) ──
-    if (!autoScan && !manualLogOverride && !sequenceComplete && !frequencySequenceComplete) {
+    // ── Log Display (manual mode only; the phase machine owns the log during a run) ──
+    if (!autoScan && !sequenceComplete && !frequencySequenceComplete) {
       if (contactLock > 0.6) {
         logDisplay.classList.add('locked');
         logDisplay.textContent = '> H-LINE CARRIER DETECTED // INITIATING PRIME DECODE...';
@@ -1232,62 +1364,19 @@
     else startAutoScan();
   });
 
-  decodePrimeBtn.addEventListener('click', () => {
-    if (autoScan) stopAutoScan();
-    if (manualPrimeIndex >= PRIMES.length) return;
-
-    decodedPrimes.add(manualPrimeIndex);
-
-    if (audioEnabled) {
-      initAudio();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = PRIME_TONES[manualPrimeIndex];
-      gain.gain.value = 0.1;
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.15);
-    }
-
-    logDisplay.textContent = `> PRIME DECODED: ${PRIMES[manualPrimeIndex]}`;
-    logDisplay.classList.add('locked');
-    manualPrimeIndex++;
-
-    manualLogOverride = true;
-    if (manualLogTimeout) clearTimeout(manualLogTimeout);
-    manualLogTimeout = setTimeout(() => { manualLogOverride = false; }, 3000);
-    if (primeTimeout) { clearTimeout(primeTimeout); primeTimeout = null; }
-
-    if (manualPrimeIndex >= PRIMES.length && !sequenceComplete) {
-      primeTimeout = setTimeout(completeSequence, 500);
-    }
-  });
-
-  // Cycles through PUBLIC_MESSAGES; after the last message, triggers the
-  // amber 1969 payoff (completeFrequencySequence).
+  // One press = scripted 1969 run: sweep, wobble, narrative, payoff
   contactJohnBtn.addEventListener('click', () => {
-    if (autoScan) stopAutoScan();
-    if (frequencySequenceComplete || sequenceComplete) return;
-    if (johnStep >= PUBLIC_MESSAGES.length) return;
-
-    logDisplay.textContent = `> ${PUBLIC_MESSAGES[johnStep]}`;
-    logDisplay.classList.add('locked');
-    johnStep++;
-
-    manualLogOverride = true;
-    if (manualLogTimeout) clearTimeout(manualLogTimeout);
-    manualLogTimeout = setTimeout(() => { manualLogOverride = false; }, 3000);
-
-    if (johnStep >= PUBLIC_MESSAGES.length) {
-      if (johnTimeout) clearTimeout(johnTimeout);
-      johnTimeout = setTimeout(() => {
-        johnTimeout = null;
-        completeFrequencySequence();
-      }, 1000);
-    }
+    startLegRun('freq');
   });
+
+  // One press = scripted Vega run: sweep, wobble, narrative, payoff
+  decodePrimeBtn.addEventListener('click', () => {
+    startLegRun('contact');
+  });
+
+  // Smart RETURN: both legs done → QRZ, otherwise reset to init
+  returnBtn.addEventListener('click', () => dismissOverlay(payoffOverlay, resolveEndgame));
+  freqReturnBtn.addEventListener('click', () => dismissOverlay(freqOverlay, resolveEndgame));
 
   // ╔═══════════════════════════════════════════════════════════╗
   // ║  START ANIMATION LOOP ────────────────────────────────── ║
