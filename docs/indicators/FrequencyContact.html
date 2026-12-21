@@ -518,6 +518,57 @@
     will-change: transform;
   }
 
+  /* ── DRAKE GHOST (Contact payoff, unlabeled) ── */
+  #payoff-overlay > *:not(.drake-ghost) { position: relative; z-index: 2; }
+
+  .drake-ghost {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .drake-ghost .dg-eq {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-size: clamp(34px, 8vw, 88px);
+    letter-spacing: 2px;
+    text-align: center;
+    max-width: 92vw;
+    line-height: 1.2;
+    transform: translateY(-6%);
+    animation: drakeBreathe 9s ease-in-out infinite;
+  }
+
+  .drake-ghost .dg {
+    opacity: 0;
+    transition: opacity 1.8s ease;
+    transition-delay: var(--d, 0s);
+    color: rgba(120, 190, 255, 0.30);
+    text-shadow: 0 0 18px rgba(77, 166, 255, 0.30);
+  }
+
+  .drake-ghost .dg-last {
+    color: rgba(190, 225, 255, 0.45);
+    text-shadow: 0 0 24px rgba(77, 166, 255, 0.5);
+  }
+
+  .drake-ghost.revealed .dg { opacity: 1; }
+  .drake-ghost.revealed .dg-last { animation: drakeLastPulse 4s ease-in-out infinite 2s; }
+
+  @keyframes drakeBreathe {
+    0%, 100% { opacity: 0.8; }
+    50% { opacity: 1; }
+  }
+
+  @keyframes drakeLastPulse {
+    0%, 100% { text-shadow: 0 0 24px rgba(77, 166, 255, 0.5); }
+    50% { text-shadow: 0 0 44px rgba(77, 166, 255, 0.85); }
+  }
+
   @media (max-width: 600px) {
     #top-bar { padding: 0 10px; }
     .lcars-pill { font-size: 9px; padding: 3px 8px; }
@@ -607,6 +658,11 @@
 
 <!-- CONTACT PAYOFF OVERLAY (BLUE) -->
 <div id="payoff-overlay">
+  <div class="drake-ghost" aria-hidden="true">
+    <div class="dg-eq">
+      <span class="dg" style="--d:0s">N</span><span class="dg" style="--d:.22s">&nbsp;=&nbsp;</span><span class="dg" style="--d:.44s">R<sub>*</sub></span><span class="dg" style="--d:.66s">&nbsp;×&nbsp;</span><span class="dg" style="--d:.88s">f<sub>p</sub></span><span class="dg" style="--d:1.1s">&nbsp;×&nbsp;</span><span class="dg" style="--d:1.32s">n<sub>e</sub></span><span class="dg" style="--d:1.54s">&nbsp;×&nbsp;</span><span class="dg" style="--d:1.76s">f<sub>l</sub></span><span class="dg" style="--d:1.98s">&nbsp;×&nbsp;</span><span class="dg" style="--d:2.2s">f<sub>i</sub></span><span class="dg" style="--d:2.42s">&nbsp;×&nbsp;</span><span class="dg" style="--d:2.64s">f<sub>c</sub></span><span class="dg" style="--d:2.86s">&nbsp;×&nbsp;</span><span class="dg dg-last" style="--d:3.08s">L</span>
+    </div>
+  </div>
   <h1>VEGA PRIMER SIGNAL RECEIVED // INTERLACED SUBCARRIER DETECTED</h1>
   <p>SUBCARRIER DECODED. <br>'MACHINE' SCHEMATICS RECEIVED.<br>THEY SHOULD HAVE SENT A POET.</p>
   <p id="bridge-line">TWO ERAS. TWO FATHERS. ONE SKY.</p>
@@ -699,6 +755,7 @@
   const sbNeedleTop = document.getElementById('sbNeedleTop');
   const sbNeedleBot = document.getElementById('sbNeedleBot');
   const sbKnobDisc = document.getElementById('sbKnobDisc');
+  const drakeGhost = document.querySelector('#payoff-overlay .drake-ghost');
 
   // ╔═══════════════════════════════════════════════════════════╗
   // ║  STATE MANAGEMENT ────────────────────────────────────── ║
@@ -741,6 +798,22 @@
   const SB_KNOB_GAIN = 3.0;      // degrees spun per dial unit moved
   const SB_KNOB_FRICTION = 0.88; // inertia decay per frame (lower = longer coast)
   let sbKnobRot = 0, sbKnobVel = 0, sbPrevDial = dialValue;
+
+  // Drake ghost — reveal at the halfway mark of overlay screentime
+  let drakeRevealTimeout = null;
+
+  function scheduleDrakeReveal(delayMs) {
+    if (drakeRevealTimeout) clearTimeout(drakeRevealTimeout);
+    drakeRevealTimeout = setTimeout(() => {
+      drakeRevealTimeout = null;
+      if (drakeGhost) drakeGhost.classList.add('revealed');
+    }, delayMs);
+  }
+
+  function clearDrakeReveal() {
+    if (drakeRevealTimeout) { clearTimeout(drakeRevealTimeout); drakeRevealTimeout = null; }
+    if (drakeGhost) drakeGhost.classList.remove('revealed');
+  }
 
   // ╔═══════════════════════════════════════════════════════════╗
   // ║  WEB AUDIO CONTEXT ───────────────────────────────────── ║
@@ -1004,6 +1077,7 @@
   // ╚═══════════════════════════════════════════════════════════╝
 
   function dismissOverlay(overlay, onDismiss) {
+    if (overlay === payoffOverlay) clearDrakeReveal();
     if (overlayInterval) { clearInterval(overlayInterval); overlayInterval = null; }
     if (freqOverlayInterval) { clearInterval(freqOverlayInterval); freqOverlayInterval = null; }
     overlay.classList.remove('visible');
@@ -1056,6 +1130,7 @@
     overlaySeconds = 15; // blue payoff: extended for readability
     overlayCountdownEl.textContent = overlaySeconds;
     overlayTimerEl.style.display = 'block';
+    scheduleDrakeReveal(7500);
     if (overlayInterval) clearInterval(overlayInterval);
     overlayInterval = setInterval(() => {
       overlaySeconds--;
@@ -1217,6 +1292,7 @@
     returnBtn.style.opacity = '0';
     returnBtn.style.pointerEvents = 'none';
     payoffOverlay.classList.add('visible');
+    scheduleDrakeReveal(5000);
     // Fade the RETURN button in once the overlay has settled
     setTimeout(() => {
       returnBtn.style.opacity = '';
@@ -1384,6 +1460,7 @@
     slider.value = 120;
 
     decodedPrimes.clear();
+    clearDrakeReveal();
     contactJohnBtn.disabled = false;
     decodePrimeBtn.disabled = false;
 
@@ -1447,7 +1524,7 @@
     if (!autoScan && !sequenceComplete && !frequencySequenceComplete) {
       if (contactLock > 0.6) {
         logDisplay.classList.add('locked');
-        logDisplay.textContent = '> H-LINE CARRIER DETECTED // INITIATING PRIME DECODE...';
+        logDisplay.textContent = '> HYDROGEN (H)-LINE CARRIER DETECTED // INITIATING PRIMER DECODE...';
       } else if (freqLock > 0.6) {
         logDisplay.classList.remove('locked');
         logDisplay.removeAttribute('style');
