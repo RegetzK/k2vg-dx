@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-21T15:14:36Z",
+  "timestamp": "2026-12-21T15:24:47Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,45 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "ON4MDW",
+        "grid": "JO10",
+        "band": null,
+        "freq": 18.101658,
+        "db": -15,
+        "dxcc": "Belgium",
+        "dxcc_code": "ON",
+        "timestamp": 1797866577000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "ON4CBK",
+        "grid": "JO11",
+        "band": null,
+        "freq": 18.102265,
+        "db": -19,
+        "dxcc": "Belgium",
+        "dxcc_code": "ON",
+        "timestamp": 1797866158000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "ON7CL",
+        "grid": "JO20",
+        "band": null,
+        "freq": 18.101434,
+        "db": -18,
+        "dxcc": "Belgium",
+        "dxcc_code": "ON",
+        "timestamp": 1797866042000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "DD7EE",
@@ -329,6 +368,58 @@
         "lore": false
       },
       {
+        "call": "W0ARR",
+        "grid": "EN21",
+        "band": null,
+        "freq": 18.101688,
+        "db": -19,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1797866190000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "G4EYR",
+        "grid": "IO90",
+        "band": null,
+        "freq": 18.101694,
+        "db": -12,
+        "dxcc": "England",
+        "dxcc_code": "G",
+        "timestamp": 1797866145000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "DR4W",
+        "grid": "JN59",
+        "band": null,
+        "freq": 18.101719,
+        "db": -9,
+        "dxcc": "Fed. Rep. of Germany",
+        "dxcc_code": "DL",
+        "timestamp": 1797866115000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "PC5Q",
+        "grid": "JO22",
+        "band": null,
+        "freq": 18.10169,
+        "db": -10,
+        "dxcc": "Netherlands",
+        "dxcc_code": "PA",
+        "timestamp": 1797866085000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "AI4UC/T",
         "grid": "FM19",
         "band": null,
@@ -401,6 +492,19 @@
         "db": -20,
         "dxcc": "Scotland",
         "dxcc_code": "GM",
+        "timestamp": 1797865875000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "GW0YCX",
+        "grid": "IO83",
+        "band": null,
+        "freq": 18.101708,
+        "db": -14,
+        "dxcc": "Wales",
+        "dxcc_code": "GW",
         "timestamp": 1797865875000,
         "direction": "tx",
         "status": "SPOTTED",
@@ -680,19 +784,6 @@
         "lore": false
       },
       {
-        "call": "KFS",
-        "grid": "CM87",
-        "band": null,
-        "freq": 18.101692,
-        "db": -15,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1797865260000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "EA8/DF4UE",
         "grid": "IL38",
         "band": null,
@@ -713,6 +804,19 @@
         "db": -18,
         "dxcc": "France",
         "dxcc_code": "F",
+        "timestamp": 1797865260000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "KFS",
+        "grid": "CM87",
+        "band": null,
+        "freq": 18.101692,
+        "db": -15,
+        "dxcc": "United States",
+        "dxcc_code": "K",
         "timestamp": 1797865260000,
         "direction": "tx",
         "status": "SPOTTED",
