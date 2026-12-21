@@ -294,6 +294,8 @@
     margin-bottom: 16px;
     letter-spacing: 4px;
     text-align: center;
+    max-width: 90vw;
+    line-height: 1.15;
   }
 
   #freq-overlay p {
@@ -400,8 +402,8 @@
 
 <!-- FREQUENCY PAYOFF OVERLAY (AMBER) -->
 <div id="freq-overlay">
-  <h1>1969 SIGNAL CONFIRMED</h1>
-  <p>FREQUENCY INTERCEPT COMPLETE. PERSONAL CHANNEL ESTABLISHED.<br>TRANSMISSION TO 1969 TERMINATED.</p>
+  <h1>AURORAL-TEMPORAL TIMELINE CONTAMINATION CORRECTED</h1>
+  <p>SUBJECT FRANK SULLIVAN: SURVIVES BUXTON WAREHOUSE FIRE</p>
   <button id="freq-return-btn">[RETURN TO BETA FIVE COMM-STATION]</button>
   <div id="freq-overlay-timer">NAV IN: <span id="freq-overlay-countdown">10</span>s</div>
 </div>
@@ -427,13 +429,35 @@
   const PRIME_TONES = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00];
 
   const PUBLIC_MESSAGES = [
-    "CQ CQ CQ...",
-    "...BETA FIVE intercepting cross-time carrier...",
-    "JOHN SULLIVAN [1969]... DO YOU READ?",
-    "JOHN SULLIVAN > FRANK? IS THAT YOU LITTLE CHIEF?",
-    "JOHN SULLIVAN: DO NOT TAKE THE WAREHOUSE ROUTE.",
-    "QSL? QSL? ... TRANSMISSION TERMINATED."
+    "INTERCEPTING 1969-1999 AURORAL-TEMPORAL ANOMALY SIGNAL.",
+    "JOHN SULLIVAN [1969]: WHO IS THIS? YOU'RE ON MY FREQUENCY.",
+    "FRANK SULLIVAN [1999]: DAD? ... IT'S ME. LITTLE CHIEF.",
+    "JOHN: YOU'RE TELLING ME YOU'RE MY SON — FROM THIRTY YEARS OUT?",
+    "FRANK: THEN LISTEN. SOMETHING HAPPENS THAT NIGHT. THE WAREHOUSE.",
+    "JOHN: WHAT ARE YOU SAYING, FRANK?",
+    "FRANK: DON'T TAKE THE WAREHOUSE WAY HOME. NOT TONIGHT. NOT EVER."
   ];
+
+  // Placeholder beats for the Contact (Vega / H-line) leg of the auto-scan cycle
+  const CONTACT_PUBLIC_MESSAGES = [
+    "CONTACT CARRIER ACQUIRED // H-LINE 1420.405 MHz.",
+    "VEGA PRIME SEQUENCE DETECTED // SUBCARRIER INTERLACE.",
+    "PRIME BEACON 2-3-5-7-11-13 // VERIFYING...",
+    "SCHEMATICS ARRIVING // FRAME 1 OF N DECODED.",
+    "SUBJECT: FRANK SULLIVAN [1999] // TIMELINE BRANCH OPEN.",
+    "TIMELINE CONTAMINATION DETECTED // CORRECTION IN PROGRESS.",
+    "TRANSMISSION COMPLETE // RETURN OR STANDBY FOR RELAY."
+  ];
+
+  // ── Auto-Scan phase timing ──
+  const AUTO_ADVANCE_SPEED = 55;        // dial units per second (original sweep speed)
+  const AUTO_WOBBLE_SECONDS = 5;        // wobble dwell before locking (original timing)
+  const AUTO_WOBBLE_AMP = 30;           // wobble amplitude (original)
+  const AUTO_MSG_INTERVAL = 1.4;        // seconds per message swap (1–2 s window)
+  const AUTO_FREQ_HOLD_SECONDS = AUTO_MSG_INTERVAL * PUBLIC_MESSAGES.length;           // ≈ 9.8 s
+  const AUTO_CONTACT_HOLD_SECONDS = AUTO_MSG_INTERVAL * CONTACT_PUBLIC_MESSAGES.length; // ≈ 9.8 s
+  const AUTO_FREQ_OVERLAY_SECONDS = 5;    // amber payoff, RETURN hidden, then continue
+  const AUTO_CONTACT_OVERLAY_SECONDS = 5; // blue payoff, then QRZ
 
   // ╔═══════════════════════════════════════════════════════════╗
   // ║  DOM ELEMENTS ────────────────────────────────────────── ║
@@ -466,10 +490,6 @@
   let time = 0;
   let dialValue = 120;
   let autoScan = false;
-  let freqPauseUntil = 0;
-  let freqPauseDone = false;
-  let freqHoldUntil = 0;
-  let freqHoldStarted = false;
   let isDragging = false;
   let dragStartX = 0, dragStartDial = 0;
   let timeoutRemaining = TIMEOUT_SECONDS;
@@ -501,6 +521,12 @@
 
   // Sullivan message progression
   let johnStep = 0;
+
+  // Auto-scan phase machine
+  let autoPhase = 'idle';   // idle | freq-sweep | freq-wobble | freq-hold | freq-overlay
+                            //      | contact-sweep | contact-wobble | contact-hold | contact-overlay
+  let autoPhaseTime = 0;    // seconds elapsed in the current phase
+  let autoMsgIndex = -1;    // index of the last auto message written to the log
 
   // ╔═══════════════════════════════════════════════════════════╗
   // ║  WEB AUDIO CONTEXT ───────────────────────────────────── ║
@@ -872,24 +898,194 @@
   }
 
   // ╔═══════════════════════════════════════════════════════════╗
+  // ║  AUTO-SCAN PHASE MACHINE ─────────────────────────────── ║
+  // ╚═══════════════════════════════════════════════════════════╝
+
+  function setGreenLog(text) {
+    logDisplay.classList.remove('locked');
+    logDisplay.removeAttribute('style');
+    logDisplay.textContent = text;
+  }
+
+  // Restore the overlay chrome that auto-scan borrows (hidden return button etc.)
+  function resetOverlayChrome() {
+    freqReturnBtn.style.display = '';
+    freqOverlayTimerEl.style.display = 'none';
+    returnBtn.style.opacity = '';
+    returnBtn.style.pointerEvents = '';
+  }
+
+  function setAutoPhase(phase) {
+    autoPhase = phase;
+    autoPhaseTime = 0;
+    autoMsgIndex = -1;
+
+    if (phase === 'freq-sweep')         setGreenLog('> AUTO-SCAN: SWEEPING CARRIER...');
+    else if (phase === 'freq-wobble')   setGreenLog('> SIGNAL DETECTED // FINE-TUNING LOCK...');
+    else if (phase === 'contact-sweep') setGreenLog('> AUTO-SCAN: SWEEPING VEGA BAND...');
+    else if (phase === 'contact-wobble') setGreenLog('> H-LINE ACQUIRED // FINE-TUNING LOCK...');
+  }
+
+  function cycleAutoMessages(list) {
+    const idx = Math.min(list.length - 1, Math.floor(autoPhaseTime / AUTO_MSG_INTERVAL));
+    if (idx !== autoMsgIndex) {
+      autoMsgIndex = idx;
+      setGreenLog(`> ${list[idx]}`);
+    }
+  }
+
+  function showFreqOverlayForAuto() {
+    // RETURN hidden; NAV IN countdown is driven by the phase machine
+    freqReturnBtn.style.display = 'none';
+    freqOverlayTimerEl.style.display = 'block';
+    freqOverlayCountdownEl.textContent = AUTO_FREQ_OVERLAY_SECONDS;
+    freqOverlay.classList.add('visible');
+  }
+
+  function hideFreqOverlayForAuto() {
+    freqOverlay.classList.remove('visible');
+    freqReturnBtn.style.display = '';
+    freqOverlayTimerEl.style.display = 'none';
+  }
+
+  function showContactOverlayForAuto() {
+    overlayTimerEl.style.display = 'block';
+    overlayCountdownEl.textContent = AUTO_CONTACT_OVERLAY_SECONDS;
+    returnBtn.style.opacity = '0';
+    returnBtn.style.pointerEvents = 'none';
+    payoffOverlay.classList.add('visible');
+    // Fade the RETURN button in once the overlay has settled
+    setTimeout(() => {
+      returnBtn.style.opacity = '';
+      returnBtn.style.pointerEvents = '';
+    }, 400);
+  }
+
+  function startAutoScan() {
+    if (manualLogTimeout) { clearTimeout(manualLogTimeout); manualLogTimeout = null; }
+    manualLogOverride = false;
+    resetOverlayChrome();
+
+    autoScan = true;
+    autoScanBtn.classList.add('active');
+    timeoutActive = false;
+    timerDisplay.textContent = 'AUTO-SCAN ACTIVE';
+
+    // Guarantee a full sweep up to the first target
+    if (dialValue >= FREQ_TARGET) dialValue = 0;
+
+    setAutoPhase('freq-sweep');
+  }
+
+  function stopAutoScan() {
+    autoScan = false;
+    autoScanBtn.classList.remove('active');
+    autoPhase = 'idle';
+    autoPhaseTime = 0;
+    autoMsgIndex = -1;
+    resetOverlayChrome();
+  }
+
+  function updateAutoScan(dt) {
+    if (!autoScan || autoPhase === 'idle') return;
+    autoPhaseTime += dt;
+
+    switch (autoPhase) {
+      case 'freq-sweep': {
+        dialValue += dt * AUTO_ADVANCE_SPEED;
+        if (dialValue >= FREQ_TARGET) {
+          dialValue = FREQ_TARGET;
+          setAutoPhase('freq-wobble');
+        }
+        break;
+      }
+
+      case 'freq-wobble': {
+        dialValue = FREQ_TARGET + Math.sin(time * 3.5) * AUTO_WOBBLE_AMP;
+        if (autoPhaseTime >= AUTO_WOBBLE_SECONDS) {
+          dialValue = FREQ_TARGET;
+          setAutoPhase('freq-hold');
+        }
+        break;
+      }
+
+      case 'freq-hold': {
+        dialValue = FREQ_TARGET;
+        cycleAutoMessages(PUBLIC_MESSAGES);
+        if (autoPhaseTime >= AUTO_FREQ_HOLD_SECONDS) {
+          setAutoPhase('freq-overlay');
+          showFreqOverlayForAuto();
+        }
+        break;
+      }
+
+      case 'freq-overlay': {
+        dialValue = FREQ_TARGET;
+        freqOverlayCountdownEl.textContent =
+          Math.max(0, Math.ceil(AUTO_FREQ_OVERLAY_SECONDS - autoPhaseTime));
+        if (autoPhaseTime >= AUTO_FREQ_OVERLAY_SECONDS) {
+          hideFreqOverlayForAuto();
+          setAutoPhase('contact-sweep');
+        }
+        break;
+      }
+
+      case 'contact-sweep': {
+        dialValue += dt * AUTO_ADVANCE_SPEED;
+        if (dialValue >= CONTACT_TARGET) {
+          dialValue = CONTACT_TARGET;
+          setAutoPhase('contact-wobble');
+        }
+        break;
+      }
+
+      case 'contact-wobble': {
+        dialValue = CONTACT_TARGET + Math.sin(time * 3.5) * AUTO_WOBBLE_AMP;
+        if (autoPhaseTime >= AUTO_WOBBLE_SECONDS) {
+          dialValue = CONTACT_TARGET;
+          setAutoPhase('contact-hold');
+        }
+        break;
+      }
+
+      case 'contact-hold': {
+        dialValue = CONTACT_TARGET;
+        cycleAutoMessages(CONTACT_PUBLIC_MESSAGES);
+        if (autoPhaseTime >= AUTO_CONTACT_HOLD_SECONDS) {
+          setAutoPhase('contact-overlay');
+          showContactOverlayForAuto();
+        }
+        break;
+      }
+
+      case 'contact-overlay': {
+        dialValue = CONTACT_TARGET;
+        overlayCountdownEl.textContent =
+          Math.max(0, Math.ceil(AUTO_CONTACT_OVERLAY_SECONDS - autoPhaseTime));
+        if (autoPhaseTime >= AUTO_CONTACT_OVERLAY_SECONDS) {
+          autoPhase = 'idle';
+          goToQRZ();
+        }
+        break;
+      }
+    }
+
+    slider.value = Math.round(dialValue);
+  }
+
+  // ╔═══════════════════════════════════════════════════════════╗
   // ║  RESET FUNCTION ──────────────────────────────────────── ║
   // ╚═══════════════════════════════════════════════════════════╝
 
   function resetToInitialState() {
+    stopAutoScan();
+
     sequenceComplete = false;
     frequencySequenceComplete = false;
     timeoutActive = true;
     timeoutRemaining = TIMEOUT_SECONDS;
     dialValue = 120;
     slider.value = 120;
-    autoScan = false;
-    autoScanBtn.classList.remove('active');
-
-    // Auto-scan sub-state
-    freqPauseDone = false;
-    freqHoldStarted = false;
-    freqPauseUntil = 0;
-    freqHoldUntil = 0;
 
     manualPrimeIndex = 0;
     johnStep = 0;
@@ -934,26 +1130,9 @@
       timerDisplay.textContent = 'LOCK CONFIRMED';
     }
 
-    // ── Auto-Scan Logic ──
-    if (autoScan && !isDragging && !sequenceComplete && !frequencySequenceComplete) {
-      if (!freqPauseDone && dialValue < FREQ_TARGET && dialValue + dt * 55 >= FREQ_TARGET) {
-        dialValue = FREQ_TARGET;
-        freqPauseDone = true;
-        freqPauseUntil = time + 5;
-      } else if (freqPauseDone && time < freqPauseUntil) {
-        dialValue = FREQ_TARGET + Math.sin(time * 3.5) * 30;
-      } else if (freqPauseDone && !freqHoldStarted) {
-        dialValue = FREQ_TARGET;
-        freqHoldStarted = true;
-        freqHoldUntil = time + 5;
-      } else if (freqHoldStarted && time < freqHoldUntil) {
-        dialValue = FREQ_TARGET;
-      } else {
-        dialValue += dt * 55;
-        if (dialValue > 1000) dialValue = 0;
-      }
-
-      slider.value = Math.round(dialValue);
+    // ── Auto-Scan Phase Machine ──
+    if (autoScan && !isDragging) {
+      updateAutoScan(dt);
     }
 
     // ── Calculate Lock Strengths ──
@@ -963,7 +1142,9 @@
     const contactLock = Math.max(0, 1 - contactDist / LOCK_WINDOW);
 
     // ── Auto-Complete if manually tuned to Contact ──
-    if (contactLock > 0.8 && !sequenceComplete && !frequencySequenceComplete) {
+    // Gated on !autoScan: the auto-sweep crosses 820 on its way to the blue
+    // payoff and must not end the sequence early.
+    if (contactLock > 0.8 && !autoScan && !sequenceComplete && !frequencySequenceComplete) {
       completeSequence();
     }
 
@@ -971,7 +1152,8 @@
     const displayMHz = (21.0 + (dialValue / 1000) * 1399.405).toFixed(3);
     freqReadout.textContent = `FREQ: ${displayMHz.padStart(9, '0')} MHz`;
 
-    if (!manualLogOverride && !sequenceComplete && !frequencySequenceComplete) {
+    // ── Log Display (manual mode only; auto-scan owns the log during a run) ──
+    if (!autoScan && !manualLogOverride && !sequenceComplete && !frequencySequenceComplete) {
       if (contactLock > 0.6) {
         logDisplay.classList.add('locked');
         logDisplay.textContent = '> H-LINE CARRIER DETECTED // INITIATING PRIME DECODE...';
@@ -1005,12 +1187,8 @@
   // ╚═══════════════════════════════════════════════════════════╝
 
   slider.addEventListener('input', (e) => {
+    if (autoScan) stopAutoScan();
     dialValue = Number(e.target.value);
-
-    if (autoScan) {
-      autoScan = false;
-      autoScanBtn.classList.remove('active');
-    }
 
     if (timeoutActive) {
       timeoutActive = false;
@@ -1023,10 +1201,7 @@
     canvas.setPointerCapture(e.pointerId);
     dragStartX = e.clientX;
     dragStartDial = dialValue;
-    if (autoScan) {
-      autoScan = false;
-      autoScanBtn.classList.remove('active');
-    }
+    if (autoScan) stopAutoScan();
   });
 
   canvas.addEventListener('pointermove', (e) => {
@@ -1053,15 +1228,12 @@
   });
 
   autoScanBtn.addEventListener('click', () => {
-    autoScan = !autoScan;
-    autoScanBtn.classList.toggle('active', autoScan);
-    if (autoScan && timeoutActive) {
-      timeoutActive = false;
-      timerDisplay.textContent = 'AUTO-SCAN ACTIVE';
-    }
+    if (autoScan) stopAutoScan();
+    else startAutoScan();
   });
 
   decodePrimeBtn.addEventListener('click', () => {
+    if (autoScan) stopAutoScan();
     if (manualPrimeIndex >= PRIMES.length) return;
 
     decodedPrimes.add(manualPrimeIndex);
@@ -1096,6 +1268,7 @@
   // Cycles through PUBLIC_MESSAGES; after the last message, triggers the
   // amber 1969 payoff (completeFrequencySequence).
   contactJohnBtn.addEventListener('click', () => {
+    if (autoScan) stopAutoScan();
     if (frequencySequenceComplete || sequenceComplete) return;
     if (johnStep >= PUBLIC_MESSAGES.length) return;
 
