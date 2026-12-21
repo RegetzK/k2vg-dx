@@ -405,6 +405,119 @@
     text-shadow: 0 0 8px var(--freq-amber);
   }
 
+  /* ── HEATHKIT SB-301 FACEPLATE (FREQUENCY tribute) ── */
+  #sb301-faceplate {
+    --sb-glow: 0;
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    padding: 10px 20px 12px;
+    background: linear-gradient(180deg, #35524a 0%, #26403a 55%, #182b26 100%);
+    border-top: 2px solid #9fb8ae;
+    box-shadow: inset 0 2px 6px rgba(255,255,255,0.07), inset 0 -4px 10px rgba(0,0,0,0.5);
+  }
+
+  .sb-column { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+
+  .sb-window {
+    position: relative;
+    width: 150px;
+    height: 32px;
+    border-radius: 5px;
+    border: 2px solid #0b1410;
+    background: #070d0a;
+    overflow: hidden;
+    box-shadow: inset 0 0 8px rgba(0,0,0,0.8);
+  }
+
+  /* Warm orange backlight — intensity driven by --sb-glow (lock strength) */
+  .sb-glow {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 35%,
+      rgba(255, 204, 102, 0.95) 0%,
+      rgba(255, 153, 51, 0.60) 45%,
+      rgba(120, 40, 0, 0.15) 100%);
+    opacity: calc(0.15 + var(--sb-glow) * 0.85);
+    transition: opacity 0.2s linear;
+  }
+
+  .sb-ticks {
+    position: absolute; left: 0; right: 0; bottom: 3px; height: 45%;
+    background: repeating-linear-gradient(90deg,
+      rgba(255, 236, 200, 0.55) 0 1px, transparent 1px 9px);
+  }
+
+  .sb-needle {
+    position: absolute;
+    left: 50%; bottom: 2px;
+    width: 2px; height: 80%;
+    background: #ffe9c9;
+    box-shadow: 0 0 4px rgba(255, 220, 160, 0.9);
+    transform-origin: 50% 100%;
+    transform: translateX(-50%) rotate(0deg);
+    transition: transform 0.08s linear;
+  }
+
+  .sb-meter::after {
+    content: 'DECIBELS'; position: absolute; top: 2px; left: 5px;
+    font-size: 7px; letter-spacing: 1px; color: rgba(255,236,200,0.5);
+  }
+  .sb-dial::after {
+    content: 'kHz'; position: absolute; top: 2px; right: 5px;
+    font-size: 7px; letter-spacing: 1px; color: rgba(255,236,200,0.5);
+  }
+
+  .sb-caption {
+    font-family: 'Arial Black', sans-serif;
+    font-size: 8px; letter-spacing: 3px;
+    color: #cfe0d6; opacity: 0.7;
+  }
+
+  .sb-knob-group {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+
+  .sb-smallknob {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 30%,
+      #d9e2dc 0%, #8b9992 45%, #232f2a 100%);
+    box-shadow: 0 3px 6px rgba(0,0,0,0.55), 0 0 0 2px #101b17;
+    position: relative;
+  }
+  .sb-smallknob i {
+    position: absolute; left: 50%; top: 3px;
+    width: 2px; height: 9px; margin-left: -1px;
+    background: #0b1410; border-radius: 1px;
+  }
+
+  .sb-label {
+    font-family: 'Arial Black', sans-serif;
+    font-size: 8px; letter-spacing: 1px;
+    color: #cfe0d6; opacity: 0.75;
+  }
+
+  /* Main tuning knob — spins via JS */
+  .sb-mainknob {
+    width: 74px; height: 74px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 32%,
+      #f2f6f4 0%, #b9c6c0 35%, #5c6e66 70%, #2c3a34 100%);
+    box-shadow: 0 0 0 3px #101b17, 0 6px 14px rgba(0,0,0,0.6),
+                inset 0 -4px 10px rgba(0,0,0,0.45);
+    position: relative;
+  }
+  .sb-knob-disc {
+    position: absolute; inset: 6px; border-radius: 50%;
+    background:
+      conic-gradient(from 0deg, rgba(255,255,255,0.30) 0 5deg, transparent 5deg 30deg),
+      radial-gradient(circle at 40% 32%, #eef4f1 0%, #a8b6af 45%, #3c4c45 100%);
+    box-shadow: inset 0 -3px 8px rgba(0,0,0,0.35);
+    will-change: transform;
+  }
+
   @media (max-width: 600px) {
     #top-bar { padding: 0 10px; }
     .lcars-pill { font-size: 9px; padding: 3px 8px; }
@@ -417,6 +530,11 @@
     #freq-return-btn { padding: 12px 24px; font-size: 14px; }
     #bridge-line { font-size: 12px; letter-spacing: 2px; }
     #tuner-hint { font-size: 9px; }
+    #sb301-faceplate { gap: 12px; padding: 6px 10px; }
+    .sb-knob-group { display: none; }
+    .sb-window { width: 108px; height: 26px; }
+    .sb-mainknob { width: 52px; height: 52px; }
+    .sb-caption { font-size: 7px; letter-spacing: 2px; }
   }
 
   #top-bar { flex: 0 0 48px; }
@@ -436,6 +554,36 @@
 <canvas id="signal-canvas">
   Animated signal display. Use the frequency slider and controls below to interact.
 </canvas>
+
+<!-- HEATHKIT SB-301 FACEPLATE (as seen in Frank Sullivan's shack) -->
+<div id="sb301-faceplate">
+  <div class="sb-knob-group">
+    <span class="sb-label">FUNCTION</span>
+    <div class="sb-smallknob"><i></i></div>
+    <span class="sb-label">MODE</span>
+    <div class="sb-smallknob"><i></i></div>
+  </div>
+  <div class="sb-column">
+    <div class="sb-window sb-meter">
+      <div class="sb-glow"></div>
+      <div class="sb-ticks"></div>
+      <div class="sb-needle" id="sbNeedleTop"></div>
+    </div>
+    <div class="sb-window sb-dial">
+      <div class="sb-glow"></div>
+      <div class="sb-ticks"></div>
+      <div class="sb-needle" id="sbNeedleBot"></div>
+    </div>
+    <span class="sb-caption">HEATHKIT &middot; SB-301</span>
+  </div>
+  <div class="sb-mainknob"><div class="sb-knob-disc" id="sbKnobDisc"></div></div>
+  <div class="sb-knob-group">
+    <span class="sb-label">BAND</span>
+    <div class="sb-smallknob"><i></i></div>
+    <span class="sb-label">PRESELECTOR</span>
+    <div class="sb-smallknob"><i></i></div>
+  </div>
+</div>
 
 <div id="log-display">&gt; AWAITING CARRIER LOCK... SWEEP TUNER OR ENABLE AUTO-SCAN.</div>
 
@@ -547,6 +695,10 @@
   const overlayCountdownEl = document.getElementById('overlay-countdown');
   const freqOverlayTimerEl = document.getElementById('freq-overlay-timer');
   const freqOverlayCountdownEl = document.getElementById('freq-overlay-countdown');
+  const sbFaceplate = document.getElementById('sb301-faceplate');
+  const sbNeedleTop = document.getElementById('sbNeedleTop');
+  const sbNeedleBot = document.getElementById('sbNeedleBot');
+  const sbKnobDisc = document.getElementById('sbKnobDisc');
 
   // ╔═══════════════════════════════════════════════════════════╗
   // ║  STATE MANAGEMENT ────────────────────────────────────── ║
@@ -584,6 +736,11 @@
   let autoPhaseTime = 0;    // seconds elapsed in the current phase
   let autoMsgIndex = -1;    // index of the last auto message written to the log
   let runMode = null;       // null | 'auto' | 'freq' | 'contact' — which script drives the phase machine
+
+  // SB-301 faceplate — knob spin feel
+  const SB_KNOB_GAIN = 3.0;      // degrees spun per dial unit moved
+  const SB_KNOB_FRICTION = 0.88; // inertia decay per frame (lower = longer coast)
+  let sbKnobRot = 0, sbKnobVel = 0, sbPrevDial = dialValue;
 
   // ╔═══════════════════════════════════════════════════════════╗
   // ║  WEB AUDIO CONTEXT ───────────────────────────────────── ║
@@ -1312,6 +1469,20 @@
     drawWaveforms(freqLock, contactLock);
     drawAnalogDial();
     updateAudio(freqLock, contactLock);
+
+    // ── SB-301 Faceplate: needles, amber glow, spinning main knob ──
+    const sbLock = Math.max(freqLock, contactLock);
+    sbFaceplate.style.setProperty('--sb-glow', sbLock.toFixed(3));
+    sbNeedleTop.style.transform =
+      `translateX(-50%) rotate(${(-42 + sbLock * 84).toFixed(1)}deg)`;
+    sbNeedleBot.style.transform =
+      `translateX(-50%) rotate(${(-40 + (dialValue / 1000) * 80).toFixed(1)}deg)`;
+
+    const sbDelta = dialValue - sbPrevDial;
+    sbPrevDial = dialValue;
+    sbKnobVel = sbKnobVel * SB_KNOB_FRICTION + sbDelta * SB_KNOB_GAIN;
+    sbKnobRot += sbKnobVel;
+    sbKnobDisc.style.transform = `rotate(${sbKnobRot.toFixed(1)}deg)`;
 
     requestAnimationFrame(animate);
   }
