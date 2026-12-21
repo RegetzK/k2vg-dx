@@ -644,16 +644,18 @@
 
   function buildAuroraGradients() {
     auroraGrads = [];
-    // Green core → cyan → white-blue crests; alpha decays per layer for blending
+    // Curtain fills DOWNWARD from the top to the wave line (~0.25–0.43h),
+    // so the gradient must span that region: green body, cyan/blue mid,
+    // white crests at the bottom edge. Deepest layer shows the white crest.
     const layerAlpha = [1, 0.68, 0.42];
     for (let layer = 0; layer < 3; layer++) {
       const a = layerAlpha[layer];
-      const g = ctx.createLinearGradient(0, 0, 0, height * 0.55);
+      const g = ctx.createLinearGradient(0, 0, 0, height * 0.45);
       g.addColorStop(0.00, 'rgba(0, 255, 65, 0)');
-      g.addColorStop(0.38, `rgba(0, 255, 105, ${0.50 * a})`);
-      g.addColorStop(0.68, `rgba(0, 215, 255, ${0.30 * a})`);
-      g.addColorStop(0.88, `rgba(190, 225, 255, ${0.26 * a})`);
-      g.addColorStop(1.00, `rgba(255, 255, 255, ${0.20 * a})`);
+      g.addColorStop(0.30, `rgba(0, 255, 105, ${0.50 * a})`);
+      g.addColorStop(0.45, `rgba(0, 215, 255, ${0.34 * a})`);
+      g.addColorStop(0.62, `rgba(190, 225, 255, ${0.30 * a})`);
+      g.addColorStop(0.82, `rgba(255, 255, 255, ${0.30 * a})`);
       auroraGrads.push(g);
     }
   }
