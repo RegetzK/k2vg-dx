@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-21T22:04:48Z",
+  "timestamp": "2026-12-21T22:14:39Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -77,19 +77,6 @@
         "dxcc": "Ukraine",
         "dxcc_code": "UR",
         "timestamp": 1797888567000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "EC5X",
-        "grid": "IM99",
-        "band": null,
-        "freq": 14.075001,
-        "db": -8,
-        "dxcc": "Spain",
-        "dxcc_code": "EA",
-        "timestamp": 1797887293000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
