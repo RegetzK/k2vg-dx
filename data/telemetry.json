@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-21T14:14:41Z",
+  "timestamp": "2026-12-21T14:24:36Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -90,19 +90,6 @@
         "dxcc": "Switzerland",
         "dxcc_code": "HB",
         "timestamp": 1797859473000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "F4MXT/P",
-        "grid": "JN25",
-        "band": null,
-        "freq": 14.075354,
-        "db": -20,
-        "dxcc": "France",
-        "dxcc_code": "F",
-        "timestamp": 1797859231000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
