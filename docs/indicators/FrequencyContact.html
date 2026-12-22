@@ -663,14 +663,14 @@
   </div>
 </div>
 
-<div id="log-display">&gt; AWAITING CARRIER LOCK... SWEEP TUNER OR ENABLE AUTO-SCAN.</div>
+<div id="log-display">&gt; AWAITING SIGNAL LOCK... SWEEP TUNER OR ENABLE AUTO-SCAN.</div>
 
 <div id="control-panel">
   <div class="tuner-group">
     <div class="tuner-labels">
-      <span>21.000 MHz [15M // IONOSPHERE]</span>
+      <span>21MHz [15M // IONOSPHERE]</span>
       <span id="freq-readout">FREQ: 21.000 MHz</span>
-      <span>1-50+ GHz L/S/C/X/Ku/K/Q/A]</span>
+      <span>1-950+GHz L/S/C/X/K/Q/A]</span>
     </div>
     <input type="range" id="freqSlider" min="0" max="1000" value="120">
     <div id="tuner-hint">◄ DRAG / SLIDE TO TUNE ►</div>
@@ -937,7 +937,7 @@ function showManualPayoff(mode) {
         decodedPrimes.clear();
         styleBlue();
         logDisplay.textContent =
-          '> SIGNAL LOCKED: 1420.405 MHz // PRIME SEQUENCE VERIFIED';
+          '> SIGNAL LOCKED: 4.4623 GHz // PRIME SEQUENCE VERIFIED';
       }
 
       syncManualReturnButtons();
@@ -1489,7 +1489,7 @@ function updateAudio(freqLock, contactLock) {
 
     logDisplay.classList.add('locked');
     logDisplay.removeAttribute('style');
-    logDisplay.textContent = '> SIGNAL LOCKED: 1420.405 MHz // PRIME SEQUENCE VERIFIED';
+    logDisplay.textContent = '> SIGNAL LOCKED: 4.4623 GHz // PRIME SEQUENCE VERIFIED';
 
     if (overlayShowTimeout) clearTimeout(overlayShowTimeout);
     overlayShowTimeout = setTimeout(() => {
@@ -1543,7 +1543,7 @@ function updateAudio(freqLock, contactLock) {
     slider.value = CONTACT_TARGET;
     decodePrimeBtn.disabled = true;
     styleBlue();
-    logDisplay.textContent = '> SIGNAL LOCKED: 1420.405 MHz // PRIME SEQUENCE VERIFIED';
+    logDisplay.textContent = '> SIGNAL LOCKED: 4.4623 GHz // PRIME SEQUENCE VERIFIED';
   }
 
   // ╔═══════════════════════════════════════════════════════════╗
@@ -1569,9 +1569,9 @@ function updateAudio(freqLock, contactLock) {
     autoPhaseTime = 0;
     autoMsgIndex = -1;
 
-    if (phase === 'freq-sweep')          setGreenLog('> AUTO-SCAN: SWEEPING 15M (21MHz) IONOSPHERIC HF BAND...');
-    else if (phase === 'freq-wobble')    setGreenLog('> TEMPORAL-AURORAL X46 STORM SIGNAL DETECTED // ACQUIRING SIGNAL LOCK...');
-    else if (phase === 'contact-sweep')  setGreenLog('> AUTO-SCAN: SWEEPING 1–50 GHz BAND...');
+    if (phase === 'freq-sweep')          setGreenLog('> AUTO-SCAN: SWEEPING SUB-70MM TO 160M+ BANDS...');
+    else if (phase === 'freq-wobble')    setGreenLog('> TEMPORAL-AURORAL X46 SOLAR STORM SIGNAL DETECTED // ACQUIRING SIGNAL LOCK...');
+    else if (phase === 'contact-sweep')  setGreenLog('> AUTO-SCAN: SWEEPING 1–50+ GHz AND SUBSPACE BANDS...');
     else if (phase === 'contact-wobble') setGreenLog('> ACQUIRING SIGNAL LOCK TO CONFIRM SIGNAL...');
   }
 
