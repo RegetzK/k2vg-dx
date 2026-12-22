@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-22T17:33:03Z",
+  "timestamp": "2026-12-22T17:43:04Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -181,45 +181,6 @@
         "dxcc": "South Africa",
         "dxcc_code": "ZS",
         "timestamp": 1797957933000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "F6BIA",
-        "grid": "JN18",
-        "band": null,
-        "freq": 18.10043,
-        "db": -15,
-        "dxcc": "France",
-        "dxcc_code": "F",
-        "timestamp": 1797957702000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "F6IFJ",
-        "grid": "JO20",
-        "band": null,
-        "freq": 18.101462,
-        "db": -18,
-        "dxcc": "France",
-        "dxcc_code": "F",
-        "timestamp": 1797957581000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "F5IDJ",
-        "grid": "JO10",
-        "band": null,
-        "freq": 18.100582,
-        "db": -12,
-        "dxcc": "France",
-        "dxcc_code": "F",
-        "timestamp": 1797957581000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
