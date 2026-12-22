@@ -1279,7 +1279,8 @@ function showManualPayoff(mode) {
   }
 
 function ensureMetalPlateEngine(ctx) {
-  if (ctx._metalPlateEngine) return ctx._metalPlateEngine;
+  // Safety check: Prevent duplicate engines from freezing the browser
+  if (ctx._metalPlateEngine && ctx._metalPlateEngine.noise) return ctx._metalPlateEngine;
 
   // 1. 2-second looping white noise buffer for friction grit
   const bufferSize = ctx.sampleRate * 2;
@@ -1303,22 +1304,21 @@ function ensureMetalPlateEngine(ctx) {
     return bp;
   });
 
-  // 3. True audio-rate Ring Modulator (two clashing inharmonic tones multiplied)
+  // 3. True audio-rate Ring Modulator (Fixed Connection)
   const carrier = ctx.createOscillator();
   const mod = ctx.createOscillator();
-  const modDepth = ctx.createGain();
-  const ringGain = ctx.createGain();
+  const ringGain = ctx.createGain(); // This acts as the multiplier
 
   carrier.type = 'triangle';
-  carrier.frequency.value = 113; // Prime-ish Hz so there is no musical pitch
+  carrier.frequency.value = 113; 
   mod.type = 'sawtooth';
   mod.frequency.value = 179;
-  modDepth.gain.value = 1.0;
-  ringGain.gain.value = 0.0; // Modulated at audio rate by `mod`
+  
+  // In a ring mod, the "Mod" signal drives the "Gain" of the "Carrier"
+  ringGain.gain.value = 0; // Start silent
 
-  mod.connect(modDepth);
-  modDepth.connect(ringGain.gain);
-  carrier.connect(ringGain);
+  mod.connect(ringGain.gain); // Mod signal -> Gain control
+  carrier.connect(ringGain);  // Carrier signal -> Audio output
 
   // Bandpass the ring-mod clang so it sounds like cold steel, not a synth
   const clangFilter = ctx.createBiquadFilter();
@@ -1346,7 +1346,7 @@ function ensureMetalPlateEngine(ctx) {
   carrier.start();
   mod.start();
 
-  ctx._metalPlateEngine = { modes, carrier, mod, clangFilter, mixGain };
+  ctx._metalPlateEngine = { modes, carrier, mod, clangFilter, mixGain, noise };
   return ctx._metalPlateEngine;
 }
 
@@ -1393,12 +1393,12 @@ function updateAudio(freqLock, contactLock) {
 
       if (pulseIndex < count && pulseTime < pulseDuration) {
         const p = pulseTime / pulseDuration; // 0..1 across each 0.60s drag
-        // Sharp mechanical catch, heavy mid-drag, abrupt metallic stop
-        const attack = Math.min(1, p / 0.12);
-        const release = p > 0.88 ? Math.max(0, (1 - p) / 0.12) : 1;
-        scrapeEnv = attack * release * (0.65 + 0.35 * p);
-        // Friction intensifies in the second half of the plate drag
-        biteTail = Math.pow(Math.max(0, (p - 0.3) / 0.7), 1.4) * release;
+        
+        // --- TWEAKED: SOFTER START, HARDER STOP ---
+        const attack = Math.min(1, p / 0.25);
+        const release = p > 0.85 ? Math.max(0, (1 - p) / 0.15) : 1;
+        scrapeEnv = attack * release * (0.50 + 0.50 * p);
+        biteTail = Math.pow(Math.max(0, (p - 0.2) / 0.8), 1.2) * release;
       }
     }
 
