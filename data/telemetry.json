@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-22T20:13:03Z",
+  "timestamp": "2026-12-22T20:23:05Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,19 @@
         "lore": true
       },
       {
+        "call": "PV8AJ",
+        "grid": "FJ92",
+        "band": null,
+        "freq": 18.101503,
+        "db": -15,
+        "dxcc": "Brazil",
+        "dxcc_code": "PY",
+        "timestamp": 1797970317000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "HK4LGH",
         "grid": "FJ26",
         "band": null,
@@ -64,19 +77,6 @@
         "dxcc": "Colombia",
         "dxcc_code": "HK",
         "timestamp": 1797969148000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "PV8AJ",
-        "grid": "FJ92",
-        "band": null,
-        "freq": 18.101503,
-        "db": -18,
-        "dxcc": "Brazil",
-        "dxcc_code": "PY",
-        "timestamp": 1797969096000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
