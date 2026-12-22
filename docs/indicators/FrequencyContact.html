@@ -1278,53 +1278,89 @@ function showManualPayoff(mode) {
     return out;
   }
 
+function ensureMetalPlateEngine(ctx) {
+  if (ctx._metalPlateEngine) return ctx._metalPlateEngine;
+
+  // 1. 2-second looping white noise buffer for friction grit
+  const bufferSize = ctx.sampleRate * 2;
+  const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = noiseBuffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) {
+    data[i] = Math.random() * 2 - 1;
+  }
+
+  const noise = ctx.createBufferSource();
+  noise.buffer = noiseBuffer;
+  noise.loop = true;
+
+  // 2. Three resonant bandpass modes simulating heavy steel plate resonances
+  const modes = [310, 790, 1480].map((freq, idx) => {
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = freq;
+    bp.Q.value = idx === 0 ? 7.5 : 11.0;
+    noise.connect(bp);
+    return bp;
+  });
+
+  // 3. True audio-rate Ring Modulator (two clashing inharmonic tones multiplied)
+  const carrier = ctx.createOscillator();
+  const mod = ctx.createOscillator();
+  const modDepth = ctx.createGain();
+  const ringGain = ctx.createGain();
+
+  carrier.type = 'triangle';
+  carrier.frequency.value = 113; // Prime-ish Hz so there is no musical pitch
+  mod.type = 'sawtooth';
+  mod.frequency.value = 179;
+  modDepth.gain.value = 1.0;
+  ringGain.gain.value = 0.0; // Modulated at audio rate by `mod`
+
+  mod.connect(modDepth);
+  modDepth.connect(ringGain.gain);
+  carrier.connect(ringGain);
+
+  // Bandpass the ring-mod clang so it sounds like cold steel, not a synth
+  const clangFilter = ctx.createBiquadFilter();
+  clangFilter.type = 'bandpass';
+  clangFilter.frequency.value = 540;
+  clangFilter.Q.value = 6.0;
+  ringGain.connect(clangFilter);
+
+  // 4. Mix friction + clang into a subtle saturation/shaper and master pulse gain
+  const mixGain = ctx.createGain();
+  mixGain.gain.value = 0.0;
+
+  modes.forEach(bp => bp.connect(mixGain));
+  clangFilter.connect(mixGain);
+
+  // High-pass at 120 Hz to completely eliminate any low-end "fart" rumble
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 120;
+
+  mixGain.connect(hp);
+  hp.connect(ctx.destination);
+
+  noise.start();
+  carrier.start();
+  mod.start();
+
+  ctx._metalPlateEngine = { modes, carrier, mod, clangFilter, mixGain };
+  return ctx._metalPlateEngine;
+}
+
 function updateAudio(freqLock, contactLock) {
   if (!audioEnabled || !audioCtx) return;
 
-  // Lazy-initialize auxiliary nodes for film-accurate sub-bass and metallic FM grind
-  if (!audioCtx._vegaNodesReady) {
-    const subOsc = audioCtx.createOscillator();
-    const subGain = audioCtx.createGain();
-    subOsc.type = 'triangle';
-    subOsc.frequency.value = 48;
-    subGain.gain.value = 0;
-    subOsc.connect(subGain);
-    subGain.connect(audioCtx.destination);
-    subOsc.start();
-
-    const metalOsc = audioCtx.createOscillator();
-    const metalGain = audioCtx.createGain();
-    metalOsc.type = 'sawtooth';
-    // Non-integer ratio (163 Hz against ~58 Hz base) creates metallic clang
-    metalOsc.frequency.value = 163; 
-    metalGain.gain.value = 0;
-    metalOsc.connect(metalGain);
-    // Modulates main grind oscillator frequency for metallic ring
-    metalGain.connect(contactGrindOsc.frequency);
-    metalOsc.start();
-
-    // Boost filter resonance (Q) for a tighter, hollow metallic sweep
-    if (contactGrindFilter.Q) {
-      contactGrindFilter.Q.setTargetAtTime(6.5, audioCtx.currentTime, 0.05);
-    }
-
-    audioCtx._vegaSubOsc = subOsc;
-    audioCtx._vegaSubGain = subGain;
-    audioCtx._vegaMetalOsc = metalOsc;
-    audioCtx._vegaMetalGain = metalGain;
-    audioCtx._vegaNodesReady = true;
-  }
-
+  const now = audioCtx.currentTime;
   const maxLock = Math.max(freqLock, contactLock);
-  noiseGain.gain.setTargetAtTime(
-    0.05 * (1 - maxLock * 0.85),
-    audioCtx.currentTime,
-    0.05
-  );
+  noiseGain.gain.setTargetAtTime(0.05 * (1 - maxLock * 0.85), now, 0.05);
+
+  const plate = ensureMetalPlateEngine(audioCtx);
 
   if (contactLock > 0.5) {
     let contactElapsed = 0;
-
     if (autoScan && autoPhase === 'contact-hold') {
       contactElapsed = autoPhaseTime;
     } else if (!autoScan) {
@@ -1335,13 +1371,12 @@ function updateAudio(freqLock, contactLock) {
     const primeSequence = [2, 3, 5, 7, 9];
     const pulseSpacing = 1.0;
     const pulseDuration = 0.60;
-
     const groupStarts = [0, 3, 7, 13, 21];
     const cycleDuration = 35;
     const cyclePos = contactElapsed % cycleDuration;
 
-    let pulseEnvelope = 0;
-    let tailGrind = 0;
+    let scrapeEnv = 0;
+    let biteTail = 0;
     let primeIndex = -1;
 
     if (cyclePos < 2) primeIndex = 0;
@@ -1354,13 +1389,16 @@ function updateAudio(freqLock, contactLock) {
       const count = primeSequence[primeIndex];
       const timeInGroup = cyclePos - groupStarts[primeIndex];
       const pulseIndex = Math.floor(timeInGroup / pulseSpacing);
-      const pulseTime = timeInGroup - (pulseIndex * pulseSpacing);
+      const pulseTime = timeInGroup - pulseIndex * pulseSpacing;
 
       if (pulseIndex < count && pulseTime < pulseDuration) {
-        const progress = pulseTime / pulseDuration; // 0.0 to 1.0 across pulse
-        pulseEnvelope = Math.sin(Math.PI * progress);
-        // Swells sharply during the second half of each pulse (0.45 -> 1.0)
-        tailGrind = Math.pow(Math.max(0, (progress - 0.35) / 0.65), 1.8) * pulseEnvelope;
+        const p = pulseTime / pulseDuration; // 0..1 across each 0.60s drag
+        // Sharp mechanical catch, heavy mid-drag, abrupt metallic stop
+        const attack = Math.min(1, p / 0.12);
+        const release = p > 0.88 ? Math.max(0, (1 - p) / 0.12) : 1;
+        scrapeEnv = attack * release * (0.65 + 0.35 * p);
+        // Friction intensifies in the second half of the plate drag
+        biteTail = Math.pow(Math.max(0, (p - 0.3) / 0.7), 1.4) * release;
       }
     }
 
@@ -1368,46 +1406,28 @@ function updateAudio(freqLock, contactLock) {
     const fadeDuration = 2 * MANUAL_SECONDS_PER_MESSAGE;
     const fade = Math.max(0, Math.min(1, 1 - (contactElapsed - fadeStart) / fadeDuration));
 
-    const now = audioCtx.currentTime;
-
-    // 1. Primary Mechanical Grind: Slight downward pitch sag + LFO warble at pulse tail
-    const baseFreq = 62 - (10 * tailGrind) + (9 * Math.sin(now * 11));
-    contactGrindOsc.frequency.setTargetAtTime(baseFreq, now, 0.03);
-
-    // 2. Metallic FM Modulation: Injects dissonant high-frequency bite at the end of the pulse
-    audioCtx._vegaMetalOsc.frequency.setTargetAtTime(163 + (48 * tailGrind), now, 0.03);
-    audioCtx._vegaMetalGain.gain.setTargetAtTime(85 * tailGrind * fade, now, 0.02);
-
-    // 3. Resonant Filter Sweep: Opens sharply on the metallic tail
-    contactGrindFilter.frequency.setTargetAtTime(
-      240 + (160 * pulseEnvelope) + (420 * tailGrind),
-      now,
-      0.03
-    );
-
-    // 4. Main & Sub-Bass Gain Envelopes
-    contactGrindGain.gain.setTargetAtTime(0.16 * pulseEnvelope * fade, now, 0.02);
-    audioCtx._vegaSubGain.gain.setTargetAtTime(0.18 * pulseEnvelope * fade, now, 0.025);
-
+    // Mute the old buzzy low oscillator completely during contactLock
+    contactGrindGain.gain.setTargetAtTime(0, now, 0.015);
     carrierGain.gain.setTargetAtTime(0, now, 0.03);
 
+    // Sweep steel plate resonances upward slightly as the plate drags & binds
+    plate.modes[0].frequency.setTargetAtTime(290 + 95 * biteTail, now, 0.02);
+    plate.modes[1].frequency.setTargetAtTime(760 + 240 * biteTail, now, 0.02);
+    plate.modes[2].frequency.setTargetAtTime(1420 + 460 * biteTail, now, 0.02);
+
+    // Shift ring-modulator clang frequencies as friction increases at pulse end
+    plate.carrier.frequency.setTargetAtTime(113 + 34 * biteTail, now, 0.02);
+    plate.mod.frequency.setTargetAtTime(179 + 61 * biteTail, now, 0.02);
+    plate.clangFilter.frequency.setTargetAtTime(480 + 420 * biteTail, now, 0.02);
+
+    plate.mixGain.gain.setTargetAtTime(0.38 * scrapeEnv * fade, now, 0.015);
   } else {
-    const now = audioCtx.currentTime;
     contactGrindGain.gain.setTargetAtTime(0, now, 0.04);
-    audioCtx._vegaSubGain.gain.setTargetAtTime(0, now, 0.04);
-    audioCtx._vegaMetalGain.gain.setTargetAtTime(0, now, 0.04);
+    plate.mixGain.gain.setTargetAtTime(0, now, 0.02);
 
     if (freqLock > 0.5) {
-      carrierOsc.frequency.setTargetAtTime(
-        432 + Math.sin(time * 6) * 15,
-        now,
-        0.05
-      );
-      carrierGain.gain.setTargetAtTime(
-        0.05 * freqLock,
-        now,
-        0.05
-      );
+      carrierOsc.frequency.setTargetAtTime(432 + Math.sin(time * 6) * 15, now, 0.05);
+      carrierGain.gain.setTargetAtTime(0.05 * freqLock, now, 0.05);
     } else {
       carrierGain.gain.setTargetAtTime(0, now, 0.05);
     }
