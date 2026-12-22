@@ -678,8 +678,8 @@
   <div class="btn-group">
     <button id="audioBtn">AUDIO: OFF</button>
     <button id="autoScanBtn">AUTO-SCAN</button>
+    <button id="contactJohnBtn">DECODE AURORAL SIGNAL</button>
     <button id="decodePrimeBtn">DECODE VEGA SIGNAL</button>
-    <button id="contactJohnBtn">CONTACT FRANK SULLIVAN 1969</button>
   </div>
 </div>
 
@@ -691,6 +691,7 @@
     </div>
   </div>
   <h1>2ND MACHINE CONSTRUCTION COMPLETE // POWERING UP // FULL ROTATION ACHIEVED</h1>
+  <p>DR. ARROWAY GOOD-TO-GO // DROP SEQUENCE INITIATED // CAPSULE PASSED THROUGH: ZERO EFFECT DETECTED</p>
   <p>DR. ARROWAY GOOD-TO-GO // DROP SEQUENCE INITIATED // CAPSULE PASSED THROUGH: ZERO EFFECT DETECTED</p>
   <p id="bridge-line">TWO ERAS. TWO FATHERS. ONE SKY.</p>
   <button id="return-btn">[RETURN TO BETA FIVE COMM-STATION]</button>
@@ -1289,7 +1290,6 @@ function updateAudio(freqLock, contactLock) {
   );
 
   if (contactLock > 0.5) {
-    // Get elapsed time within the Contact lock sequence.
     let contactElapsed = 0;
 
     if (autoScan && autoPhase === 'contact-hold') {
@@ -1298,25 +1298,46 @@ function updateAudio(freqLock, contactLock) {
       contactElapsed = manualLegs.contact.elapsed;
     }
 
-    // Repeat groups of 1, 3, and 5 short mechanical pulses.
-    const groupDuration = 3.5;
-    const pulseDuration = 0.62;
-    const pulseSpacing = 0.88;
-    const groupTime = contactElapsed % groupDuration;
-    const groupIndex = Math.floor(contactElapsed / groupDuration) % 3;
-    const pulseCount = [1, 3, 5][groupIndex];
-    const pulseIndex = Math.floor(groupTime / pulseSpacing);
-    const pulseTime = groupTime % pulseSpacing;
+    // --- CONTACT GRIND: SEQUENCE (2, 3, 5, 7, 9) WITH 1s PAUSES ---
+    const primeSequence = [2, 3, 5, 7, 9];
+    const pulseSpacing = 1.0;
+    const pulseDuration = 0.60;
+    const groupGap = 1.0; 
 
-    const isPulse = pulseIndex < pulseCount && pulseTime < pulseDuration;
-    const pulseEnvelope = isPulse
-      ? Math.sin(Math.PI * pulseTime / pulseDuration)
-      : 0;
+    // Group timings (including 1s gap after each group):
+    // G1 (2s + 1s gap): 0s -> 3s
+    // G2 (3s + 1s gap): 3s -> 7s
+    // G3 (5s + 1s gap): 7s -> 13s
+    // G4 (7s + 1s gap): 13s -> 21s
+    // G5 (9s + 1s gap): 21s -> 31s
+    // Trailing silence: 31s -> 35s
+    const groupStarts = [0, 3, 7, 13, 21];
+    const cycleDuration = 35;
+    const cyclePos = contactElapsed % cycleDuration;
 
-    // Fade across beats 6 and 7, matching the visual fade.
+    let pulseEnvelope = 0;
+    let primeIndex = -1;
+
+    if (cyclePos < 2) primeIndex = 0;
+    else if (cyclePos >= 3 && cyclePos < 6) primeIndex = 1;
+    else if (cyclePos >= 7 && cyclePos < 12) primeIndex = 2;
+    else if (cyclePos >= 13 && cyclePos < 20) primeIndex = 3;
+    else if (cyclePos >= 21 && cyclePos < 30) primeIndex = 4;
+
+    if (primeIndex !== -1) {
+      const count = primeSequence[primeIndex];
+      const timeInGroup = cyclePos - groupStarts[primeIndex];
+      const pulseIndex = Math.floor(timeInGroup / pulseSpacing);
+      const pulseTime = timeInGroup - (pulseIndex * pulseSpacing);
+
+      if (pulseIndex < count && pulseTime < pulseDuration) {
+        pulseEnvelope = Math.sin(Math.PI * pulseTime / pulseDuration);
+      }
+    }
+
     const fadeStart = 5 * MANUAL_SECONDS_PER_MESSAGE;
     const fadeDuration = 2 * MANUAL_SECONDS_PER_MESSAGE;
-    const fade = Math.max(0, 1 - (contactElapsed - fadeStart) / fadeDuration);
+    const fade = Math.max(0, Math.min(1, 1 - (contactElapsed - fadeStart) / fadeDuration));
 
     contactGrindOsc.frequency.setTargetAtTime(
       72 + 18 * Math.sin(audioCtx.currentTime * 7),
@@ -1329,12 +1350,13 @@ function updateAudio(freqLock, contactLock) {
       0.04
     );
     contactGrindGain.gain.setTargetAtTime(
-      0.11 * pulseEnvelope * fade,
+      0.15 * pulseEnvelope * fade,
       audioCtx.currentTime,
       0.025
     );
 
     carrierGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.03);
+
   } else {
     contactGrindGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04);
 
@@ -1355,8 +1377,7 @@ function updateAudio(freqLock, contactLock) {
   }
 }
 
-
-  // ╔═══════════════════════════════════════════════════════════╗
+ // ╔═══════════════════════════════════════════════════════════╗
   // ║  OVERLAY COUNTDOWN FUNCTIONS ─────────────────────────── ║
   // ╚═══════════════════════════════════════════════════════════╝
 
