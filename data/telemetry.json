@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-22T12:43:07Z",
+  "timestamp": "2026-12-22T12:53:10Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,19 @@
         "lore": true
       },
       {
+        "call": "PY2KY",
+        "grid": "GG66",
+        "band": null,
+        "freq": 7.075216,
+        "db": -17,
+        "dxcc": "Brazil",
+        "dxcc_code": "PY",
+        "timestamp": 1797943607000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "IW2HWN",
         "grid": "JN45",
         "band": null,
@@ -64,19 +77,6 @@
         "dxcc": "Italy",
         "dxcc_code": "I",
         "timestamp": 1797943053000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "PY2KY",
-        "grid": "GG66",
-        "band": null,
-        "freq": 7.075216,
-        "db": -20,
-        "dxcc": "Brazil",
-        "dxcc_code": "PY",
-        "timestamp": 1797941717000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
