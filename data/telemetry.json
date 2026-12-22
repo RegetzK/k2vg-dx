@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-22T13:43:13Z",
+  "timestamp": "2026-12-22T13:53:19Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,19 +54,6 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
-      },
-      {
-        "call": "PY2KY",
-        "grid": "GG66",
-        "band": null,
-        "freq": 7.075216,
-        "db": -17,
-        "dxcc": "Brazil",
-        "dxcc_code": "PY",
-        "timestamp": 1797943607000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
       }
     ]
   }
