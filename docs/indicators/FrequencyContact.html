@@ -82,6 +82,11 @@
     flex: 1;
   }
 
+  #log-display {
+    white-space: pre-line;
+    /* keep the existing declarations */
+  }
+
   #timer {
     color: var(--lcars-anakiwa);
     font-family: 'Courier New', monospace;
@@ -153,6 +158,32 @@
   @keyframes tunerPulse {
     0%, 100% { box-shadow: 0 0 6px rgba(255, 204, 102, 0.35); border-color: var(--lcars-carrot); }
     50% { box-shadow: 0 0 18px rgba(255, 204, 102, 0.8); border-color: var(--freq-gold); }
+  }
+
+  @keyframes flashforward {
+    0% {
+      opacity: 0.3;
+      filter: brightness(2);
+      text-shadow: 0 0 18px var(--contact-blue);
+    }
+    35% {
+      opacity: 1;
+      filter: brightness(1.8);
+      text-shadow: 0 0 12px var(--contact-blue);
+    }
+    60% {
+      opacity: 0.7;
+      filter: brightness(1);
+      text-shadow: 0 0 4px var(--contact-blue);
+    }
+    100% {
+      opacity: 1;
+      filter: brightness(1);
+    }
+  }
+
+  #log-display.flashforward {
+    animation: flashforward 1.2s ease-out;
   }
 
   input[type="range"] {
@@ -697,16 +728,16 @@
   const PUBLIC_MESSAGES = [
     "OCTOBER 1969/1999 // SOLAR STORM/AURORAL BAND OPEN // SAME RADIO/30 YEARS WIDE.",
     "FRANK SULLIVAN [1969]: CQ..CQ.., W2QYE HERE, WHO DO I GOT?",
-    "JOHN SULLIVAN [1999]: NAME'S JOHN. // FRANK SULLIVAN [1969]: YOU LICENSED TO BROADCAST, BUDDY?",
+    "JOHN SULLIVAN [1999]: NAME'S JOHN.\nFRANK SULLIVAN [1969]: YOU LICENSED TO BROADCAST, BUDDY?",
     "JOHN SULLIVAN [1999]: DAD, IT'S ME, JOHNNY... LITTLE CHIEF.",
     "FRANK SULLIVAN [1969]: TURN ON THE TV // THE AMAZIN' METS TAKE THE SERIES.",
     "JOHN SULLIVAN [1999]: THEN LISTEN. SOMETHING HAPPENS THAT NIGHT. THE WAREHOUSE.",
-    "JOHN SULLIVAN [1999]: DON'T TAKE THE WAREHOUSE WAY HOME. NOT TONIGHT. NOT EVER.",
+    "JOHN SULLIVAN [1999]: DON'T TAKE THE WAREHOUSE WAY HOME. NOT TONIGHT. NOT EVER... {SIGNAL FADES}",
   ];
 
   // Beats for the Contact (Vega / H-line) leg of the auto-scan cycle
   const CONTACT_PUBLIC_MESSAGES = [
-    "CQ..CQ.. THIS IS W9GFO, IS THERE ANYBODY OUT THERE? // FLASHFORWARD: VERY LARGE ARRAY, SOCORRO, NEW MEXICO.",
+    "CQ..CQ.. THIS IS W9GFO, IS THERE ANYBODY OUT THERE?\nFLASHFORWARD 25 YEARS: VERY LARGE ARRAY, SOCORRO, NEW MEXICO.",
     "SIGNAL ACQUIRED // HYDROGEN LINE π × 1420.405751 MHz (≈21 cm wavelength) ≈4.4623 GHz.",
     "SOURCE TRIANGULATED // ORIGIN: VEGA SYSTEM // SIGNAL DECODED: PRIME NUMBERS BETWEEN 2 AND 101.",
     "2-3-5-7-11-13-17-19-23-29-31-37-41-43-47-53-59-61-67-71-73-79-83-89-97-101.",
@@ -753,6 +784,18 @@
   const sbKnobDisc = document.getElementById('sbKnobDisc');
   const drakeGhost = document.querySelector('#payoff-overlay .drake-ghost');
 
+  function showLogMessage(message) {
+    logDisplay.classList.remove('flashforward');
+    logDisplay.textContent = `> ${message}`;
+
+    if (message.includes('FLASHFORWARD')) {
+      // Restart the animation when this message appears.
+      void logDisplay.offsetWidth;
+      logDisplay.classList.add('flashforward');
+    }
+  }
+
+
   // ╔═══════════════════════════════════════════════════════════╗
   // ║  STATE MANAGEMENT ────────────────────────────────────── ║
   // ╚═══════════════════════════════════════════════════════════╝
@@ -788,7 +831,122 @@
                             //      | contact-sweep | contact-wobble | contact-hold | contact-overlay
   let autoPhaseTime = 0;    // seconds elapsed in the current phase
   let autoMsgIndex = -1;    // index of the last auto message written to the log
+
   let runMode = null;       // null | 'auto' | 'freq' | 'contact' — which script drives the phase machine
+
+  // Manual slider scripts: progress advances only inside the visible green dial zone.
+  const MANUAL_ZONE = 15;
+  const MANUAL_SECONDS_PER_MESSAGE = 5;
+  const manualLegs = {
+    freq: { elapsed: 0, index: -1, done: false },
+    contact: { elapsed: 0, index: -1, done: false }
+  };
+  let manualOverlayTimer = null;
+
+  function bothManualLegsDone() {
+    return manualLegs.freq.done && manualLegs.contact.done;
+  }
+
+  function syncManualReturnButtons() {
+    const visible = bothManualLegsDone();
+    for (const btn of [returnBtn, freqReturnBtn]) {
+      btn.style.visibility = visible ? 'visible' : 'hidden';
+      btn.style.pointerEvents = visible ? '' : 'none';
+    }
+  }
+
+function showManualPayoff(mode) {
+  const isContact = mode === 'contact';
+  const overlay = isContact ? payoffOverlay : freqOverlay;
+  const timerEl = isContact ? overlayTimerEl : freqOverlayTimerEl;
+  const countdownEl = isContact ? overlayCountdownEl : freqOverlayCountdownEl;
+
+  if (manualOverlayTimer) {
+    clearInterval(manualOverlayTimer);
+    manualOverlayTimer = null;
+  }
+
+  if (isContact) {
+    clearDrakeReveal();
+    scheduleDrakeReveal(7500);
+  }
+
+  syncManualReturnButtons();
+  let secondsLeft = 15;
+  countdownEl.textContent = secondsLeft;
+  timerEl.style.display = 'block';
+  overlay.classList.add('visible');
+
+  manualOverlayTimer = setInterval(() => {
+    secondsLeft--;
+    countdownEl.textContent = Math.max(0, secondsLeft);
+
+    if (secondsLeft <= 0) {
+      clearInterval(manualOverlayTimer);
+      manualOverlayTimer = null;
+      timerEl.style.display = 'none';
+      overlay.classList.remove('visible');
+
+      // Each payoff gets its full 15 seconds. Redirect only after both legs finish.
+      if (bothManualLegsDone()) {
+        goToQRZ();
+      }
+    }
+  }, 1000);
+}
+
+  function advanceManualLeg(mode, messages, dt, inZone) {
+    const leg = manualLegs[mode];
+    if (leg.done || !inZone) return;
+
+    leg.elapsed = Math.min(
+      messages.length * MANUAL_SECONDS_PER_MESSAGE,
+      leg.elapsed + dt
+    );
+
+    const index = Math.min(
+      messages.length - 1,
+      Math.floor(leg.elapsed / MANUAL_SECONDS_PER_MESSAGE)
+    );
+
+    if (index !== leg.index) {
+      leg.index = index;
+      if (mode === 'freq') {
+        styleAmber();
+      } else {
+        styleBlue();
+      }
+      showLogMessage(messages[index]);
+    }
+
+    if (mode === 'contact') {
+      decodedPrimes.add(Math.min(PRIMES.length - 1, index));
+    }
+
+    if (leg.elapsed >= messages.length * MANUAL_SECONDS_PER_MESSAGE) {
+      leg.done = true;
+      timeoutActive = false;
+
+      if (mode === 'freq') {
+        frequencySequenceComplete = true;
+        styleAmber();
+        logDisplay.textContent =
+          '> CARRIER LOCKED: 21.300 MHz // PERSONAL CHANNEL ESTABLISHED';
+      } else {
+        sequenceComplete = true;
+        decodedPrimes.clear();
+        styleBlue();
+        logDisplay.textContent =
+          '> SIGNAL LOCKED: 1420.405 MHz // PRIME SEQUENCE VERIFIED';
+      }
+
+      syncManualReturnButtons();
+      showManualPayoff(mode);
+    }
+  }
+
+  syncManualReturnButtons();
+
 
   // SB-301 faceplate — knob spin feel
   const SB_KNOB_GAIN = 3.0;      // degrees spun per dial unit moved
@@ -820,6 +978,9 @@
   let noiseGain = null;
   let carrierOsc = null;
   let carrierGain = null;
+  let contactGrindOsc = null;
+  let contactGrindFilter = null;
+  let contactGrindGain = null;
 
   function initAudio() {
     if (audioCtx) return;
@@ -860,6 +1021,23 @@
     carrierOsc.connect(carrierGain);
     carrierGain.connect(audioCtx.destination);
     carrierOsc.start();
+
+    contactGrindOsc = audioCtx.createOscillator();
+    contactGrindOsc.type = 'sawtooth';
+    contactGrindOsc.frequency.value = 82;
+
+    contactGrindFilter = audioCtx.createBiquadFilter();
+    contactGrindFilter.type = 'lowpass';
+    contactGrindFilter.frequency.value = 420;
+    contactGrindFilter.Q.value = 3;
+
+    contactGrindGain = audioCtx.createGain();
+    contactGrindGain.gain.value = 0;
+
+    contactGrindOsc.connect(contactGrindFilter);
+    contactGrindFilter.connect(contactGrindGain);
+    contactGrindGain.connect(audioCtx.destination);
+    contactGrindOsc.start();
   }
 
   // ╔═══════════════════════════════════════════════════════════╗
@@ -992,7 +1170,7 @@
     ctx.restore();
   }
 
-  function drawWaveforms(freqLock, contactLock) {
+  function drawWaveforms(freqLock, contactLock, frequencyFade = 1, signalFade = 1) {
     const midY = height * 0.55;
     const maxLock = Math.max(freqLock, contactLock);
     const noiseAmp = Math.max(3, (1 - maxLock) * 35);
@@ -1005,11 +1183,12 @@
       let y = midY + (Math.random() - 0.5) * noiseAmp;
 
       if (freqLock > 0.1) {
-        y += Math.sin(x * 0.025 - time * 4) * (40 * freqLock);
+        y += Math.sin(x * 0.025 - time * 4) * (40 * freqLock * frequencyFade);
       }
       if (contactLock > 0.1) {
         const env = Math.exp(-((x - width * 0.5) ** 2) / 12000);
-        y += Math.sin(x * 0.2 - time * 20) * (80 * contactLock * env);
+
+        y += Math.sin(x * 0.2 - time * 20) * (80 * contactLock * signalFade * env);
       }
 
       if (x === 0) ctx.moveTo(x, y);
@@ -1099,24 +1278,83 @@
     return out;
   }
 
-  function updateAudio(freqLock, contactLock) {
-    if (!audioEnabled || !audioCtx) return;
-    const maxLock = Math.max(freqLock, contactLock);
-    noiseGain.gain.setTargetAtTime(0.05 * (1 - maxLock * 0.85), audioCtx.currentTime, 0.05);
+function updateAudio(freqLock, contactLock) {
+  if (!audioEnabled || !audioCtx) return;
 
-    if (contactLock > 0.5) {
-      carrierOsc.frequency.setTargetAtTime(660, audioCtx.currentTime, 0.02);
-      carrierGain.gain.setTargetAtTime(
-        Math.sin(time * 10) > 0 ? 0.08 * contactLock : 0,
-        audioCtx.currentTime, 0.015
+  const maxLock = Math.max(freqLock, contactLock);
+  noiseGain.gain.setTargetAtTime(
+    0.05 * (1 - maxLock * 0.85),
+    audioCtx.currentTime,
+    0.05
+  );
+
+  if (contactLock > 0.5) {
+    // Get elapsed time within the Contact lock sequence.
+    let contactElapsed = 0;
+
+    if (autoScan && autoPhase === 'contact-hold') {
+      contactElapsed = autoPhaseTime;
+    } else if (!autoScan) {
+      contactElapsed = manualLegs.contact.elapsed;
+    }
+
+    // Repeat groups of 1, 3, and 5 short mechanical pulses.
+    const groupDuration = 3.5;
+    const pulseDuration = 0.62;
+    const pulseSpacing = 0.88;
+    const groupTime = contactElapsed % groupDuration;
+    const groupIndex = Math.floor(contactElapsed / groupDuration) % 3;
+    const pulseCount = [1, 3, 5][groupIndex];
+    const pulseIndex = Math.floor(groupTime / pulseSpacing);
+    const pulseTime = groupTime % pulseSpacing;
+
+    const isPulse = pulseIndex < pulseCount && pulseTime < pulseDuration;
+    const pulseEnvelope = isPulse
+      ? Math.sin(Math.PI * pulseTime / pulseDuration)
+      : 0;
+
+    // Fade across beats 6 and 7, matching the visual fade.
+    const fadeStart = 5 * MANUAL_SECONDS_PER_MESSAGE;
+    const fadeDuration = 2 * MANUAL_SECONDS_PER_MESSAGE;
+    const fade = Math.max(0, 1 - (contactElapsed - fadeStart) / fadeDuration);
+
+    contactGrindOsc.frequency.setTargetAtTime(
+      72 + 18 * Math.sin(audioCtx.currentTime * 7),
+      audioCtx.currentTime,
+      0.04
+    );
+    contactGrindFilter.frequency.setTargetAtTime(
+      300 + 180 * pulseEnvelope,
+      audioCtx.currentTime,
+      0.04
+    );
+    contactGrindGain.gain.setTargetAtTime(
+      0.11 * pulseEnvelope * fade,
+      audioCtx.currentTime,
+      0.025
+    );
+
+    carrierGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.03);
+  } else {
+    contactGrindGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04);
+
+    if (freqLock > 0.5) {
+      carrierOsc.frequency.setTargetAtTime(
+        432 + Math.sin(time * 6) * 15,
+        audioCtx.currentTime,
+        0.05
       );
-    } else if (freqLock > 0.5) {
-      carrierOsc.frequency.setTargetAtTime(432 + Math.sin(time * 6) * 15, audioCtx.currentTime, 0.05);
-      carrierGain.gain.setTargetAtTime(0.05 * freqLock, audioCtx.currentTime, 0.05);
+      carrierGain.gain.setTargetAtTime(
+        0.05 * freqLock,
+        audioCtx.currentTime,
+        0.05
+      );
     } else {
       carrierGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
     }
   }
+}
+
 
   // ╔═══════════════════════════════════════════════════════════╗
   // ║  OVERLAY COUNTDOWN FUNCTIONS ─────────────────────────── ║
@@ -1263,7 +1501,8 @@
     const idx = Math.min(list.length - 1, Math.floor(autoPhaseTime / AUTO_MSG_INTERVAL));
     if (idx !== autoMsgIndex) {
       autoMsgIndex = idx;
-      setGreenLog(`> ${list[idx]}`);
+      setGreenLog('');
+      showLogMessage(list[idx]);
       if (styleFn) styleFn();
     }
   }
@@ -1448,6 +1687,19 @@
   function resetToInitialState() {
     stopAutoScan();
 
+    if (manualOverlayTimer) {
+      clearTimeout(manualOverlayTimer);
+      manualOverlayTimer = null;
+    }
+
+    manualLegs.freq.elapsed = 0;
+    manualLegs.freq.index = -1;
+    manualLegs.freq.done = false;
+    manualLegs.contact.elapsed = 0;
+    manualLegs.contact.index = -1;
+    manualLegs.contact.done = false;
+    syncManualReturnButtons();
+
     sequenceComplete = false;
     frequencySequenceComplete = false;
     timeoutActive = true;
@@ -1487,7 +1739,8 @@
       timeoutRemaining -= dt;
       if (timeoutRemaining <= 0) {
         timeoutRemaining = 0;
-        completeSequence();
+        timeoutActive = false;
+        timerDisplay.textContent = 'ACCESS WINDOW EXPIRED';
       }
       timerDisplay.textContent = `T-MINUS: ${Math.ceil(timeoutRemaining)}`;
     } else if (!timeoutActive) {
@@ -1505,46 +1758,78 @@
     const freqLock = Math.max(0, 1 - freqDist / LOCK_WINDOW);
     const contactLock = Math.max(0, 1 - contactDist / LOCK_WINDOW);
 
-    // ── Auto-Complete if manually tuned to Contact ──
-    // Gated on !autoScan: the auto-sweep crosses 820 on its way to the blue
-    // payoff and must not end the sequence early.
-    if (contactLock > 0.8 && !autoScan && !sequenceComplete && !frequencySequenceComplete) {
-      completeSequence();
-    }
-
     // ── Update HUD Readouts ──
     const displayMHz = (21.0 + (dialValue / 1000) * 1399.405).toFixed(3);
     freqReadout.textContent = `FREQ: ${displayMHz.padStart(9, '0')} MHz`;
 
-    // ── Log Display (manual mode only; the phase machine owns the log during a run) ──
-    if (!autoScan && !sequenceComplete && !frequencySequenceComplete) {
-      if (contactLock > 0.6) {
-        logDisplay.classList.add('locked');
-        logDisplay.textContent = '> HYDROGEN (H)-LINE CARRIER DETECTED // INITIATING PRIMER DECODE...';
-      } else if (freqLock > 0.6) {
+    // ── Manual scripts: leaving a green zone pauses its script ──
+    if (!autoScan) {
+      const freqInZone = Math.abs(dialValue - FREQ_TARGET) < MANUAL_ZONE;
+      const contactInZone = Math.abs(dialValue - CONTACT_TARGET) < MANUAL_ZONE;
+
+      advanceManualLeg('freq', PUBLIC_MESSAGES, dt, freqInZone);
+      advanceManualLeg('contact', CONTACT_PUBLIC_MESSAGES, dt, contactInZone);
+
+      // Do not overwrite an active script line or its completed payoff text.
+      const activeScript =
+        (freqInZone && !manualLegs.freq.done) ||
+        (contactInZone && !manualLegs.contact.done);
+
+      if (!activeScript && !manualLegs.freq.done && !manualLegs.contact.done) {
         logDisplay.classList.remove('locked');
         logDisplay.removeAttribute('style');
-        logDisplay.textContent = `> ${getGlitchedText(
-          'STARDATE 3192.4 // ROUTINE IONOSPHERIC STATIC.',
-          'CQ DX W2QYV [1969<->1999] // DO NOT TAKE THE WAREHOUSE ROUTE.',
-          freqLock
-        )}`;
-      } else {
-        logDisplay.classList.remove('locked');
-        logDisplay.removeAttribute('style');
-        logDisplay.textContent = '> AWAITING CARRIER LOCK... SWEEP TUNER TO ISOLATE ANOMALOUS BLEED.';
+        logDisplay.textContent =
+          '> AWAITING CARRIER LOCK... SWEEP TUNER TO ISOLATE ANOMALOUS BLEED.';
+      } else if (activeScript) {
+        const hasStarted =
+          (freqInZone && manualLegs.freq.index >= 0) ||
+          (contactInZone && manualLegs.contact.index >= 0);
+
+        if (!hasStarted) {
+          logDisplay.classList.remove('locked');
+          logDisplay.removeAttribute('style');
+          logDisplay.textContent =
+            '> SIGNAL ACQUIRED // HOLD IN GREEN DIAL ZONE TO DECODE.';
+        }
       }
     }
+
+  const fadeStartBeat = 5; // Beat 6; beat indexes start at 0
+  const fadeDuration = 2 * MANUAL_SECONDS_PER_MESSAGE;
+
+  let frequencyFade = 1;
+  const freqFadeStart = fadeStartBeat * MANUAL_SECONDS_PER_MESSAGE;
+
+  if (autoScan && autoPhase === 'freq-hold') {
+    frequencyFade = Math.max(0, 1 - (autoPhaseTime - freqFadeStart) / fadeDuration);
+  } else if (!autoScan && manualLegs.freq.index >= fadeStartBeat) {
+    frequencyFade = Math.max(
+      0,
+      1 - (manualLegs.freq.elapsed - freqFadeStart) / fadeDuration
+    );
+  }
+
+  let signalFade = 1;
+  const contactFadeStart = fadeStartBeat * MANUAL_SECONDS_PER_MESSAGE;
+
+  if (autoScan && autoPhase === 'contact-hold') {
+    signalFade = Math.max(0, 1 - (autoPhaseTime - contactFadeStart) / fadeDuration);
+  } else if (!autoScan && manualLegs.contact.index >= fadeStartBeat) {
+    signalFade = Math.max(
+      0,
+      1 - (manualLegs.contact.elapsed - contactFadeStart) / fadeDuration
+    );
+  }
 
     // ── Render Canvas Layers ──
     drawBackground(freqLock, contactLock);
     drawContactRings(contactLock);
-    drawWaveforms(freqLock, contactLock);
+    drawWaveforms(freqLock, contactLock, frequencyFade, signalFade);
     drawAnalogDial();
     updateAudio(freqLock, contactLock);
 
     // ── SB-301 Faceplate: needles, amber glow, spinning main knob ──
-    const sbLock = Math.max(freqLock, contactLock);
+    const sbLock = Math.max(freqLock * frequencyFade, contactLock * signalFade);
     sbFaceplate.style.setProperty('--sb-glow', sbLock.toFixed(3));
     sbNeedleTop.style.transform =
       `translateX(-50%) rotate(${(-42 + sbLock * 84).toFixed(1)}deg)`;
@@ -1620,9 +1905,16 @@
     startLegRun('contact');
   });
 
-  // Smart RETURN: both legs done → QRZ, otherwise reset to init
-  returnBtn.addEventListener('click', () => dismissOverlay(payoffOverlay, resolveEndgame));
-  freqReturnBtn.addEventListener('click', () => dismissOverlay(freqOverlay, resolveEndgame));
+  // Manual RETURN buttons remain unavailable until both complete scripts finish.
+  returnBtn.addEventListener('click', () => {
+    if (!bothManualLegsDone()) return;
+    dismissOverlay(payoffOverlay, goToQRZ);
+  });
+
+  freqReturnBtn.addEventListener('click', () => {
+    if (!bothManualLegsDone()) return;
+    dismissOverlay(freqOverlay, goToQRZ);
+  });
 
   // ╔═══════════════════════════════════════════════════════════╗
   // ║  START ANIMATION LOOP ────────────────────────────────── ║
