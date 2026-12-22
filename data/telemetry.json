@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-22T15:13:14Z",
+  "timestamp": "2026-12-22T15:23:22Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,45 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "F6FLU",
+        "grid": "JN18",
+        "band": null,
+        "freq": 14.076555,
+        "db": -17,
+        "dxcc": "France",
+        "dxcc_code": "F",
+        "timestamp": 1797952962000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "G0JHC",
+        "grid": "IO83",
+        "band": null,
+        "freq": 14.075777,
+        "db": -12,
+        "dxcc": "England",
+        "dxcc_code": "G",
+        "timestamp": 1797952872000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "IT9VCE",
+        "grid": "JM77",
+        "band": null,
+        "freq": 14.074318,
+        "db": -18,
+        "dxcc": "Italy",
+        "dxcc_code": "I",
+        "timestamp": 1797952872000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       }
     ]
   }
