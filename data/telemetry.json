@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-22T13:33:08Z",
+  "timestamp": "2026-12-22T13:43:13Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -64,19 +64,6 @@
         "dxcc": "Brazil",
         "dxcc_code": "PY",
         "timestamp": 1797943607000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "IW2HWN",
-        "grid": "JN45",
-        "band": null,
-        "freq": 7.07484,
-        "db": -16,
-        "dxcc": "Italy",
-        "dxcc_code": "I",
-        "timestamp": 1797943053000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
