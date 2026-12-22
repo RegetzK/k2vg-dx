@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-22T12:33:07Z",
+  "timestamp": "2026-12-22T12:43:07Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,19 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "IW2HWN",
+        "grid": "JN45",
+        "band": null,
+        "freq": 7.07484,
+        "db": -16,
+        "dxcc": "Italy",
+        "dxcc_code": "I",
+        "timestamp": 1797943053000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "PY2KY",
