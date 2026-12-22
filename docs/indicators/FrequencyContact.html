@@ -109,7 +109,7 @@
     border: 1px solid var(--beta-dim);
     border-left: 4px solid var(--beta-green);
     padding: 12px 16px;
-    font-size: 13px;
+    font-size: 16px;
     color: var(--beta-green);
     z-index: 90;
     transition: all 0.5s;
@@ -569,7 +569,7 @@
     .lcars-pill { font-size: 9px; padding: 3px 8px; }
     #system-id { font-size: 11px; }
     #control-panel { padding: 12px; gap: 12px; }
-    #log-display { top: 54px; font-size: 11px; }
+    #log-display { top: 54px; font-size: 14px; }
     #payoff-overlay h1 { font-size: 22px; }
     #freq-overlay h1 { font-size: 22px; }
     #return-btn { padding: 12px 24px; font-size: 14px; }
@@ -593,9 +593,10 @@
 
 <div id="top-bar">
   <span class="lcars-pill">BETA FIVE</span>
-  <span id="system-id">AUX-COMM // SUBSPACE INTERCEPT // K2VG</span>
-  <span id="timer">T-MINUS: 45</span>
+  <span id="system-id">SPATIAL-TEMPORAL ANOMALY INTERCEPT CONSOLE // CLASSIC [GUEST ACCESS]</span>
+  <span id="timer">ACCESS WINDOW T-MINUS: 45</span>
 </div>
+
 
 <canvas id="signal-canvas">
   Animated signal display. Use the frequency slider and controls below to interact.
@@ -659,7 +660,7 @@
     </div>
   </div>
   <h1>2ND MACHINE CONSTRUCTION COMPLETE // POWERING UP // FULL ROTATION ACHIEVED</h1>
-  <p>DR. ARROWAY GOOD-TO-GO // DROP SEQUENCE INITIATED // CAPSULE PASSED THROUGH: ZERO EFFECT DETECTED</p>
+  <p>DR. ARROWAY GOOD-TO-GO // DROP SEQUENCE INITIATED // CAPSULE LANDED: NO EFFECT DETECTED</p>
   <p id="bridge-line">TWO ERAS. TWO FATHERS. ONE SKY.</p>
   <button id="return-btn">[RETURN TO BETA FIVE COMM-STATION]</button>
   <div id="overlay-timer">NAV IN: <span id="overlay-countdown">15</span>s</div>
@@ -718,7 +719,7 @@
   const AUTO_ADVANCE_SPEED = 55;        // dial units per second (original sweep speed)
   const AUTO_WOBBLE_SECONDS = 5;        // wobble dwell before locking (original timing)
   const AUTO_WOBBLE_AMP = 30;           // wobble amplitude (original — pending Commander ruling on 25/38/50)
-  const AUTO_MSG_INTERVAL = 3;          // seconds per message swap (3 s window)
+  const AUTO_MSG_INTERVAL = 5;          // seconds per message swap (5s window)
   const AUTO_FREQ_HOLD_SECONDS = AUTO_MSG_INTERVAL * PUBLIC_MESSAGES.length;           // ≈ 21 s
   const AUTO_CONTACT_HOLD_SECONDS = AUTO_MSG_INTERVAL * CONTACT_PUBLIC_MESSAGES.length; // ≈ 21 s
   const AUTO_FREQ_OVERLAY_SECONDS = 10;   // amber payoff (doubled), RETURN hidden, then continue
