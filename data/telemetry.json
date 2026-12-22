@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-22T18:03:04Z",
+  "timestamp": "2026-12-22T18:13:02Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,19 @@
         "lore": true
       },
       {
+        "call": "PV8AJ",
+        "grid": "FJ92",
+        "band": null,
+        "freq": 18.101504,
+        "db": -22,
+        "dxcc": "Brazil",
+        "dxcc_code": "PY",
+        "timestamp": 1797962674000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "HC1MD/2",
         "grid": "EI97",
         "band": null,
@@ -64,19 +77,6 @@
         "dxcc": "Ecuador",
         "dxcc_code": "HC",
         "timestamp": 1797961603000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "PV8AJ",
-        "grid": "FJ92",
-        "band": null,
-        "freq": 18.101504,
-        "db": -14,
-        "dxcc": "Brazil",
-        "dxcc_code": "PY",
-        "timestamp": 1797961348000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
@@ -129,19 +129,6 @@
         "dxcc": "Spain",
         "dxcc_code": "EA",
         "timestamp": 1797960123000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "ZS4JAN",
-        "grid": "KG30",
-        "band": null,
-        "freq": 18.102444,
-        "db": -19,
-        "dxcc": "South Africa",
-        "dxcc_code": "ZS",
-        "timestamp": 1797959397000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
