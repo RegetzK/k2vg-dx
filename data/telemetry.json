@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-22T15:53:10Z",
+  "timestamp": "2026-12-22T16:03:20Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,32 @@
         "lore": true
       },
       {
+        "call": "IK4LZH",
+        "grid": "JN54",
+        "band": null,
+        "freq": 14.074441,
+        "db": -18,
+        "dxcc": "Italy",
+        "dxcc_code": "I",
+        "timestamp": 1797954933000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "DL1ARS",
+        "grid": "JN48",
+        "band": null,
+        "freq": 14.076303,
+        "db": -14,
+        "dxcc": "Fed. Rep. of Germany",
+        "dxcc_code": "DL",
+        "timestamp": 1797954927000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "EA1A",
         "grid": "IN73",
         "band": null,
@@ -90,19 +116,6 @@
         "dxcc": "Belgium",
         "dxcc_code": "ON",
         "timestamp": 1797954027000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "DL1ARS",
-        "grid": "JN48",
-        "band": null,
-        "freq": 14.074615,
-        "db": -15,
-        "dxcc": "Fed. Rep. of Germany",
-        "dxcc_code": "DL",
-        "timestamp": 1797953592000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
