@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-22T00:04:27Z",
+  "timestamp": "2026-12-22T00:13:05Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -13,7 +13,7 @@
     "flare_risk": "N/A"
   },
   "telemetry": {
-    "status": "ONLINE",
+    "status": "DEGRADED",
     "dx_tracks": [
       {
         "call": "NCC-1701",
@@ -54,45 +54,6 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
-      },
-      {
-        "call": "YV5YMA",
-        "grid": "FK60",
-        "band": null,
-        "freq": 10.136855,
-        "db": -16,
-        "dxcc": "Venezuela",
-        "dxcc_code": "YV",
-        "timestamp": 1797895488000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "PY5ZHP",
-        "grid": "GG54",
-        "band": null,
-        "freq": 10.138142,
-        "db": -18,
-        "dxcc": "Brazil",
-        "dxcc_code": "PY",
-        "timestamp": 1797895186000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "PS8CW",
-        "grid": "GI85",
-        "band": null,
-        "freq": 10.137501,
-        "db": -15,
-        "dxcc": "Brazil",
-        "dxcc_code": "PY",
-        "timestamp": 1797894657000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
       }
     ]
   }
