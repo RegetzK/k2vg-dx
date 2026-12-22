@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-22T11:53:07Z",
+  "timestamp": "2026-12-22T12:03:07Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,19 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "PY2KY",
+        "grid": "GG66",
+        "band": null,
+        "freq": 7.075216,
+        "db": -18,
+        "dxcc": "Brazil",
+        "dxcc_code": "PY",
+        "timestamp": 1797940368000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "HK4QXX",
@@ -368,6 +381,19 @@
         "lore": false
       },
       {
+        "call": "N7QXB",
+        "grid": "DN40",
+        "band": null,
+        "freq": 7.075697,
+        "db": -10,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1797938265000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "N3VLF-1",
         "grid": "EM72",
         "band": null,
@@ -399,19 +425,6 @@
         "band": null,
         "freq": 7.075699,
         "db": -8,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1797938265000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "N7QXB",
-        "grid": "DN40",
-        "band": null,
-        "freq": 7.075697,
-        "db": -10,
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1797938265000,
@@ -602,6 +615,19 @@
         "lore": false
       },
       {
+        "call": "N6TR",
+        "grid": "CN85",
+        "band": null,
+        "freq": 7.075697,
+        "db": -17,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1797938250000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "VE6KDX",
         "grid": "DO34",
         "band": null,
@@ -739,19 +765,6 @@
         "db": -15,
         "dxcc": "Puerto Rico",
         "dxcc_code": "KP4",
-        "timestamp": 1797938250000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "N6TR",
-        "grid": "CN85",
-        "band": null,
-        "freq": 7.075697,
-        "db": -17,
-        "dxcc": "United States",
-        "dxcc_code": "K",
         "timestamp": 1797938250000,
         "direction": "tx",
         "status": "SPOTTED",
