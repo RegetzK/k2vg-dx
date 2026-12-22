@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-22T17:43:04Z",
+  "timestamp": "2026-12-22T17:53:03Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,32 @@
         "lore": true
       },
       {
+        "call": "HC1MD/2",
+        "grid": "EI97",
+        "band": null,
+        "freq": 18.102414,
+        "db": -20,
+        "dxcc": "Ecuador",
+        "dxcc_code": "HC",
+        "timestamp": 1797961603000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "PV8AJ",
+        "grid": "FJ92",
+        "band": null,
+        "freq": 18.101504,
+        "db": -14,
+        "dxcc": "Brazil",
+        "dxcc_code": "PY",
+        "timestamp": 1797961348000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "HK3W",
         "grid": "FJ34",
         "band": null,
@@ -108,32 +134,6 @@
         "lore": false
       },
       {
-        "call": "PV8AJ",
-        "grid": "FJ92",
-        "band": null,
-        "freq": 18.101504,
-        "db": -19,
-        "dxcc": "Brazil",
-        "dxcc_code": "PY",
-        "timestamp": 1797959997000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "HC1MD/2",
-        "grid": "EI97",
-        "band": null,
-        "freq": 18.102413,
-        "db": -20,
-        "dxcc": "Ecuador",
-        "dxcc_code": "HC",
-        "timestamp": 1797959442000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "ZS4JAN",
         "grid": "KG30",
         "band": null,
@@ -142,45 +142,6 @@
         "dxcc": "South Africa",
         "dxcc_code": "ZS",
         "timestamp": 1797959397000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "EA3NE",
-        "grid": "JN11",
-        "band": null,
-        "freq": 18.101295,
-        "db": -19,
-        "dxcc": "Spain",
-        "dxcc_code": "EA",
-        "timestamp": 1797958293000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "F5PAC",
-        "grid": "JN37",
-        "band": null,
-        "freq": 18.100922,
-        "db": -17,
-        "dxcc": "France",
-        "dxcc_code": "F",
-        "timestamp": 1797957991000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "ZS1A",
-        "grid": "JF96",
-        "band": null,
-        "freq": 18.101067,
-        "db": -20,
-        "dxcc": "South Africa",
-        "dxcc_code": "ZS",
-        "timestamp": 1797957933000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
