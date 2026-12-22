@@ -692,7 +692,6 @@
   </div>
   <h1>2ND MACHINE CONSTRUCTION COMPLETE // POWERING UP // FULL ROTATION ACHIEVED</h1>
   <p>DR. ARROWAY GOOD-TO-GO // DROP SEQUENCE INITIATED // CAPSULE PASSED THROUGH: ZERO EFFECT DETECTED</p>
-  <p>DR. ARROWAY GOOD-TO-GO // DROP SEQUENCE INITIATED // CAPSULE PASSED THROUGH: ZERO EFFECT DETECTED</p>
   <p id="bridge-line">TWO ERAS. TWO FATHERS. ONE SKY.</p>
   <button id="return-btn">[RETURN TO BETA FIVE COMM-STATION]</button>
   <div id="overlay-timer">NAV IN: <span id="overlay-countdown">15</span>s</div>
@@ -1282,6 +1281,40 @@ function showManualPayoff(mode) {
 function updateAudio(freqLock, contactLock) {
   if (!audioEnabled || !audioCtx) return;
 
+  // Lazy-initialize auxiliary nodes for film-accurate sub-bass and metallic FM grind
+  if (!audioCtx._vegaNodesReady) {
+    const subOsc = audioCtx.createOscillator();
+    const subGain = audioCtx.createGain();
+    subOsc.type = 'triangle';
+    subOsc.frequency.value = 48;
+    subGain.gain.value = 0;
+    subOsc.connect(subGain);
+    subGain.connect(audioCtx.destination);
+    subOsc.start();
+
+    const metalOsc = audioCtx.createOscillator();
+    const metalGain = audioCtx.createGain();
+    metalOsc.type = 'sawtooth';
+    // Non-integer ratio (163 Hz against ~58 Hz base) creates metallic clang
+    metalOsc.frequency.value = 163; 
+    metalGain.gain.value = 0;
+    metalOsc.connect(metalGain);
+    // Modulates main grind oscillator frequency for metallic ring
+    metalGain.connect(contactGrindOsc.frequency);
+    metalOsc.start();
+
+    // Boost filter resonance (Q) for a tighter, hollow metallic sweep
+    if (contactGrindFilter.Q) {
+      contactGrindFilter.Q.setTargetAtTime(6.5, audioCtx.currentTime, 0.05);
+    }
+
+    audioCtx._vegaSubOsc = subOsc;
+    audioCtx._vegaSubGain = subGain;
+    audioCtx._vegaMetalOsc = metalOsc;
+    audioCtx._vegaMetalGain = metalGain;
+    audioCtx._vegaNodesReady = true;
+  }
+
   const maxLock = Math.max(freqLock, contactLock);
   noiseGain.gain.setTargetAtTime(
     0.05 * (1 - maxLock * 0.85),
@@ -1302,20 +1335,13 @@ function updateAudio(freqLock, contactLock) {
     const primeSequence = [2, 3, 5, 7, 9];
     const pulseSpacing = 1.0;
     const pulseDuration = 0.60;
-    const groupGap = 1.0; 
 
-    // Group timings (including 1s gap after each group):
-    // G1 (2s + 1s gap): 0s -> 3s
-    // G2 (3s + 1s gap): 3s -> 7s
-    // G3 (5s + 1s gap): 7s -> 13s
-    // G4 (7s + 1s gap): 13s -> 21s
-    // G5 (9s + 1s gap): 21s -> 31s
-    // Trailing silence: 31s -> 35s
     const groupStarts = [0, 3, 7, 13, 21];
     const cycleDuration = 35;
     const cyclePos = contactElapsed % cycleDuration;
 
     let pulseEnvelope = 0;
+    let tailGrind = 0;
     let primeIndex = -1;
 
     if (cyclePos < 2) primeIndex = 0;
@@ -1331,7 +1357,10 @@ function updateAudio(freqLock, contactLock) {
       const pulseTime = timeInGroup - (pulseIndex * pulseSpacing);
 
       if (pulseIndex < count && pulseTime < pulseDuration) {
-        pulseEnvelope = Math.sin(Math.PI * pulseTime / pulseDuration);
+        const progress = pulseTime / pulseDuration; // 0.0 to 1.0 across pulse
+        pulseEnvelope = Math.sin(Math.PI * progress);
+        // Swells sharply during the second half of each pulse (0.45 -> 1.0)
+        tailGrind = Math.pow(Math.max(0, (progress - 0.35) / 0.65), 1.8) * pulseEnvelope;
       }
     }
 
@@ -1339,40 +1368,48 @@ function updateAudio(freqLock, contactLock) {
     const fadeDuration = 2 * MANUAL_SECONDS_PER_MESSAGE;
     const fade = Math.max(0, Math.min(1, 1 - (contactElapsed - fadeStart) / fadeDuration));
 
-    contactGrindOsc.frequency.setTargetAtTime(
-      72 + 18 * Math.sin(audioCtx.currentTime * 7),
-      audioCtx.currentTime,
-      0.04
-    );
+    const now = audioCtx.currentTime;
+
+    // 1. Primary Mechanical Grind: Slight downward pitch sag + LFO warble at pulse tail
+    const baseFreq = 62 - (10 * tailGrind) + (9 * Math.sin(now * 11));
+    contactGrindOsc.frequency.setTargetAtTime(baseFreq, now, 0.03);
+
+    // 2. Metallic FM Modulation: Injects dissonant high-frequency bite at the end of the pulse
+    audioCtx._vegaMetalOsc.frequency.setTargetAtTime(163 + (48 * tailGrind), now, 0.03);
+    audioCtx._vegaMetalGain.gain.setTargetAtTime(85 * tailGrind * fade, now, 0.02);
+
+    // 3. Resonant Filter Sweep: Opens sharply on the metallic tail
     contactGrindFilter.frequency.setTargetAtTime(
-      300 + 180 * pulseEnvelope,
-      audioCtx.currentTime,
-      0.04
-    );
-    contactGrindGain.gain.setTargetAtTime(
-      0.15 * pulseEnvelope * fade,
-      audioCtx.currentTime,
-      0.025
+      240 + (160 * pulseEnvelope) + (420 * tailGrind),
+      now,
+      0.03
     );
 
-    carrierGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.03);
+    // 4. Main & Sub-Bass Gain Envelopes
+    contactGrindGain.gain.setTargetAtTime(0.16 * pulseEnvelope * fade, now, 0.02);
+    audioCtx._vegaSubGain.gain.setTargetAtTime(0.18 * pulseEnvelope * fade, now, 0.025);
+
+    carrierGain.gain.setTargetAtTime(0, now, 0.03);
 
   } else {
-    contactGrindGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04);
+    const now = audioCtx.currentTime;
+    contactGrindGain.gain.setTargetAtTime(0, now, 0.04);
+    audioCtx._vegaSubGain.gain.setTargetAtTime(0, now, 0.04);
+    audioCtx._vegaMetalGain.gain.setTargetAtTime(0, now, 0.04);
 
     if (freqLock > 0.5) {
       carrierOsc.frequency.setTargetAtTime(
         432 + Math.sin(time * 6) * 15,
-        audioCtx.currentTime,
+        now,
         0.05
       );
       carrierGain.gain.setTargetAtTime(
         0.05 * freqLock,
-        audioCtx.currentTime,
+        now,
         0.05
       );
     } else {
-      carrierGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+      carrierGain.gain.setTargetAtTime(0, now, 0.05);
     }
   }
 }
