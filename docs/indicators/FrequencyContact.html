@@ -670,7 +670,7 @@
     <div class="tuner-labels">
       <span>21.000 MHz [15M // IONOSPHERE]</span>
       <span id="freq-readout">FREQ: 21.000 MHz</span>
-      <span>1420.405751 MHz [HYDROGEN (H)-LINE // VEGA]</span>
+      <span>1-50+ GHz L/S/C/X/Ku/K/Q/A]</span>
     </div>
     <input type="range" id="freqSlider" min="0" max="1000" value="120">
     <div id="tuner-hint">◄ DRAG / SLIDE TO TUNE ►</div>
@@ -738,10 +738,10 @@
   // Beats for the Contact (Vega / H-line) leg of the auto-scan cycle
   const CONTACT_PUBLIC_MESSAGES = [
     "CQ..CQ.. THIS IS W9GFO, IS THERE ANYBODY OUT THERE?\nFLASHFORWARD 27 YEARS/7 MONTHS/19 DAYS: VLA, SOCORRO, NM.",
-    "NON-LOCAL SIGNAL ACQUIRED // HYDROGEN LINE π × 1420.405751 MHz (≈21 cm wavelength) ≈4.4623 GHz.",
-    "SOURCE TRIANGULATED // ORIGIN: VEGA SYSTEM // SIGNAL DECODED: ALL PRIME NUMBERS BETWEEN 2 AND 101. REPEATING.",
+    "EXTRA-SOLAR SIGNAL CONFIRMED // HYDROGEN LINE π × 1420.405751 MHz (≈21 cm wavelength) ≈4.4623 GHz.",
+    "SOURCE TRIANGULATED // ORIGIN: VEGA SYSTEM // SIGNAL DECODED: PRIME NUMBERS BETWEEN 2 AND 101. REPEATING.",
     "SEQUENCE CONFIRMED: 2-3-5-7-11-13-17-19-23-29-31-37-41-43-47-53-59-61-67-71-73-79-83-89-97-101.",
-    "SECONDARY SIDEBAND HARMONIC DETECTED ≈8.924 GHz WITH VIDEO AND OFFSET AUDIO // 1936 BERLIN OLYMPICS BROADCAST.",
+    "SECONDARY SIDEBAND HARMONIC DETECTED ≈8.924 GHz WITH VIDEO & OFFSET AUDIO // 1936 BERLIN OLYMPICS BROADCAST.",
     "PRIMER DISCOVERED // HARMONIC DECODED // 63,123 DIGITAL SCHEMATIC PAGES DECRYPTED.",
     "MACHINE BLUEPRINTS // CONSTRUCTION COMPLETE // FULL SYSTEM TEST UNDERWAY // WARNING: SABOTAGE DETECTED",
   ];
@@ -1569,10 +1569,10 @@ function updateAudio(freqLock, contactLock) {
     autoPhaseTime = 0;
     autoMsgIndex = -1;
 
-    if (phase === 'freq-sweep')          setGreenLog('> AUTO-SCAN: SWEEPING CARRIER...');
-    else if (phase === 'freq-wobble')    setGreenLog('> SIGNAL DETECTED // FINE-TUNING LOCK...');
-    else if (phase === 'contact-sweep')  setGreenLog('> AUTO-SCAN: SWEEPING VEGA BAND...');
-    else if (phase === 'contact-wobble') setGreenLog('> H-LINE ACQUIRED // FINE-TUNING LOCK...');
+    if (phase === 'freq-sweep')          setGreenLog('> AUTO-SCAN: SWEEPING 15M (21MHz) IONOSPHERIC HF BAND...');
+    else if (phase === 'freq-wobble')    setGreenLog('> TEMPORAL-AURORAL X46 STORM SIGNAL DETECTED // ACQUIRING SIGNAL LOCK...');
+    else if (phase === 'contact-sweep')  setGreenLog('> AUTO-SCAN: SWEEPING 1–50 GHz BAND...');
+    else if (phase === 'contact-wobble') setGreenLog('> ACQUIRING SIGNAL LOCK TO CONFIRM SIGNAL...');
   }
 
   function cycleAutoMessages(list, styleFn) {
@@ -1904,7 +1904,173 @@ function updateAudio(freqLock, contactLock) {
     drawContactRings(contactLock);
     drawWaveforms(freqLock, contactLock, frequencyFade, signalFade);
     drawAnalogDial();
-    updateAudio(freqLock, contactLock);
+
+// 1. Update the Contact Grind
+updateAudio(freqLock, contactLock);
+
+// 2. Update the Spectral Aurora
+const auroraIntensity = freqLock;
+const isDropping = false;
+updateAuroraAudio(auroraIntensity, isDropping);
+
+function updateAuroraAudio(auroraIntensity, isDropping) {
+  if (!audioEnabled || !audioCtx) return;
+
+  const now = audioCtx.currentTime;
+  const aurora = ensureAuroraEngine(audioCtx);
+
+  // 1. Irregular Arctic Wind Gusts (sum of two non-harmonic sine waves = never repeats)
+  const gustShape = 0.72 + 0.20 * Math.sin(now * 0.19) + 0.14 * Math.sin(now * 0.47);
+  const windBase = isDropping ? 0.15 : (auroraIntensity * 0.13);
+  aurora.windGain.gain.setTargetAtTime(Math.max(0, windBase * gustShape), now, 0.6);
+
+  // 2. Spectral Aurora Curtains: Voices fade in/out independently over 15–40s cycles
+  const spectralBase = auroraIntensity * 0.027;
+  aurora.spectralOscs.forEach((node, i) => {
+    // Overlapping slow waves create drifting "curtains" of faint hum
+    const swell = 0.5 + 0.5 * Math.sin(now * (node.rate * 3.1) + i * 1.9);
+    const shimmer = 0.85 + 0.15 * Math.sin(now * (4.1 + i * 0.73));
+    const grainVol = spectralBase * Math.pow(swell, 1.8) * shimmer;
+    node.gain.gain.setTargetAtTime(Math.max(0, grainVol), now, 0.45);
+  });
+
+  // 3. Master Output
+  const masterVol = isDropping ? 0.21 : (auroraIntensity * 0.16);
+  aurora.masterGain.gain.setTargetAtTime(masterVol, now, 0.35);
+}
+
+function ensureAuroraEngine(ctx) {
+  if (ctx._auroraEngine) return ctx._auroraEngine;
+
+  // --- 1. Open Arctic Wind & Pine Rustle (Dual-band, non-periodic gusts) ---
+  // Longer 7-second prime-length noise buffer so loop seam is unnoticeable
+  const windBufferSize = ctx.sampleRate * 7;
+  const windBuffer = ctx.createBuffer(1, windBufferSize, ctx.sampleRate);
+  const windData = windBuffer.getChannelData(0);
+  // Pink-ish noise shaping for natural outdoor air vs. harsh white hiss
+  let b0 = 0, b1 = 0, b2 = 0;
+  for (let i = 0; i < windBufferSize; i++) {
+    const white = Math.random() * 2 - 1;
+    b0 = 0.997 * b0 + white * 0.029;
+    b1 = 0.985 * b1 + white * 0.032;
+    b2 = 0.950 * b2 + white * 0.048;
+    windData[i] = (b0 + b1 + b2 + white * 0.18) * 1.6;
+  }
+
+  const windSource = ctx.createBufferSource();
+  windSource.buffer = windBuffer;
+  windSource.loop = true;
+
+  // Band A: Open sub-arctic air rush (380 Hz - 750 Hz)
+  const airFilter = ctx.createBiquadFilter();
+  airFilter.type = 'bandpass';
+  airFilter.frequency.value = 460;
+  airFilter.Q.value = 0.55; // Wide Q = open space, not a narrow whistle
+
+  // Band B: High pine-needle / frozen branch rustle (1,150 Hz - 1,850 Hz)
+  const treeFilter = ctx.createBiquadFilter();
+  treeFilter.type = 'bandpass';
+  treeFilter.frequency.value = 1350;
+  treeFilter.Q.value = 1.1;
+
+  // Irrational-ratio LFOs (0.071 Hz & 0.113 Hz) prevent repeating wind cycles
+  const gustLfo1 = ctx.createOscillator();
+  gustLfo1.type = 'sine';
+  gustLfo1.frequency.value = 0.071;
+  const gustGain1 = ctx.createGain();
+  gustGain1.gain.value = 220;
+  gustLfo1.connect(gustGain1);
+  gustGain1.connect(airFilter.frequency);
+
+  const gustLfo2 = ctx.createOscillator();
+  gustLfo2.type = 'sine';
+  gustLfo2.frequency.value = 0.113;
+  const gustGain2 = ctx.createGain();
+  gustGain2.gain.value = 420;
+  gustLfo2.connect(gustGain2);
+  gustGain2.connect(treeFilter.frequency);
+
+  const windGain = ctx.createGain();
+  windGain.gain.value = 0;
+
+  const treeGain = ctx.createGain();
+  treeGain.gain.value = 0.85; // Prominent high-frequency shimmer
+
+  windSource.connect(airFilter);
+  windSource.connect(treeFilter);
+  airFilter.connect(windGain);
+  treeFilter.connect(treeGain);
+  treeGain.connect(windGain);
+
+  // --- 2. Ghostly Spectral Aurora (Faint wandering hum + organic flutter) ---
+  // A3, E4, B4, F#5, C#6 — hollow open-fifth/ninth harmonics
+  const baseFreqs = [220.0, 329.63, 493.88, 739.99, 1108.73];
+  const driftRates = [0.043, 0.067, 0.089, 0.117, 0.149]; // Mutually prime LFO rates
+
+  const spectralOscs = baseFreqs.map((freq, i) => {
+    const osc = ctx.createOscillator();
+    osc.type = i < 2 ? 'triangle' : 'sine'; // Warm hollow hum low, pure glass high
+    osc.frequency.value = freq;
+    osc.detune.value = (Math.random() - 0.5) * 16;
+
+    // Gentle low-pass on triangle voices so they stay soft and distant
+    const voiceFilter = ctx.createBiquadFilter();
+    voiceFilter.type = 'lowpass';
+    voiceFilter.frequency.value = 950;
+
+    // Slow, non-repeating pitch wander (+/- 18 cents) like shifting geomagnetic curtains
+    const pitchLfo = ctx.createOscillator();
+    pitchLfo.type = 'sine';
+    pitchLfo.frequency.value = driftRates[i];
+    const pitchLfoGain = ctx.createGain();
+    pitchLfoGain.gain.value = 18;
+    pitchLfo.connect(pitchLfoGain);
+    pitchLfoGain.connect(osc.detune);
+
+    // Rapid, faint shimmer/flutter (3.5 - 5.2 Hz) modulated slowly
+    const flutterLfo = ctx.createOscillator();
+    flutterLfo.type = 'sine';
+    flutterLfo.frequency.value = 3.6 + i * 0.41;
+    const flutterDepth = ctx.createGain();
+    flutterDepth.gain.value = 0.004;
+    flutterLfo.connect(flutterDepth);
+
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    flutterDepth.connect(gain.gain);
+
+    osc.connect(voiceFilter);
+    voiceFilter.connect(gain);
+
+    return { osc, gain, pitchLfo, flutterLfo, rate: driftRates[i] };
+  });
+
+  // --- 3. Master Output (Routed to ctx.destination) ---
+  const masterGain = ctx.createGain();
+  masterGain.gain.value = 0;
+
+  windGain.connect(masterGain);
+  spectralOscs.forEach(n => n.gain.connect(masterGain));
+  masterGain.connect(ctx.destination);
+
+  windSource.start();
+  gustLfo1.start();
+  gustLfo2.start();
+  spectralOscs.forEach(n => {
+    n.osc.start();
+    n.pitchLfo.start();
+    n.flutterLfo.start();
+  });
+
+  ctx._auroraEngine = {
+    masterGain,
+    windGain,
+    airFilter,
+    spectralOscs
+  };
+
+  return ctx._auroraEngine;
+}
 
     // ── SB-301 Faceplate: needles, amber glow, spinning main knob ──
     const sbLock = Math.max(freqLock * frequencyFade, contactLock * signalFade);
