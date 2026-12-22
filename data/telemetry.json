@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-22T19:43:03Z",
+  "timestamp": "2026-12-22T19:53:05Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,19 @@
         "lore": true
       },
       {
+        "call": "HC5VF",
+        "grid": "FI07",
+        "band": null,
+        "freq": 18.101852,
+        "db": -17,
+        "dxcc": "Ecuador",
+        "dxcc_code": "HC",
+        "timestamp": 1797968796000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "HK3W",
         "grid": "FJ34",
         "band": null,
@@ -103,19 +116,6 @@
         "dxcc": "Ecuador",
         "dxcc_code": "HC",
         "timestamp": 1797966327000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "ZS4JAN",
-        "grid": "KG30",
-        "band": null,
-        "freq": 18.102146,
-        "db": -20,
-        "dxcc": "South Africa",
-        "dxcc_code": "ZS",
-        "timestamp": 1797965553000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
