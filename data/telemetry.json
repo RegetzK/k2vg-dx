@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-23T11:03:06Z",
+  "timestamp": "2026-12-23T11:13:09Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,32 @@
         "lore": true
       },
       {
+        "call": "EA3AJI",
+        "grid": "JN01",
+        "band": null,
+        "freq": 10.138525,
+        "db": -19,
+        "dxcc": "Spain",
+        "dxcc_code": "EA",
+        "timestamp": 1798023942000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "IK4LZH",
+        "grid": "JN54",
+        "band": null,
+        "freq": 10.136401,
+        "db": -20,
+        "dxcc": "Italy",
+        "dxcc_code": "I",
+        "timestamp": 1798023897000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "OH2ZZ",
         "grid": "KP20",
         "band": null,
@@ -77,19 +103,6 @@
         "dxcc": "Spain",
         "dxcc_code": "EA",
         "timestamp": 1798023042000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "IK4LZH",
-        "grid": "JN54",
-        "band": null,
-        "freq": 10.1364,
-        "db": -21,
-        "dxcc": "Italy",
-        "dxcc_code": "I",
-        "timestamp": 1798022097000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
