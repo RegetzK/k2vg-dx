@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-23T16:23:16Z",
+  "timestamp": "2026-12-23T16:33:25Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,58 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "DK1MAX",
+        "grid": "JN58",
+        "band": null,
+        "freq": 14.074847,
+        "db": -12,
+        "dxcc": "Fed. Rep. of Germany",
+        "dxcc_code": "DL",
+        "timestamp": 1798043487000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "OT7K",
+        "grid": "JO21",
+        "band": null,
+        "freq": 14.075344,
+        "db": -14,
+        "dxcc": "Belgium",
+        "dxcc_code": "ON",
+        "timestamp": 1798043442000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "DM5CS",
+        "grid": "JO30",
+        "band": null,
+        "freq": 14.074889,
+        "db": -14,
+        "dxcc": "Fed. Rep. of Germany",
+        "dxcc_code": "DL",
+        "timestamp": 1798043312000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "DK6XY",
+        "grid": "JO53",
+        "band": null,
+        "freq": 14.074804,
+        "db": -13,
+        "dxcc": "Fed. Rep. of Germany",
+        "dxcc_code": "DL",
+        "timestamp": 1798043192000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "W1AW/7MT",
@@ -129,19 +181,6 @@
         "dxcc": "Fed. Rep. of Germany",
         "dxcc_code": "DL",
         "timestamp": 1798041987000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "OT7K",
-        "grid": "JO21",
-        "band": null,
-        "freq": 14.075344,
-        "db": -17,
-        "dxcc": "Belgium",
-        "dxcc_code": "ON",
-        "timestamp": 1798041552000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
