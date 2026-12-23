@@ -445,108 +445,35 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 28px;
-    padding: 10px 20px 12px;
-    background: linear-gradient(180deg, #35524a 0%, #26403a 55%, #182b26 100%);
-    border-top: 2px solid #9fb8ae;
-    box-shadow: inset 0 2px 6px rgba(255,255,255,0.07), inset 0 -4px 10px rgba(0,0,0,0.5);
+    padding: 8px 10px 10px;
+    background: radial-gradient(ellipse at 50% 35%, #0b1317 0%, #05070a 78%);
+    border-top: 2px solid #2b3a37;
+    border-bottom: 1px solid #0d1513;
   }
 
-  .sb-column { display: flex; flex-direction: column; align-items: center; gap: 7px; }
-
-  .sb-window {
-    position: relative;
-    width: 150px;
-    height: 32px;
-    border-radius: 5px;
-    border: 2px solid #0b1410;
-    background: #070d0a;
-    overflow: hidden;
-    box-shadow: inset 0 0 8px rgba(0,0,0,0.8);
+  #sb301-faceplate svg {
+    display: block;
+    width: min(100%, 620px);
+    height: auto;
+    filter: drop-shadow(0 10px 20px rgba(0,0,0,0.7));
   }
 
-  /* Warm orange backlight — intensity driven by --sb-glow (lock strength) */
-  .sb-glow {
-    position: absolute; inset: 0;
-    background: radial-gradient(ellipse at 50% 35%,
-      rgba(255, 204, 102, 0.95) 0%,
-      rgba(255, 153, 51, 0.60) 45%,
-      rgba(120, 40, 0, 0.15) 100%);
-    opacity: calc(0.15 + var(--sb-glow) * 0.85);
+  #sb301-faceplate text {
+    font-family: 'Arial Black', Arial, sans-serif;
+    fill: #d6e4de;
+  }
+
+  .sb-lbl { font-size: 13px; letter-spacing: 1.5px; }
+  .sb-lbl-sm { font-size: 11px; letter-spacing: 1px; }
+  .sb-tick { font-size: 9px; letter-spacing: 0.5px; fill: #eef4f0; }
+  .sb-win { font-size: 10px; letter-spacing: 0.5px; fill: #f2ddbe; }
+  .sb-plate { font-size: 14px; letter-spacing: 1px; fill: #14181a; }
+  .sb-badge { font-size: 17px; letter-spacing: 5px; fill: #2b3431; }
+  .sb-engr { font-size: 9px; letter-spacing: 1.5px; fill: #c9d8d2; }
+
+  #sb301-faceplate .sb-glow {
+    opacity: calc(0.12 + var(--sb-glow) * 0.88);
     transition: opacity 0.2s linear;
-  }
-
-  .sb-ticks {
-    position: absolute; left: 0; right: 0; bottom: 3px; height: 45%;
-    background: repeating-linear-gradient(90deg,
-      rgba(255, 236, 200, 0.55) 0 1px, transparent 1px 9px);
-  }
-
-  .sb-needle {
-    position: absolute;
-    left: 50%; bottom: 2px;
-    width: 2px; height: 80%;
-    background: #ffe9c9;
-    box-shadow: 0 0 4px rgba(255, 220, 160, 0.9);
-    transform-origin: 50% 100%;
-    transform: translateX(-50%) rotate(0deg);
-    transition: transform 0.08s linear;
-  }
-
-  .sb-meter::after {
-    content: 'DECIBELS'; position: absolute; top: 2px; left: 5px;
-    font-size: 7px; letter-spacing: 1px; color: rgba(255,236,200,0.5);
-  }
-  .sb-dial::after {
-    content: 'kHz'; position: absolute; top: 2px; right: 5px;
-    font-size: 7px; letter-spacing: 1px; color: rgba(255,236,200,0.5);
-  }
-
-  .sb-caption {
-    font-family: 'Arial Black', sans-serif;
-    font-size: 8px; letter-spacing: 3px;
-    color: #cfe0d6; opacity: 0.7;
-  }
-
-  .sb-knob-group {
-    display: flex; flex-direction: column; align-items: center; gap: 6px;
-  }
-
-  .sb-smallknob {
-    width: 30px; height: 30px; border-radius: 50%;
-    background: radial-gradient(circle at 38% 30%,
-      #d9e2dc 0%, #8b9992 45%, #232f2a 100%);
-    box-shadow: 0 3px 6px rgba(0,0,0,0.55), 0 0 0 2px #101b17;
-    position: relative;
-  }
-  .sb-smallknob i {
-    position: absolute; left: 50%; top: 3px;
-    width: 2px; height: 9px; margin-left: -1px;
-    background: #0b1410; border-radius: 1px;
-  }
-
-  .sb-label {
-    font-family: 'Arial Black', sans-serif;
-    font-size: 8px; letter-spacing: 1px;
-    color: #cfe0d6; opacity: 0.75;
-  }
-
-  /* Main tuning knob — spins via JS */
-  .sb-mainknob {
-    width: 74px; height: 74px; border-radius: 50%;
-    background: radial-gradient(circle at 38% 32%,
-      #f2f6f4 0%, #b9c6c0 35%, #5c6e66 70%, #2c3a34 100%);
-    box-shadow: 0 0 0 3px #101b17, 0 6px 14px rgba(0,0,0,0.6),
-                inset 0 -4px 10px rgba(0,0,0,0.45);
-    position: relative;
-  }
-  .sb-knob-disc {
-    position: absolute; inset: 6px; border-radius: 50%;
-    background:
-      conic-gradient(from 0deg, rgba(255,255,255,0.30) 0 5deg, transparent 5deg 30deg),
-      radial-gradient(circle at 40% 32%, #eef4f1 0%, #a8b6af 45%, #3c4c45 100%);
-    box-shadow: inset 0 -3px 8px rgba(0,0,0,0.35);
-    will-change: transform;
   }
 
   /* ── DRAKE GHOST (Contact payoff, unlabeled) ── */
@@ -607,11 +534,8 @@
     #freq-return-btn { padding: 12px 24px; font-size: 14px; }
     #bridge-line { font-size: 12px; letter-spacing: 2px; }
     #tuner-hint { font-size: 9px; }
-    #sb301-faceplate { gap: 12px; padding: 6px 10px; }
-    .sb-knob-group { display: none; }
-    .sb-window { width: 108px; height: 26px; }
-    .sb-mainknob { width: 52px; height: 52px; }
-    .sb-caption { font-size: 7px; letter-spacing: 2px; }
+    #sb301-faceplate { padding: 5px 4px 6px; }
+    #sb301-faceplate svg { width: 100%; }
   }
 
   #top-bar { flex: 0 0 48px; }
@@ -633,34 +557,224 @@
   Animated signal display. Use the frequency slider and controls below to interact.
 </canvas>
 
-<!-- HEATHKIT SB-301 FACEPLATE (as seen in Frank Sullivan's shack) -->
+<!-- HEATHKIT SB-301 FACEPLATE (head-on replica, as seen in Frank Sullivan's shack) -->
 <div id="sb301-faceplate">
-  <div class="sb-knob-group">
-    <span class="sb-label">FUNCTION</span>
-    <div class="sb-smallknob"><i></i></div>
-    <span class="sb-label">MODE</span>
-    <div class="sb-smallknob"><i></i></div>
-  </div>
-  <div class="sb-column">
-    <div class="sb-window sb-meter">
-      <div class="sb-glow"></div>
-      <div class="sb-ticks"></div>
-      <div class="sb-needle" id="sbNeedleTop"></div>
-    </div>
-    <div class="sb-window sb-dial">
-      <div class="sb-glow"></div>
-      <div class="sb-ticks"></div>
-      <div class="sb-needle" id="sbNeedleBot"></div>
-    </div>
-    <span class="sb-caption">HEATHKIT &middot; SB-301</span>
-  </div>
-  <div class="sb-mainknob"><div class="sb-knob-disc" id="sbKnobDisc"></div></div>
-  <div class="sb-knob-group">
-    <span class="sb-label">BAND</span>
-    <div class="sb-smallknob"><i></i></div>
-    <span class="sb-label">PRESELECTOR</span>
-    <div class="sb-smallknob"><i></i></div>
-  </div>
+<svg viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Heathkit SB-301 receiver faceplate">
+  <defs>
+    <linearGradient id="sbPanel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4e6d66"/>
+      <stop offset="45%" stop-color="#35534c"/>
+      <stop offset="100%" stop-color="#21352e"/>
+    </linearGradient>
+    <radialGradient id="sbSpun" cx="36%" cy="30%" r="74%">
+      <stop offset="0%" stop-color="#f7faf8"/>
+      <stop offset="9%" stop-color="#ced8d3"/>
+      <stop offset="18%" stop-color="#eff4f1"/>
+      <stop offset="27%" stop-color="#a9b7b1"/>
+      <stop offset="37%" stop-color="#e0e8e4"/>
+      <stop offset="47%" stop-color="#8e9d97"/>
+      <stop offset="57%" stop-color="#c9d4cf"/>
+      <stop offset="68%" stop-color="#78877f"/>
+      <stop offset="80%" stop-color="#b2bfb9"/>
+      <stop offset="100%" stop-color="#3b4a44"/>
+    </radialGradient>
+    <linearGradient id="sbRing" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#2e3437"/>
+      <stop offset="55%" stop-color="#14181a"/>
+      <stop offset="100%" stop-color="#040607"/>
+    </linearGradient>
+    <linearGradient id="sbBadge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#eef3f0"/>
+      <stop offset="55%" stop-color="#bcc9c3"/>
+      <stop offset="100%" stop-color="#7d8c86"/>
+    </linearGradient>
+    <radialGradient id="sbGlowGrad" cx="50%" cy="34%" r="78%">
+      <stop offset="0%" stop-color="#ffd684" stop-opacity="0.98"/>
+      <stop offset="45%" stop-color="#ff9a33" stop-opacity="0.66"/>
+      <stop offset="100%" stop-color="#8a2d00" stop-opacity="0.16"/>
+    </radialGradient>
+
+    <!-- small knob: silver skirt + black fluted ring + spun cap -->
+    <g id="sbKnobSmall">
+      <circle r="42" fill="url(#sbSpun)" stroke="#1e2725" stroke-width="2"/>
+      <circle r="30" fill="url(#sbRing)"/>
+      <g fill="#191d1f" stroke="#050708" stroke-width="1">
+        <circle cx="0" cy="-31" r="7"/><circle cx="27" cy="-15" r="7"/>
+        <circle cx="27" cy="15" r="7"/><circle cx="0" cy="31" r="7"/>
+        <circle cx="-27" cy="15" r="7"/><circle cx="-27" cy="-15" r="7"/>
+      </g>
+      <circle r="20" fill="url(#sbSpun)" stroke="#0a0d0f" stroke-width="2"/>
+      <ellipse cx="-6" cy="-8" rx="12" ry="7" fill="#ffffff" opacity="0.32"/>
+    </g>
+
+    <!-- tick fan -->
+    <circle id="sbFan" r="56" fill="none" stroke="#e2ece7" stroke-width="6" stroke-dasharray="1.6 12" opacity="0.5"/>
+
+    <g id="sbScrew">
+      <circle r="9" fill="#c9d3ce" stroke="#5a6762" stroke-width="1.5"/>
+      <path d="M-5 -5 L5 5 M5 -5 L-5 5" stroke="#465049" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <!-- chassis -->
+  <rect x="8" y="8" width="984" height="404" rx="30" fill="url(#sbPanel)" stroke="#a9b6b2" stroke-width="3"/>
+  <rect x="9" y="9" width="982" height="402" rx="29" fill="none" stroke="rgba(0,0,0,0.5)" stroke-width="1"/>
+  <use href="#sbScrew" x="38" y="38"/>
+  <use href="#sbScrew" x="962" y="38"/>
+
+  <!-- ══ DECIBELS METER ══ -->
+  <g>
+    <rect x="44" y="38" width="152" height="122" rx="6" fill="#161a1b" stroke="#000" stroke-width="2"/>
+    <rect x="56" y="48" width="128" height="96" rx="3" fill="#080b0b"/>
+    <g class="sb-glow"><rect x="56" y="48" width="128" height="96" rx="3" fill="url(#sbGlowGrad)"/></g>
+    <path d="M 68 138 A 62 62 0 0 1 170 138" fill="none" stroke="#f4e6c8" stroke-width="1.6" opacity="0.85"/>
+    <text class="sb-win" x="120" y="64" text-anchor="middle">DECIBELS</text>
+    <text class="sb-win" x="120" y="140" text-anchor="middle" font-size="8">S-UNITS</text>
+    <g class="sb-win" text-anchor="middle" font-size="9">
+      <text transform="rotate(-50 120 148)" x="120" y="84">0</text>
+      <text transform="rotate(-33 120 148)" x="120" y="84">3</text>
+      <text transform="rotate(-17 120 148)" x="120" y="84">6</text>
+      <text x="120" y="84">9</text>
+      <text transform="rotate(17 120 148)" x="120" y="84">20</text>
+      <text transform="rotate(33 120 148)" x="120" y="84">40</text>
+      <text transform="rotate(50 120 148)" x="120" y="84">60</text>
+    </g>
+    <g id="sbNeedleDecibels">
+      <path d="M 120 148 L 118.5 90 L 120 82 L 121.5 90 Z" fill="#fbf8ee"/>
+    </g>
+    <circle cx="120" cy="148" r="4" fill="#2a2f2e"/>
+  </g>
+
+  <!-- ══ AGC ══ -->
+  <use href="#sbFan" x="120" y="246"/>
+  <use href="#sbKnobSmall" x="120" y="246"/>
+  <path d="M 120 194 L 127 212 L 113 212 Z" fill="#0b0e10" transform="rotate(-42 120 246)"/>
+  <text class="sb-lbl-sm" x="52" y="250" text-anchor="middle">OFF</text>
+  <text class="sb-lbl-sm" x="72" y="198" text-anchor="middle">FAST</text>
+  <text class="sb-lbl-sm" x="170" y="198" text-anchor="middle">SLOW</text>
+  <text class="sb-lbl" x="120" y="312" text-anchor="middle">AGC</text>
+
+  <!-- ══ PHONES ══ -->
+  <text class="sb-lbl-sm" x="112" y="340" text-anchor="middle">PHONES</text>
+  <circle cx="112" cy="368" r="15" fill="#b9c6c0" stroke="#6d7a75" stroke-width="2"/>
+  <circle cx="112" cy="368" r="8" fill="#0a0d0d"/>
+
+  <!-- ══ FUNCTION ══ -->
+  <text class="sb-lbl" x="288" y="26" text-anchor="middle">FUNCTION</text>
+  <use href="#sbFan" x="288" y="102"/>
+  <use href="#sbKnobSmall" x="288" y="102"/>
+  <path d="M 288 50 L 295 68 L 281 68 Z" fill="#0b0e10" transform="rotate(8 288 102)"/>
+  <text class="sb-lbl-sm" x="218" y="106" text-anchor="middle">OFF</text>
+  <text class="sb-lbl-sm" x="238" y="58" text-anchor="middle">STBY</text>
+  <text class="sb-lbl-sm" x="338" y="58" text-anchor="middle">OPR</text>
+  <text class="sb-lbl-sm" x="358" y="106" text-anchor="middle">CAL</text>
+
+  <!-- ══ MODE ══ -->
+  <text class="sb-lbl" x="262" y="272" text-anchor="middle">MODE</text>
+  <use href="#sbFan" x="262" y="340"/>
+  <use href="#sbKnobSmall" x="262" y="340"/>
+  <path d="M 262 288 L 269 306 L 255 306 Z" fill="#0b0e10" transform="rotate(12 262 340)"/>
+  <text class="sb-lbl-sm" x="192" y="344" text-anchor="middle">RTTY</text>
+  <text class="sb-lbl-sm" x="212" y="294" text-anchor="middle">LSB</text>
+  <text class="sb-lbl-sm" x="262" y="282" text-anchor="middle" font-size="9">USB</text>
+  <text class="sb-lbl-sm" x="312" y="294" text-anchor="middle">CW</text>
+  <text class="sb-lbl-sm" x="332" y="344" text-anchor="middle">AM</text>
+
+  <!-- ══ CENTER BEZEL ══ -->
+  <path d="M 418 24 H 622 A 16 16 0 0 1 638 40 V 232 L 596 274 H 444 L 402 232 V 40 A 16 16 0 0 1 418 24 Z"
+        fill="#191c1e" stroke="#000" stroke-width="2"/>
+
+  <!-- upper window: bandspread 0..5 -->
+  <rect x="424" y="42" width="192" height="62" rx="5" fill="#070a0a" stroke="#000" stroke-width="1.5"/>
+  <g class="sb-glow"><rect x="424" y="42" width="192" height="62" rx="5" fill="url(#sbGlowGrad)"/></g>
+  <path d="M 436 74 H 604" stroke="#f0e3c8" stroke-width="1.4" opacity="0.8"/>
+  <g stroke="#f0e3c8" stroke-width="1.2" opacity="0.8">
+    <path d="M 436 66 V 84 M 470 68 V 84 M 504 66 V 84 M 538 68 V 84 M 572 66 V 84 M 604 68 V 84"/>
+  </g>
+  <g class="sb-win" text-anchor="middle">
+    <text x="436" y="60">0</text><text x="470" y="60">1</text>
+    <text x="504" y="60">2</text><text x="538" y="60">3</text>
+    <text x="572" y="60">4</text><text x="604" y="60">5</text>
+  </g>
+  <g id="sbNeedleUpper">
+    <path d="M 520 102 L 518.6 66 L 520 60 L 521.4 66 Z" fill="#fbf8ee"/>
+  </g>
+
+  <!-- lower window: kHz -->
+  <rect x="424" y="112" width="192" height="66" rx="5" fill="#070a0a" stroke="#000" stroke-width="1.5"/>
+  <g class="sb-glow"><rect x="424" y="112" width="192" height="66" rx="5" fill="url(#sbGlowGrad)"/></g>
+  <path d="M 472 146 A 62 62 0 0 1 568 146" fill="none" stroke="#f0e3c8" stroke-width="1.4" opacity="0.8"/>
+  <g class="sb-win" text-anchor="middle">
+    <text transform="rotate(-38 520 176)" x="520" y="126">25</text>
+    <text x="520" y="126">20</text>
+    <text transform="rotate(38 520 176)" x="520" y="126">10</text>
+  </g>
+  <g id="sbNeedleLower">
+    <path d="M 520 176 L 518.6 126 L 520 118 L 521.4 126 Z" fill="#fbf8ee"/>
+  </g>
+
+  <!-- SB-301 plate -->
+  <rect x="480" y="184" width="82" height="26" rx="2" fill="#eef2f0"/>
+  <text class="sb-plate" x="521" y="203" text-anchor="middle">SB-301</text>
+
+  <!-- HEATHKIT badge -->
+  <path d="M 424 216 H 616 L 604 254 H 436 Z" fill="url(#sbBadge)" stroke="#6d7a75" stroke-width="1"/>
+  <text class="sb-badge" x="520" y="244" text-anchor="middle">HEATHKIT</text>
+
+  <!-- ══ BIG TUNING KNOB ══ -->
+  <g transform="translate(520 320)">
+    <circle r="82" fill="url(#sbSpun)" stroke="#1b2321" stroke-width="2.5"/>
+    <g id="sbKnobSpin">
+      <circle r="60" fill="url(#sbRing)"/>
+      <g fill="#191d1f" stroke="#050708" stroke-width="1">
+        <circle cx="0" cy="-60" r="11"/><circle cx="38" cy="-46" r="11"/>
+        <circle cx="59" cy="-13" r="11"/><circle cx="54" cy="26" r="11"/>
+        <circle cx="29" cy="53" r="11"/><circle cx="-12" cy="59" r="11"/>
+        <circle cx="-47" cy="37" r="11"/><circle cx="-60" cy="-2" r="11"/>
+        <circle cx="-44" cy="-41" r="11"/>
+      </g>
+      <circle r="42" fill="url(#sbSpun)" stroke="#0a0d0f" stroke-width="3"/>
+      <ellipse cx="-13" cy="-15" rx="24" ry="14" fill="#ffffff" opacity="0.30"/>
+      <circle cx="-34" cy="32" r="9" fill="#e9efec" stroke="#93a09b" stroke-width="1.6"/>
+      <circle cx="-34" cy="32" r="3" fill="#b9c6c0"/>
+    </g>
+  </g>
+
+  <!-- ══ A.F. GAIN ══ -->
+  <text class="sb-lbl" x="744" y="30" text-anchor="middle">A.F. GAIN</text>
+  <use href="#sbFan" x="744" y="104"/>
+  <use href="#sbKnobSmall" x="744" y="104"/>
+  <path d="M 744 52 L 751 70 L 737 70 Z" fill="#0b0e10" transform="rotate(-18 744 104)"/>
+
+  <!-- ══ PRESELECTOR ══ -->
+  <text class="sb-lbl" x="880" y="176" text-anchor="middle">PRESELECTOR</text>
+  <use href="#sbFan" x="880" y="240"/>
+  <use href="#sbKnobSmall" x="880" y="240"/>
+  <path d="M 880 188 L 887 206 L 873 206 Z" fill="#0b0e10" transform="rotate(22 880 240)"/>
+
+  <!-- ══ BAND ══ -->
+  <text class="sb-lbl" x="700" y="248" text-anchor="middle">BAND</text>
+  <use href="#sbFan" x="700" y="334"/>
+  <use href="#sbKnobSmall" x="700" y="334"/>
+  <path d="M 700 282 L 707 300 L 693 300 Z" fill="#0b0e10"/>
+  <g class="sb-tick" text-anchor="middle">
+    <text x="687" y="262">3.5</text><text x="664" y="272">7.0</text>
+    <text x="644" y="289">14.0</text><text x="631" y="311">15.0</text>
+    <text x="700" y="244">21.0</text><text x="769" y="311">28.0</text>
+    <text x="756" y="289">28.6</text><text x="736" y="272">29.0</text>
+    <text x="713" y="262">29.5</text>
+  </g>
+
+  <!-- ══ CONVERTER / R.F. GAIN ══ -->
+  <text class="sb-lbl-sm" x="892" y="286" text-anchor="middle">CONVERTER</text>
+  <text class="sb-lbl-sm" x="892" y="302" text-anchor="middle">R.F. GAIN</text>
+  <use href="#sbFan" x="892" y="356"/>
+  <use href="#sbKnobSmall" x="892" y="356"/>
+  <path d="M 892 304 L 899 322 L 885 322 Z" fill="#0b0e10" transform="rotate(-8 892 356)"/>
+  <text class="sb-tick" x="826" y="344" text-anchor="middle">VHF 1</text>
+  <text class="sb-tick" x="892" y="326" text-anchor="middle">VHF 2</text>
+  <text class="sb-tick" x="958" y="344" text-anchor="middle">HF</text>
+</svg>
 </div>
 
 <div id="log-display">&gt; AWAITING SIGNAL LOCK... SWEEP TUNER OR ENABLE AUTO-SCAN.</div>
@@ -779,9 +893,10 @@
   const freqOverlayTimerEl = document.getElementById('freq-overlay-timer');
   const freqOverlayCountdownEl = document.getElementById('freq-overlay-countdown');
   const sbFaceplate = document.getElementById('sb301-faceplate');
-  const sbNeedleTop = document.getElementById('sbNeedleTop');
-  const sbNeedleBot = document.getElementById('sbNeedleBot');
-  const sbKnobDisc = document.getElementById('sbKnobDisc');
+  const sbNeedleDecibels = document.getElementById('sbNeedleDecibels');
+  const sbNeedleUpper = document.getElementById('sbNeedleUpper');
+  const sbNeedleLower = document.getElementById('sbNeedleLower');
+  const sbKnobSpin = document.getElementById('sbKnobSpin');
   const drakeGhost = document.querySelector('#payoff-overlay .drake-ghost');
 
   function showLogMessage(message) {
@@ -2089,21 +2204,25 @@ function ensureAuroraEngine(ctx) {
 }
 
     // ── SB-301 Faceplate: needles, amber glow, spinning main knob ──
-    const sbLock = Math.max(freqLock * frequencyFade, contactLock * signalFade);
-    sbFaceplate.style.setProperty('--sb-glow', sbLock.toFixed(3));
-    sbNeedleTop.style.transform =
-      `translateX(-50%) rotate(${(-42 + sbLock * 84).toFixed(1)}deg)`;
-    sbNeedleBot.style.transform =
-      `translateX(-50%) rotate(${(-40 + (dialValue / 1000) * 80).toFixed(1)}deg)`;
+    try {
+      const sbLock = Math.max(freqLock, contactLock);
+      if (sbFaceplate) sbFaceplate.style.setProperty('--sb-glow', sbLock.toFixed(3));
+      if (sbNeedleDecibels) sbNeedleDecibels.setAttribute('transform',
+        `rotate(${(-50 + sbLock * 100).toFixed(1)} 120 148)`);
+      if (sbNeedleUpper) sbNeedleUpper.setAttribute('transform',
+        `rotate(${(-36 + sbLock * 72).toFixed(1)} 520 102)`);
+      if (sbNeedleLower) sbNeedleLower.setAttribute('transform',
+        `rotate(${(-46 + (dialValue / 1000) * 92).toFixed(1)} 520 176)`);
 
-    const sbDelta = dialValue - sbPrevDial;
-    sbPrevDial = dialValue;
-    sbKnobVel = sbKnobVel * SB_KNOB_FRICTION + sbDelta * SB_KNOB_GAIN;
-    sbKnobRot += sbKnobVel;
-    sbKnobDisc.style.transform = `rotate(${sbKnobRot.toFixed(1)}deg)`;
+      const sbDelta = dialValue - sbPrevDial;
+      sbPrevDial = dialValue;
+      sbKnobVel = sbKnobVel * SB_KNOB_FRICTION + sbDelta * SB_KNOB_GAIN;
+      sbKnobRot += sbKnobVel;
+      if (sbKnobSpin) sbKnobSpin.setAttribute('transform', `rotate(${sbKnobRot.toFixed(1)})`);
+    } catch (e) { console.warn('SB-301 faceplate:', e); }
 
     requestAnimationFrame(animate);
-  }
+}
 
   // ╔═══════════════════════════════════════════════════════════╗
   // ║  EVENT LISTENERS ─────────────────────────────────────── ║
