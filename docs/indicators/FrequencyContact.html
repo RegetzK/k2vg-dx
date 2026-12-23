@@ -625,7 +625,7 @@
 <div id="top-bar">
   <span class="lcars-pill">BETA FIVE</span>
   <span id="system-id">SPATIAL-TEMPORAL ANOMALY INTERCEPT CONSOLE // CLASSIC [GUEST ACCESS]</span>
-  <span id="timer">ACCESS WINDOW T-MINUS: 45</span>
+  <span id="timer">T-MINUS: 45</span>
 </div>
 
 
@@ -1824,9 +1824,9 @@ if (timeoutActive && !isDragging && !autoScan) {
     return;
   }
 
-  timerDisplay.textContent = `ACCESS WINDOW T-MINUS: ${Math.ceil(timeoutRemaining)}`;
+  timerDisplay.textContent = `T-MINUS: ${Math.ceil(timeoutRemaining)}`;
 } else if (!timeoutActive) {
-  timerDisplay.textContent = 'AUTO-SCAN ENGAGED... STAND BY FOR AUTOTUNING TO BOTH (2) SIGNALS';
+  timerDisplay.textContent = 'AUTO-SCAN ENGAGED... STAND BY FOR AUTOTUNING TO BOTH SIGNALS';
 }
 
 
