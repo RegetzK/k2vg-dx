@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-23T10:53:05Z",
+  "timestamp": "2026-12-23T11:03:06Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,19 @@
         "lore": true
       },
       {
+        "call": "OH2ZZ",
+        "grid": "KP20",
+        "band": null,
+        "freq": 10.137603,
+        "db": -19,
+        "dxcc": "Finland",
+        "dxcc_code": "OH",
+        "timestamp": 1798023297000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "EA1IOK",
         "grid": "IN62",
         "band": null,
@@ -103,32 +116,6 @@
         "dxcc": "European Russia",
         "dxcc_code": "UA",
         "timestamp": 1798021842000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "M0UTD",
-        "grid": "IO83",
-        "band": null,
-        "freq": 10.138308,
-        "db": -20,
-        "dxcc": "England",
-        "dxcc_code": "G",
-        "timestamp": 1798020034000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "CT3MD",
-        "grid": "IM13",
-        "band": null,
-        "freq": 10.137454,
-        "db": -18,
-        "dxcc": "Madeira Islands",
-        "dxcc_code": "CT3",
-        "timestamp": 1798019881000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
