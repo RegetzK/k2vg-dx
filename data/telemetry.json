@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-23T18:53:05Z",
+  "timestamp": "2026-12-23T19:03:06Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,58 @@
         "lore": true
       },
       {
+        "call": "HC1CB",
+        "grid": "FI09",
+        "band": null,
+        "freq": 18.10156,
+        "db": -18,
+        "dxcc": "Ecuador",
+        "dxcc_code": "HC",
+        "timestamp": 1798052547000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "EA8VD",
+        "grid": "IL18",
+        "band": null,
+        "freq": 18.100963,
+        "db": -20,
+        "dxcc": "Canary Islands",
+        "dxcc_code": "EA8",
+        "timestamp": 1798052306000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "HK3W",
+        "grid": "FJ34",
+        "band": null,
+        "freq": 18.100508,
+        "db": -9,
+        "dxcc": "Colombia",
+        "dxcc_code": "HK",
+        "timestamp": 1798052247000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "HC5VF",
+        "grid": "FI07",
+        "band": null,
+        "freq": 18.101859,
+        "db": -18,
+        "dxcc": "Ecuador",
+        "dxcc_code": "HC",
+        "timestamp": 1798052127000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "W1AW/5AR",
         "grid": "EM26",
         "band": null,
@@ -64,19 +116,6 @@
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1798051377000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "HC1CB",
-        "grid": "FI09",
-        "band": null,
-        "freq": 18.101382,
-        "db": -19,
-        "dxcc": "Ecuador",
-        "dxcc_code": "HC",
-        "timestamp": 1798051287000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
@@ -108,32 +147,6 @@
         "lore": false
       },
       {
-        "call": "HK3W",
-        "grid": "FJ34",
-        "band": null,
-        "freq": 18.100509,
-        "db": -17,
-        "dxcc": "Colombia",
-        "dxcc_code": "HK",
-        "timestamp": 1798050956000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "HC5VF",
-        "grid": "FI07",
-        "band": null,
-        "freq": 18.101862,
-        "db": -19,
-        "dxcc": "Ecuador",
-        "dxcc_code": "HC",
-        "timestamp": 1798050867000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "EA7ST",
         "grid": "IM87",
         "band": null,
@@ -142,32 +155,6 @@
         "dxcc": "Spain",
         "dxcc_code": "EA",
         "timestamp": 1798050001000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "9Y4CM",
-        "grid": "FK90",
-        "band": null,
-        "freq": 18.100852,
-        "db": -5,
-        "dxcc": "Trinidad & Tobago",
-        "dxcc_code": "9Y",
-        "timestamp": 1798048662000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "JO1LVZ",
-        "grid": "PM95",
-        "band": null,
-        "freq": 18.101106,
-        "db": -19,
-        "dxcc": "Japan",
-        "dxcc_code": "JA",
-        "timestamp": 1798048541000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
@@ -303,6 +290,19 @@
         "lore": false
       },
       {
+        "call": "VA3ROM",
+        "grid": "EN58",
+        "band": null,
+        "freq": 18.101692,
+        "db": 0,
+        "dxcc": "Canada",
+        "dxcc_code": "VE",
+        "timestamp": 1798050675000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "K5JBT",
         "grid": "EL29",
         "band": null,
@@ -329,13 +329,13 @@
         "lore": false
       },
       {
-        "call": "VA3ROM",
-        "grid": "EN58",
+        "call": "N7QXB",
+        "grid": "DN40",
         "band": null,
         "freq": 18.101692,
-        "db": 0,
-        "dxcc": "Canada",
-        "dxcc_code": "VE",
+        "db": -18,
+        "dxcc": "United States",
+        "dxcc_code": "K",
         "timestamp": 1798050675000,
         "direction": "tx",
         "status": "SPOTTED",
@@ -381,19 +381,6 @@
         "lore": false
       },
       {
-        "call": "N7QXB",
-        "grid": "DN40",
-        "band": null,
-        "freq": 18.101692,
-        "db": -18,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798050675000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "KD4REE",
         "grid": "FM18",
         "band": null,
@@ -402,6 +389,58 @@
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1798050673000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "N6GN5",
+        "grid": "DN70",
+        "band": null,
+        "freq": 18.101692,
+        "db": -6,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1798050660000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "WW0WWV",
+        "grid": "DN70",
+        "band": null,
+        "freq": 18.101692,
+        "db": -16,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1798050660000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "AC0G/B1A",
+        "grid": "EM38",
+        "band": null,
+        "freq": 18.101693,
+        "db": 15,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1798050660000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "NG7M",
+        "grid": "DN31",
+        "band": null,
+        "freq": 18.101692,
+        "db": -13,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1798050660000,
         "direction": "tx",
         "status": "SPOTTED",
         "lore": false
@@ -485,11 +524,11 @@
         "lore": false
       },
       {
-        "call": "N6GN5",
-        "grid": "DN70",
+        "call": "KJ6MKI",
+        "grid": "CM88",
         "band": null,
         "freq": 18.101692,
-        "db": -6,
+        "db": -9,
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1798050660000,
@@ -498,24 +537,11 @@
         "lore": false
       },
       {
-        "call": "WW0WWV",
-        "grid": "DN70",
-        "band": null,
-        "freq": 18.101692,
-        "db": -16,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798050660000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "AC0G/B1A",
+        "call": "AC0G/B1B",
         "grid": "EM38",
         "band": null,
         "freq": 18.101693,
-        "db": 15,
+        "db": -5,
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1798050660000,
@@ -524,11 +550,11 @@
         "lore": false
       },
       {
-        "call": "NG7M",
-        "grid": "DN31",
+        "call": "AC0G/S",
+        "grid": "EM38",
         "band": null,
-        "freq": 18.101692,
-        "db": -13,
+        "freq": 18.101693,
+        "db": 6,
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1798050660000,
@@ -628,45 +654,6 @@
         "lore": false
       },
       {
-        "call": "KJ6MKI",
-        "grid": "CM88",
-        "band": null,
-        "freq": 18.101692,
-        "db": -9,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798050660000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "AC0G/B1B",
-        "grid": "EM38",
-        "band": null,
-        "freq": 18.101693,
-        "db": -5,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798050660000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "AC0G/S",
-        "grid": "EM38",
-        "band": null,
-        "freq": 18.101693,
-        "db": 6,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798050660000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "WE6Z",
         "grid": "cm98",
         "band": null,
@@ -758,6 +745,19 @@
         "lore": false
       },
       {
+        "call": "VE4TQ",
+        "grid": "EN19",
+        "band": null,
+        "freq": 18.101694,
+        "db": -21,
+        "dxcc": "Canada",
+        "dxcc_code": "VE",
+        "timestamp": 1798049280000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "K5EM",
         "grid": "CN87",
         "band": null,
@@ -778,19 +778,6 @@
         "db": -20,
         "dxcc": "United States",
         "dxcc_code": "K",
-        "timestamp": 1798049280000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "VE4TQ",
-        "grid": "EN19",
-        "band": null,
-        "freq": 18.101694,
-        "db": -21,
-        "dxcc": "Canada",
-        "dxcc_code": "VE",
         "timestamp": 1798049280000,
         "direction": "tx",
         "status": "SPOTTED",
