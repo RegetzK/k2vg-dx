@@ -275,7 +275,7 @@
   #payoff-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(5, 7, 10, 0.97);
+    background: rgba(5, 7, 10, 0.82);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -362,7 +362,7 @@
   #freq-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(5, 7, 10, 0.97);
+    background: rgba(5, 7, 10, 0.82);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -479,14 +479,18 @@
   /* ── DRAKE GHOST (Contact payoff, unlabeled) ── */
   #payoff-overlay > *:not(.drake-ghost) { position: relative; z-index: 2; }
 
-  .drake-ghost {
-    position: absolute;
-    inset: 0;
+  .drake-ghost .dg-eq {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
     justify-content: center;
-    z-index: 1;
-    pointer-events: none;
+    align-items: baseline;
+    max-width: 92vw;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-size: clamp(20px, 7vw, 30px);
+    letter-spacing: 1px;
+    line-height: 1.45;
+    transform: translateY(-10%);
   }
 
   .drake-ghost .dg-eq {
@@ -557,7 +561,7 @@
   Animated signal display. Use the frequency slider and controls below to interact.
 </canvas>
 
-<!-- HEATHKIT SB-301 FACEPLATE (head-on replica, as seen in Frank Sullivan's shack) -->
+<!-- HEATHKIT SB-301 FACEPLATE (head-on replica, symmetric layout) -->
 <div id="sb301-faceplate">
 <svg viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Heathkit SB-301 receiver faceplate">
   <defs>
@@ -596,19 +600,16 @@
 
     <!-- small knob: silver skirt + black fluted ring + spun cap -->
     <g id="sbKnobSmall">
-      <circle r="42" fill="url(#sbSpun)" stroke="#1e2725" stroke-width="2"/>
-      <circle r="30" fill="url(#sbRing)"/>
+      <circle r="40" fill="url(#sbSpun)" stroke="#1e2725" stroke-width="2"/>
+      <circle r="28" fill="url(#sbRing)"/>
       <g fill="#191d1f" stroke="#050708" stroke-width="1">
-        <circle cx="0" cy="-31" r="7"/><circle cx="27" cy="-15" r="7"/>
-        <circle cx="27" cy="15" r="7"/><circle cx="0" cy="31" r="7"/>
-        <circle cx="-27" cy="15" r="7"/><circle cx="-27" cy="-15" r="7"/>
+        <circle cx="0" cy="-29" r="6.5"/><circle cx="25" cy="-14.5" r="6.5"/>
+        <circle cx="25" cy="14.5" r="6.5"/><circle cx="0" cy="29" r="6.5"/>
+        <circle cx="-25" cy="14.5" r="6.5"/><circle cx="-25" cy="-14.5" r="6.5"/>
       </g>
-      <circle r="20" fill="url(#sbSpun)" stroke="#0a0d0f" stroke-width="2"/>
-      <ellipse cx="-6" cy="-8" rx="12" ry="7" fill="#ffffff" opacity="0.32"/>
+      <circle r="19" fill="url(#sbSpun)" stroke="#0a0d0f" stroke-width="2"/>
+      <ellipse cx="-6" cy="-8" rx="11" ry="6.5" fill="#ffffff" opacity="0.32"/>
     </g>
-
-    <!-- tick fan -->
-    <circle id="sbFan" r="56" fill="none" stroke="#e2ece7" stroke-width="6" stroke-dasharray="1.6 12" opacity="0.5"/>
 
     <g id="sbScrew">
       <circle r="9" fill="#c9d3ce" stroke="#5a6762" stroke-width="1.5"/>
@@ -618,162 +619,168 @@
 
   <!-- chassis -->
   <rect x="8" y="8" width="984" height="404" rx="30" fill="url(#sbPanel)" stroke="#a9b6b2" stroke-width="3"/>
-  <rect x="9" y="9" width="982" height="402" rx="29" fill="none" stroke="rgba(0,0,0,0.5)" stroke-width="1"/>
   <use href="#sbScrew" x="38" y="38"/>
   <use href="#sbScrew" x="962" y="38"/>
 
-  <!-- ══ DECIBELS METER ══ -->
+  <!-- ══ DECIBELS METER (outer-left, top) ══ -->
   <g>
-    <rect x="44" y="38" width="152" height="122" rx="6" fill="#161a1b" stroke="#000" stroke-width="2"/>
-    <rect x="56" y="48" width="128" height="96" rx="3" fill="#080b0b"/>
-    <g class="sb-glow"><rect x="56" y="48" width="128" height="96" rx="3" fill="url(#sbGlowGrad)"/></g>
-    <path d="M 68 138 A 62 62 0 0 1 170 138" fill="none" stroke="#f4e6c8" stroke-width="1.6" opacity="0.85"/>
-    <text class="sb-win" x="120" y="64" text-anchor="middle">DECIBELS</text>
-    <text class="sb-win" x="120" y="140" text-anchor="middle" font-size="8">S-UNITS</text>
+    <rect x="38" y="36" width="142" height="116" rx="6" fill="#161a1b" stroke="#000" stroke-width="2"/>
+    <rect x="50" y="44" width="118" height="100" rx="3" fill="#080b0b"/>
+    <g class="sb-glow"><rect x="50" y="44" width="118" height="100" rx="3" fill="url(#sbGlowGrad)"/></g>
+    <path d="M 56.4 122.8 A 56 56 0 0 1 161.6 122.8" fill="none" stroke="#f4e6c8" stroke-width="1.5" opacity="0.85"/>
+    <g stroke="#f4e6c8" stroke-width="1" opacity="0.7">
+      <path d="M 61.9 120 L 58.2 118.3 M 72.9 104.6 L 70.1 101.7 M 88.7 94.1 L 87.1 90.4 M 109 90 L 109 86 M 129.3 94.1 L 130.9 90.4 M 145.1 104.6 L 147.9 101.7 M 156.1 120 L 159.8 118.3"/>
+    </g>
+    <text class="sb-win" x="109" y="58" text-anchor="middle" font-size="8">DECIBELS</text>
     <g class="sb-win" text-anchor="middle" font-size="9">
-      <text transform="rotate(-50 120 148)" x="120" y="84">0</text>
-      <text transform="rotate(-33 120 148)" x="120" y="84">3</text>
-      <text transform="rotate(-17 120 148)" x="120" y="84">6</text>
-      <text x="120" y="84">9</text>
-      <text transform="rotate(17 120 148)" x="120" y="84">20</text>
-      <text transform="rotate(33 120 148)" x="120" y="84">40</text>
-      <text transform="rotate(50 120 148)" x="120" y="84">60</text>
+      <text x="72.7" y="125.1">0</text>
+      <text x="81.2" y="113.2">3</text>
+      <text x="93.4" y="105.2">6</text>
+      <text x="109" y="102">9</text>
+      <text x="124.6" y="105.2">20</text>
+      <text x="136.8" y="113.2">40</text>
+      <text x="145.3" y="125.1">60</text>
     </g>
+    <text class="sb-win" x="109" y="137" text-anchor="middle" font-size="7">S-UNITS</text>
     <g id="sbNeedleDecibels">
-      <path d="M 120 148 L 118.5 90 L 120 82 L 121.5 90 Z" fill="#fbf8ee"/>
+      <path d="M 109 142 L 107.6 96 L 109 88 L 110.4 96 Z" fill="#fbf8ee"/>
     </g>
-    <circle cx="120" cy="148" r="4" fill="#2a2f2e"/>
+    <circle cx="109" cy="142" r="4" fill="#2a2f2e"/>
+    <circle cx="60" cy="147" r="2.5" fill="#6b7672"/>
+    <circle cx="158" cy="147" r="2.5" fill="#6b7672"/>
   </g>
 
-  <!-- ══ AGC ══ -->
-  <use href="#sbFan" x="120" y="246"/>
-  <use href="#sbKnobSmall" x="120" y="246"/>
-  <path d="M 120 194 L 127 212 L 113 212 Z" fill="#0b0e10" transform="rotate(-42 120 246)"/>
-  <text class="sb-lbl-sm" x="52" y="250" text-anchor="middle">OFF</text>
-  <text class="sb-lbl-sm" x="72" y="198" text-anchor="middle">FAST</text>
-  <text class="sb-lbl-sm" x="170" y="198" text-anchor="middle">SLOW</text>
-  <text class="sb-lbl" x="120" y="312" text-anchor="middle">AGC</text>
+  <!-- ══ AGC (outer-left, mid) ══ -->
+  <path d="M 56.9 229.2 A 62 62 0 0 1 179.1 229.2" fill="none" stroke="#e2ece7" stroke-width="6" stroke-dasharray="1.6 12" opacity="0.5"/>
+  <use href="#sbKnobSmall" x="118" y="240"/>
+  <path d="M 118 200 L 125 222 L 111 222 Z" fill="#0b0e10" transform="rotate(-25 118 240)"/>
+  <text class="sb-lbl-sm" x="37" y="218" text-anchor="end">OFF</text>
+  <text class="sb-lbl-sm" x="89" y="161" text-anchor="middle">FAST</text>
+  <text class="sb-lbl-sm" x="147" y="161" text-anchor="middle">SLOW</text>
+  <text class="sb-lbl" x="118" y="302" text-anchor="middle">AGC</text>
 
-  <!-- ══ PHONES ══ -->
-  <text class="sb-lbl-sm" x="112" y="340" text-anchor="middle">PHONES</text>
-  <circle cx="112" cy="368" r="15" fill="#b9c6c0" stroke="#6d7a75" stroke-width="2"/>
-  <circle cx="112" cy="368" r="8" fill="#0a0d0d"/>
+  <!-- ══ PHONES (outer-left, bottom) ══ -->
+  <text class="sb-lbl-sm" x="118" y="348" text-anchor="middle">PHONES</text>
+  <circle cx="118" cy="378" r="14" fill="#b9c6c0" stroke="#6d7a75" stroke-width="2"/>
+  <circle cx="118" cy="378" r="7" fill="#0a0d0d"/>
 
-  <!-- ══ FUNCTION ══ -->
-  <text class="sb-lbl" x="288" y="26" text-anchor="middle">FUNCTION</text>
-  <use href="#sbFan" x="288" y="102"/>
-  <use href="#sbKnobSmall" x="288" y="102"/>
-  <path d="M 288 50 L 295 68 L 281 68 Z" fill="#0b0e10" transform="rotate(8 288 102)"/>
-  <text class="sb-lbl-sm" x="218" y="106" text-anchor="middle">OFF</text>
-  <text class="sb-lbl-sm" x="238" y="58" text-anchor="middle">STBY</text>
-  <text class="sb-lbl-sm" x="338" y="58" text-anchor="middle">OPR</text>
-  <text class="sb-lbl-sm" x="358" y="106" text-anchor="middle">CAL</text>
+  <!-- ══ FUNCTION (inner-left, top) ══ -->
+  <text class="sb-lbl" x="292" y="24" text-anchor="middle">FUNCTION</text>
+  <path d="M 233.7 108.8 A 62 62 0 0 1 350.3 108.8" fill="none" stroke="#e2ece7" stroke-width="6" stroke-dasharray="1.6 12" opacity="0.5"/>
+  <use href="#sbKnobSmall" x="292" y="130"/>
+  <path d="M 292 90 L 299 112 L 285 112 Z" fill="#0b0e10" transform="rotate(8 292 130)"/>
+  <text class="sb-lbl-sm" x="213" y="101" text-anchor="end">OFF</text>
+  <text class="sb-lbl-sm" x="263" y="51" text-anchor="middle">STBY</text>
+  <text class="sb-lbl-sm" x="321" y="51" text-anchor="middle">OPR</text>
+  <text class="sb-lbl-sm" x="375" y="101" text-anchor="start">CAL</text>
 
-  <!-- ══ MODE ══ -->
-  <text class="sb-lbl" x="262" y="272" text-anchor="middle">MODE</text>
-  <use href="#sbFan" x="262" y="340"/>
-  <use href="#sbKnobSmall" x="262" y="340"/>
-  <path d="M 262 288 L 269 306 L 255 306 Z" fill="#0b0e10" transform="rotate(12 262 340)"/>
-  <text class="sb-lbl-sm" x="192" y="344" text-anchor="middle">RTTY</text>
-  <text class="sb-lbl-sm" x="212" y="294" text-anchor="middle">LSB</text>
-  <text class="sb-lbl-sm" x="262" y="282" text-anchor="middle" font-size="9">USB</text>
-  <text class="sb-lbl-sm" x="312" y="294" text-anchor="middle">CW</text>
-  <text class="sb-lbl-sm" x="332" y="344" text-anchor="middle">AM</text>
+  <!-- ══ MODE (inner-left, bottom) ══ -->
+  <text class="sb-lbl" x="292" y="244" text-anchor="middle">MODE</text>
+  <path d="M 233.7 322.8 A 62 62 0 0 1 350.3 322.8" fill="none" stroke="#e2ece7" stroke-width="6" stroke-dasharray="1.6 12" opacity="0.5"/>
+  <use href="#sbKnobSmall" x="292" y="344"/>
+  <path d="M 292 304 L 299 326 L 285 326 Z" fill="#0b0e10" transform="rotate(12 292 344)"/>
+  <text class="sb-lbl-sm" x="209" y="315" text-anchor="end">RTTY</text>
+  <text class="sb-lbl-sm" x="244" y="275" text-anchor="middle">LSB</text>
+  <text class="sb-lbl-sm" x="292" y="260" text-anchor="middle">USB</text>
+  <text class="sb-lbl-sm" x="340" y="275" text-anchor="middle">CW</text>
+  <text class="sb-lbl-sm" x="375" y="315" text-anchor="start">AM</text>
 
   <!-- ══ CENTER BEZEL ══ -->
-  <path d="M 418 24 H 622 A 16 16 0 0 1 638 40 V 232 L 596 274 H 444 L 402 232 V 40 A 16 16 0 0 1 418 24 Z"
+  <path d="M 398 24 H 602 A 16 16 0 0 1 618 40 V 226 L 592 270 H 408 L 382 226 V 40 A 16 16 0 0 1 398 24 Z"
         fill="#191c1e" stroke="#000" stroke-width="2"/>
 
   <!-- upper window: bandspread 0..5 -->
-  <rect x="424" y="42" width="192" height="62" rx="5" fill="#070a0a" stroke="#000" stroke-width="1.5"/>
-  <g class="sb-glow"><rect x="424" y="42" width="192" height="62" rx="5" fill="url(#sbGlowGrad)"/></g>
-  <path d="M 436 74 H 604" stroke="#f0e3c8" stroke-width="1.4" opacity="0.8"/>
+  <rect x="404" y="44" width="192" height="60" rx="5" fill="#070a0a" stroke="#000" stroke-width="1.5"/>
+  <g class="sb-glow"><rect x="404" y="44" width="192" height="60" rx="5" fill="url(#sbGlowGrad)"/></g>
+  <path d="M 410 78 H 590" stroke="#f0e3c8" stroke-width="1.4" opacity="0.8"/>
   <g stroke="#f0e3c8" stroke-width="1.2" opacity="0.8">
-    <path d="M 436 66 V 84 M 470 68 V 84 M 504 66 V 84 M 538 68 V 84 M 572 66 V 84 M 604 68 V 84"/>
+    <path d="M 416 68 V 88 M 450 70 V 88 M 484 68 V 88 M 518 70 V 88 M 552 68 V 88 M 586 70 V 88"/>
   </g>
   <g class="sb-win" text-anchor="middle">
-    <text x="436" y="60">0</text><text x="470" y="60">1</text>
-    <text x="504" y="60">2</text><text x="538" y="60">3</text>
-    <text x="572" y="60">4</text><text x="604" y="60">5</text>
+    <text x="416" y="63">0</text><text x="450" y="63">1</text>
+    <text x="484" y="63">2</text><text x="518" y="63">3</text>
+    <text x="552" y="63">4</text><text x="586" y="63">5</text>
   </g>
   <g id="sbNeedleUpper">
-    <path d="M 520 102 L 518.6 66 L 520 60 L 521.4 66 Z" fill="#fbf8ee"/>
+    <path d="M 500 104 L 498.6 70 L 500 62 L 501.4 70 Z" fill="#fbf8ee"/>
   </g>
 
   <!-- lower window: kHz -->
-  <rect x="424" y="112" width="192" height="66" rx="5" fill="#070a0a" stroke="#000" stroke-width="1.5"/>
-  <g class="sb-glow"><rect x="424" y="112" width="192" height="66" rx="5" fill="url(#sbGlowGrad)"/></g>
-  <path d="M 472 146 A 62 62 0 0 1 568 146" fill="none" stroke="#f0e3c8" stroke-width="1.4" opacity="0.8"/>
+  <rect x="404" y="114" width="192" height="64" rx="5" fill="#070a0a" stroke="#000" stroke-width="1.5"/>
+  <g class="sb-glow"><rect x="404" y="114" width="192" height="64" rx="5" fill="url(#sbGlowGrad)"/></g>
+  <path d="M 449.2 154.3 A 56 56 0 0 1 550.8 154.3" fill="none" stroke="#f0e3c8" stroke-width="1.4" opacity="0.8"/>
   <g class="sb-win" text-anchor="middle">
-    <text transform="rotate(-38 520 176)" x="520" y="126">25</text>
-    <text x="520" y="126">20</text>
-    <text transform="rotate(38 520 176)" x="520" y="126">10</text>
+    <text x="468" y="151">25</text>
+    <text x="500" y="136">20</text>
+    <text x="532" y="151">10</text>
   </g>
   <g id="sbNeedleLower">
-    <path d="M 520 176 L 518.6 126 L 520 118 L 521.4 126 Z" fill="#fbf8ee"/>
+    <path d="M 500 178 L 498.6 138 L 500 130 L 501.4 138 Z" fill="#fbf8ee"/>
   </g>
 
   <!-- SB-301 plate -->
-  <rect x="480" y="184" width="82" height="26" rx="2" fill="#eef2f0"/>
-  <text class="sb-plate" x="521" y="203" text-anchor="middle">SB-301</text>
+  <rect x="458" y="186" width="84" height="26" rx="2" fill="#eef2f0"/>
+  <text class="sb-plate" x="500" y="205" text-anchor="middle">SB-301</text>
 
   <!-- HEATHKIT badge -->
-  <path d="M 424 216 H 616 L 604 254 H 436 Z" fill="url(#sbBadge)" stroke="#6d7a75" stroke-width="1"/>
-  <text class="sb-badge" x="520" y="244" text-anchor="middle">HEATHKIT</text>
+  <path d="M 402 218 H 598 L 586 254 H 414 Z" fill="url(#sbBadge)" stroke="#6d7a75" stroke-width="1"/>
+  <text class="sb-badge" x="500" y="244" text-anchor="middle">HEATHKIT</text>
 
   <!-- ══ BIG TUNING KNOB ══ -->
-  <g transform="translate(520 320)">
-    <circle r="82" fill="url(#sbSpun)" stroke="#1b2321" stroke-width="2.5"/>
+  <g transform="translate(500 318)">
+    <circle r="80" fill="url(#sbSpun)" stroke="#1b2321" stroke-width="2.5"/>
     <g id="sbKnobSpin">
-      <circle r="60" fill="url(#sbRing)"/>
+      <circle r="56" fill="url(#sbRing)"/>
       <g fill="#191d1f" stroke="#050708" stroke-width="1">
-        <circle cx="0" cy="-60" r="11"/><circle cx="38" cy="-46" r="11"/>
-        <circle cx="59" cy="-13" r="11"/><circle cx="54" cy="26" r="11"/>
-        <circle cx="29" cy="53" r="11"/><circle cx="-12" cy="59" r="11"/>
-        <circle cx="-47" cy="37" r="11"/><circle cx="-60" cy="-2" r="11"/>
-        <circle cx="-44" cy="-41" r="11"/>
+        <circle cx="0" cy="-56" r="10"/><circle cx="36" cy="-43" r="10"/>
+        <circle cx="55" cy="-12" r="10"/><circle cx="50" cy="24" r="10"/>
+        <circle cx="27" cy="50" r="10"/><circle cx="-11" cy="55" r="10"/>
+        <circle cx="-44" cy="35" r="10"/><circle cx="-56" cy="-2" r="10"/>
+        <circle cx="-41" cy="-38" r="10"/>
       </g>
-      <circle r="42" fill="url(#sbSpun)" stroke="#0a0d0f" stroke-width="3"/>
-      <ellipse cx="-13" cy="-15" rx="24" ry="14" fill="#ffffff" opacity="0.30"/>
-      <circle cx="-34" cy="32" r="9" fill="#e9efec" stroke="#93a09b" stroke-width="1.6"/>
-      <circle cx="-34" cy="32" r="3" fill="#b9c6c0"/>
+      <circle r="40" fill="url(#sbSpun)" stroke="#0a0d0f" stroke-width="3"/>
+      <ellipse cx="-13" cy="-15" rx="23" ry="13" fill="#ffffff" opacity="0.30"/>
+      <circle cx="-33" cy="30" r="9" fill="#e9efec" stroke="#93a09b" stroke-width="1.6"/>
+      <circle cx="-33" cy="30" r="3" fill="#b9c6c0"/>
     </g>
   </g>
 
-  <!-- ══ A.F. GAIN ══ -->
-  <text class="sb-lbl" x="744" y="30" text-anchor="middle">A.F. GAIN</text>
-  <use href="#sbFan" x="744" y="104"/>
-  <use href="#sbKnobSmall" x="744" y="104"/>
-  <path d="M 744 52 L 751 70 L 737 70 Z" fill="#0b0e10" transform="rotate(-18 744 104)"/>
+  <!-- ══ A.F. GAIN (inner-right, top) ══ -->
+  <path d="M 649.7 108.8 A 62 62 0 0 1 766.3 108.8" fill="none" stroke="#e2ece7" stroke-width="6" stroke-dasharray="1.6 12" opacity="0.5"/>
+  <use href="#sbKnobSmall" x="708" y="130"/>
+  <path d="M 708 90 L 715 112 L 701 112 Z" fill="#0b0e10" transform="rotate(-18 708 130)"/>
+  <text class="sb-lbl" x="708" y="56" text-anchor="middle">A.F. GAIN</text>
 
-  <!-- ══ PRESELECTOR ══ -->
-  <text class="sb-lbl" x="880" y="176" text-anchor="middle">PRESELECTOR</text>
-  <use href="#sbFan" x="880" y="240"/>
-  <use href="#sbKnobSmall" x="880" y="240"/>
-  <path d="M 880 188 L 887 206 L 873 206 Z" fill="#0b0e10" transform="rotate(22 880 240)"/>
+  <!-- ══ PRESELECTOR (outer-right, mid) ══ -->
+  <text class="sb-lbl" x="882" y="138" text-anchor="middle">PRESELECTOR</text>
+  <path d="M 820.9 199.2 A 62 62 0 0 1 943.1 199.2" fill="none" stroke="#e2ece7" stroke-width="6" stroke-dasharray="1.6 12" opacity="0.5"/>
+  <use href="#sbKnobSmall" x="882" y="210"/>
+  <path d="M 882 170 L 889 192 L 875 192 Z" fill="#0b0e10" transform="rotate(22 882 210)"/>
 
-  <!-- ══ BAND ══ -->
-  <text class="sb-lbl" x="700" y="248" text-anchor="middle">BAND</text>
-  <use href="#sbFan" x="700" y="334"/>
-  <use href="#sbKnobSmall" x="700" y="334"/>
-  <path d="M 700 282 L 707 300 L 693 300 Z" fill="#0b0e10"/>
-  <g class="sb-tick" text-anchor="middle">
-    <text x="687" y="262">3.5</text><text x="664" y="272">7.0</text>
-    <text x="644" y="289">14.0</text><text x="631" y="311">15.0</text>
-    <text x="700" y="244">21.0</text><text x="769" y="311">28.0</text>
-    <text x="756" y="289">28.6</text><text x="736" y="272">29.0</text>
-    <text x="713" y="262">29.5</text>
+  <!-- ══ BAND (inner-right, bottom) ══ -->
+  <text class="sb-lbl" x="708" y="254" text-anchor="middle">BAND</text>
+  <path d="M 648.1 328 A 62 62 0 0 1 767.9 328" fill="none" stroke="#e2ece7" stroke-width="6" stroke-dasharray="1.6 12" opacity="0.5"/>
+  <use href="#sbKnobSmall" x="708" y="344"/>
+  <path d="M 708 304 L 715 326 L 701 326 Z" fill="#0b0e10"/>
+  <text class="sb-tick" x="708" y="296" text-anchor="middle">21.0</text>
+  <g class="sb-tick" text-anchor="end">
+    <text x="640" y="286">15.0</text><text x="640" y="300">14.0</text>
+    <text x="640" y="314">7.0</text><text x="640" y="328">3.5</text>
+  </g>
+  <g class="sb-tick" text-anchor="start">
+    <text x="776" y="286">28.0</text><text x="776" y="300">28.6</text>
+    <text x="776" y="314">29.0</text><text x="776" y="328">29.5</text>
   </g>
 
-  <!-- ══ CONVERTER / R.F. GAIN ══ -->
-  <text class="sb-lbl-sm" x="892" y="286" text-anchor="middle">CONVERTER</text>
-  <text class="sb-lbl-sm" x="892" y="302" text-anchor="middle">R.F. GAIN</text>
-  <use href="#sbFan" x="892" y="356"/>
-  <use href="#sbKnobSmall" x="892" y="356"/>
-  <path d="M 892 304 L 899 322 L 885 322 Z" fill="#0b0e10" transform="rotate(-8 892 356)"/>
-  <text class="sb-tick" x="826" y="344" text-anchor="middle">VHF 1</text>
-  <text class="sb-tick" x="892" y="326" text-anchor="middle">VHF 2</text>
-  <text class="sb-tick" x="958" y="344" text-anchor="middle">HF</text>
+  <!-- ══ CONVERTER / R.F. GAIN (outer-right, bottom) ══ -->
+  <text class="sb-lbl-sm" x="882" y="266" text-anchor="middle">CONVERTER</text>
+  <text class="sb-lbl-sm" x="882" y="280" text-anchor="middle">R.F. GAIN</text>
+  <path d="M 823.7 338.8 A 62 62 0 0 1 940.3 338.8" fill="none" stroke="#e2ece7" stroke-width="6" stroke-dasharray="1.6 12" opacity="0.5"/>
+  <use href="#sbKnobSmall" x="882" y="360"/>
+  <path d="M 882 320 L 889 342 L 875 342 Z" fill="#0b0e10" transform="rotate(-8 882 360)"/>
+  <text class="sb-tick" x="882" y="296" text-anchor="middle">VHF 2</text>
+  <text class="sb-tick" x="813" y="312" text-anchor="end">VHF 1</text>
+  <text class="sb-tick" x="958" y="325" text-anchor="start">HF</text>
 </svg>
 </div>
 
@@ -1046,7 +1053,7 @@ function showManualPayoff(mode) {
         frequencySequenceComplete = true;
         styleAmber();
         logDisplay.textContent =
-          '> CARRIER LOCKED: 21.300 MHz // PERSONAL CHANNEL ESTABLISHED';
+          '> SIGNAL LOCKED: 7.130 MHz //  1969<->1999 LINK LOCKED';
       } else {
         sequenceComplete = true;
         decodedPrimes.clear();
@@ -1646,7 +1653,7 @@ function updateAudio(freqLock, contactLock) {
     slider.value = FREQ_TARGET;
     contactJohnBtn.disabled = true;
     styleAmber();
-    logDisplay.textContent = '> CARRIER LOCKED: 21.300 MHz // PERSONAL CHANNEL ESTABLISHED';
+    logDisplay.textContent = '> SIGNAL LOCKED: 7.130 MHz //  1969<->1999 LINK LOCKED';
   }
 
   function finishContactLeg() {
@@ -2208,12 +2215,11 @@ function ensureAuroraEngine(ctx) {
       const sbLock = Math.max(freqLock, contactLock);
       if (sbFaceplate) sbFaceplate.style.setProperty('--sb-glow', sbLock.toFixed(3));
       if (sbNeedleDecibels) sbNeedleDecibels.setAttribute('transform',
-        `rotate(${(-50 + sbLock * 100).toFixed(1)} 120 148)`);
+        `rotate(${(-50 + sbLock * 100).toFixed(1)} 109 142)`);
       if (sbNeedleUpper) sbNeedleUpper.setAttribute('transform',
-        `rotate(${(-36 + sbLock * 72).toFixed(1)} 520 102)`);
+        `rotate(${(-36 + sbLock * 72).toFixed(1)} 500 104)`);
       if (sbNeedleLower) sbNeedleLower.setAttribute('transform',
-        `rotate(${(-46 + (dialValue / 1000) * 92).toFixed(1)} 520 176)`);
-
+        `rotate(${(-46 + (dialValue / 1000) * 92).toFixed(1)} 500 178)`);
       const sbDelta = dialValue - sbPrevDial;
       sbPrevDial = dialValue;
       sbKnobVel = sbKnobVel * SB_KNOB_FRICTION + sbDelta * SB_KNOB_GAIN;
