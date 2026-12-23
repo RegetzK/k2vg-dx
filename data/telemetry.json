@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-23T10:43:03Z",
+  "timestamp": "2026-12-23T10:53:05Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,19 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "EA1IOK",
+        "grid": "IN62",
+        "band": null,
+        "freq": 10.13649,
+        "db": -20,
+        "dxcc": "Spain",
+        "dxcc_code": "EA",
+        "timestamp": 1798023042000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "IK4LZH",
@@ -116,19 +129,6 @@
         "dxcc": "Madeira Islands",
         "dxcc_code": "CT3",
         "timestamp": 1798019881000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "S51CK",
-        "grid": "JN76",
-        "band": null,
-        "freq": 10.136844,
-        "db": -19,
-        "dxcc": "Slovenia",
-        "dxcc_code": "S5",
-        "timestamp": 1798019585000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
