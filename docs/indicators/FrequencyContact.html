@@ -1812,18 +1812,23 @@ function updateAudio(freqLock, contactLock) {
     lastFrame = now;
     time += dt;
 
-    // ── Timer Countdown ──
-    if (timeoutActive && !isDragging && !autoScan) {
-      timeoutRemaining -= dt;
-      if (timeoutRemaining <= 0) {
-        timeoutRemaining = 0;
-        timeoutActive = false;
-        timerDisplay.textContent = 'ACCESS WINDOW EXPIRED';
-      }
-      timerDisplay.textContent = `T-MINUS: ${Math.ceil(timeoutRemaining)}`;
-    } else if (!timeoutActive) {
-      timerDisplay.textContent = 'LOCK CONFIRMED';
-    }
+// ── Timer Countdown ──
+if (timeoutActive && !isDragging && !autoScan) {
+  timeoutRemaining -= dt;
+
+  if (timeoutRemaining <= 0) {
+    timeoutRemaining = 0;
+    timeoutActive = false;
+    timerDisplay.textContent = 'ACCESS WINDOW EXPIRED';
+    goToQRZ();
+    return;
+  }
+
+  timerDisplay.textContent = `ACCESS WINDOW T-MINUS: ${Math.ceil(timeoutRemaining)}`;
+} else if (!timeoutActive) {
+  timerDisplay.textContent = 'AUTO-SCAN ENGAGED... STAND BY FOR AUTOTUNING TO BOTH (2) SIGNALS';
+}
+
 
     // ── Auto-Scan / Scripted Run Phase Machine ──
     if (autoScan && !isDragging) {
