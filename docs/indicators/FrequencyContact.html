@@ -668,9 +668,9 @@
 <div id="control-panel">
   <div class="tuner-group">
     <div class="tuner-labels">
-      <span>[LF/MF/HF/VHF/UHF/MW]</span>
+      <span>[LW/MW/HF/VHF/UHF/MW]</span>
       <span id="freq-readout">FREQ: 21.000 MHz</span>
-      <span>[1-950+GHz L/S/C/X/K/Q/A+]</span>
+      <span>1-950+GHz L/S/C/X/K/Q/A+]</span>
     </div>
     <input type="range" id="freqSlider" min="0" max="1000" value="120">
     <div id="tuner-hint">◄ DRAG / SLIDE TO TUNE ►</div>
@@ -1836,9 +1836,20 @@ function updateAudio(freqLock, contactLock) {
     const freqLock = Math.max(0, 1 - freqDist / LOCK_WINDOW);
     const contactLock = Math.max(0, 1 - contactDist / LOCK_WINDOW);
 
-    // ── Update HUD Readouts ──
-    const displayMHz = (21.0 + (dialValue / 1000) * 1399.405).toFixed(3);
-    freqReadout.textContent = `FREQ: ${displayMHz.padStart(9, '0')} MHz`;
+// ── Update HUD Readouts ──
+let displayMHz;
+
+if (contactLock > 0.5) {
+  displayMHz = '4462.3';
+} else if (freqLock > 0.5) {
+  displayMHz = '7.130';
+} else {
+  displayMHz = (21.0 + (dialValue / 1000) * 1399.405)
+    .toFixed(3)
+    .padStart(9, '0');
+}
+
+freqReadout.textContent = `FREQ: ${displayMHz} MHz`;
 
     // ── Manual scripts: leaving a green zone pauses its script ──
     if (!autoScan) {
@@ -1857,7 +1868,7 @@ function updateAudio(freqLock, contactLock) {
         logDisplay.classList.remove('locked');
         logDisplay.removeAttribute('style');
         logDisplay.textContent =
-          '> AWAITING CARRIER LOCK... SWEEP TUNER TO ISOLATE ANOMALOUS BLEED.';
+          '> AWAITING SIGNAL LOCK... PRESS AUTO-SCAN OR MANUALLY DRAG SLIDER TO TUNE TO BOTH SIGNALS.';
       } else if (activeScript) {
         const hasStarted =
           (freqInZone && manualLegs.freq.index >= 0) ||
