@@ -1144,11 +1144,40 @@ function showManualPayoff(mode) {
   let contactGrindFilter = null;
   let contactGrindGain = null;
 
+  // iOS Safari: declare a playback session so the hardware ring/silent
+  // switch cannot mute Web Audio. No-op on Android / desktop / older Safari.
+  function markPlaybackSession() {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    } catch (e) {}
+  }
+  markPlaybackSession();
+
+  // Safe resume — only takes effect inside a real user gesture on iOS.
+  function resumeAudio() {
+    markPlaybackSession();
+    if (!audioCtx) return;
+    try {
+      if (audioCtx.state !== 'running') {
+        const p = audioCtx.resume();
+        if (p && p.catch) p.catch(() => {});
+      }
+    } catch (e) {}
+  }
+
   function initAudio() {
-    if (audioCtx) return;
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    audioCtx = new AudioContext();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (audioCtx) { resumeAudio(); return; }
+
+    const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextCtor) return;
+
+    try {
+      audioCtx = new AudioContextCtor();
+    } catch (e) {
+      audioCtx = null;
+      return;
+    }
+    resumeAudio();
 
     const bufferSize = audioCtx.sampleRate * 2;
     const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
@@ -1195,11 +1224,23 @@ function showManualPayoff(mode) {
 
     contactGrindGain = audioCtx.createGain();
     contactGrindGain.gain.value = 0;
+
     contactGrindOsc.connect(contactGrindFilter);
     contactGrindFilter.connect(contactGrindGain);
     contactGrindGain.connect(audioCtx.destination);
     contactGrindOsc.start();
   }
+
+  // First real touch/click/key anywhere on the page resumes a suspended context.
+  ['pointerdown', 'touchstart', 'keydown'].forEach(evt => {
+    window.addEventListener(evt, () => resumeAudio(), { once: true, passive: true });
+  });
+
+  // Coming back from background: iOS suspends the context again.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) resumeAudio();
+  });
+
 
   // Minimal iOS resume probe — self-contained, no other edits required
   document.addEventListener('pointerdown', () => {
@@ -1208,7 +1249,6 @@ function showManualPayoff(mode) {
       if (p && p.catch) p.catch(() => {});
     }
   }, { passive: true });
-
 
   // ╔═══════════════════════════════════════════════════════════╗
   // ║  RESIZE & HiDPI SCALING (DPR capped at 2 for mobile GPU) ║
