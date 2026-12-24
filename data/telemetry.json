@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-24T23:33:07Z",
+  "timestamp": "2026-12-24T23:43:05Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -446,19 +446,6 @@
         "lore": false
       },
       {
-        "call": "K1RA-4",
-        "grid": "FM18",
-        "band": null,
-        "freq": 10.137695,
-        "db": -18,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798153800000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "KQ2Y",
         "grid": "FN31",
         "band": null,
@@ -633,6 +620,19 @@
         "band": null,
         "freq": 10.137781,
         "db": -1,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1798153800000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "K1RA-4",
+        "grid": "FM18",
+        "band": null,
+        "freq": 10.137695,
+        "db": -18,
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1798153800000,
