@@ -1195,12 +1195,20 @@ function showManualPayoff(mode) {
 
     contactGrindGain = audioCtx.createGain();
     contactGrindGain.gain.value = 0;
-
     contactGrindOsc.connect(contactGrindFilter);
     contactGrindFilter.connect(contactGrindGain);
     contactGrindGain.connect(audioCtx.destination);
     contactGrindOsc.start();
   }
+
+  // Minimal iOS resume probe — self-contained, no other edits required
+  document.addEventListener('pointerdown', () => {
+    if (audioCtx && audioCtx.state !== 'running') {
+      const p = audioCtx.resume();
+      if (p && p.catch) p.catch(() => {});
+    }
+  }, { passive: true });
+
 
   // ╔═══════════════════════════════════════════════════════════╗
   // ║  RESIZE & HiDPI SCALING (DPR capped at 2 for mobile GPU) ║
