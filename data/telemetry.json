@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-24T16:13:17Z",
+  "timestamp": "2026-12-24T16:23:08Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -65,84 +65,6 @@
         "dxcc_code": "CU",
         "timestamp": 1798125823000,
         "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "F5ADE",
-        "grid": "JN07",
-        "band": null,
-        "freq": 18.101623,
-        "db": -20,
-        "dxcc": "France",
-        "dxcc_code": "F",
-        "timestamp": 1798125783000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "HB9EFK",
-        "grid": "JN46",
-        "band": null,
-        "freq": 18.102544,
-        "db": -14,
-        "dxcc": "Switzerland",
-        "dxcc_code": "HB",
-        "timestamp": 1798125748000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "PV8AJ",
-        "grid": "FJ92",
-        "band": null,
-        "freq": 18.101504,
-        "db": -17,
-        "dxcc": "Brazil",
-        "dxcc_code": "PY",
-        "timestamp": 1798125483000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "OR7K",
-        "grid": "JO21",
-        "band": null,
-        "freq": 18.101999,
-        "db": -16,
-        "dxcc": "Belgium",
-        "dxcc_code": "ON",
-        "timestamp": 1798125258000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "IK8TLZ",
-        "grid": "JN70",
-        "band": null,
-        "freq": 18.101706,
-        "db": -16,
-        "dxcc": "Italy",
-        "dxcc_code": "I",
-        "timestamp": 1798125222000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "N9EAT",
-        "grid": "EN41",
-        "band": null,
-        "freq": 18.101822,
-        "db": -18,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798125225000,
-        "direction": "tx",
         "status": "SPOTTED",
         "lore": false
       }
