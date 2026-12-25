@@ -487,17 +487,10 @@
     max-width: 92vw;
     font-family: Georgia, 'Times New Roman', serif;
     font-style: italic;
-    font-size: clamp(20px, 7vw, 30px);
-    letter-spacing: 1px;
-    line-height: 1.45;
-    transform: translateY(-10%);
-  }
-
-  .drake-ghost .dg-eq {
-    font-size: clamp(20px, 7vw, 30px);
-    letter-spacing: 1px;
-    line-height: 1.35;
-    transform: translateY(-10%);
+    font-size: clamp(32px, 9vw, 48px);
+    letter-spacing: 2px;
+    line-height: 1.4;
+    transform: translateY(-8%);
   }
 
   .drake-ghost .dg {
@@ -1041,9 +1034,9 @@ function showManualPayoff(mode) {
     manualOverlayTimer = null;
   }
 
-  if (isContact) {
+  if (isContact && drakeGhost) {
     clearDrakeReveal();
-    scheduleDrakeReveal(7500);
+    scheduleDrakeReveal(2500);
   }
 
   syncManualReturnButtons();
@@ -1095,7 +1088,10 @@ function showManualPayoff(mode) {
     }
 
     if (mode === 'contact') {
-      decodedPrimes.add(Math.min(PRIMES.length - 1, index));
+      // Add all primes up to current index so they stay lit
+      for (let i = 0; i <= index && i < 5; i++) {
+        decodedPrimes.add(i);
+      }
     }
 
     if (leg.elapsed >= messages.length * MANUAL_SECONDS_PER_MESSAGE) {
@@ -1131,11 +1127,16 @@ function showManualPayoff(mode) {
   // Drake ghost — reveal at the halfway mark of overlay screentime
   let drakeRevealTimeout = null;
 
-  function scheduleDrakeReveal(delayMs) {
+function scheduleDrakeReveal(delayMs) {
     if (drakeRevealTimeout) clearTimeout(drakeRevealTimeout);
+    if (!drakeGhost) {
+      console.error('[BETA FIVE] Drake ghost element not found — reveal aborted');
+      return;
+    }
     drakeRevealTimeout = setTimeout(() => {
       drakeRevealTimeout = null;
-      if (drakeGhost) drakeGhost.classList.add('revealed');
+      drakeGhost.classList.add('revealed');
+      console.log('[BETA FIVE] Drake ghost revealed');
     }, delayMs);
   }
 
@@ -1332,22 +1333,24 @@ function showManualPayoff(mode) {
       ctx.fill();
     }
 
-    if (contactLock > 0.1) {
-      const vx = width * 0.85, vy = height * 0.2;
-      ctx.fillStyle = `rgba(77, 166, 255, ${0.5 + contactLock * 0.5})`;
-      ctx.beginPath(); ctx.arc(vx, vy, 4, 0, Math.PI * 2); ctx.fill();
-      ctx.font = '11px Courier New';
-      const label = 'ALPHA LYRAE [VEGA]';
-      const labelWidth = ctx.measureText(label).width;
-      if (vx + 10 + labelWidth <= width) {
-        ctx.fillText(label, vx + 10, vy + 4);
-      } else {
-        // Narrow screen: flip the label to the left of the Vega dot
-        ctx.textAlign = 'right';
-        ctx.fillText(label, vx - 10, vy + 4);
-        ctx.textAlign = 'left';
-      }
-    }
+/*
+if (contactLock > 0.1) {
+  const vx = width * 0.85, vy = height * 0.2;
+  ctx.fillStyle = `rgba(77, 166, 255, ${0.5 + contactLock * 0.5})`;
+  ctx.beginPath(); ctx.arc(vx, vy, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.font = '11px Courier New';
+  const label = 'ALPHA LYRAE [VEGA]';
+  const labelWidth = ctx.measureText(label).width;
+  if (vx + 10 + labelWidth <= width) {
+    ctx.fillText(label, vx + 10, vy + 4);
+  } else {
+    ctx.textAlign = 'right';
+    ctx.fillText(label, vx - 10, vy + 4);
+    ctx.textAlign = 'left';
+  }
+}
+*/
+
 
     // Aurora — cached gradients, per-layer alpha blending (mobile-GPU friendly)
     if (freqLock > 0.05 && auroraGrads) {
@@ -1367,9 +1370,294 @@ function showManualPayoff(mode) {
     }
   }
 
-  function drawContactRings(contactLock) {
-    if (contactLock < 0.1) return;
-    const cx = width * 0.5, cy = height * 0.45;
+
+function drawContactRings(contactLock) {
+  if (contactLock < 0.1) return;
+
+  // Determine which phase we are in
+  let contactElapsed = 0;
+  if (autoScan && autoPhase === 'contact-hold') {
+    contactElapsed = autoPhaseTime;
+  } else if (!autoScan) {
+    contactElapsed = manualLegs.contact.elapsed;
+  }
+
+  // Switch back to spinning rings when beat "9" approaches pulse 7
+  // groupStarts[4] = 21, pulse 7 = 21 + 7 = 28, switch at 27
+  const cyclePos = contactElapsed % 35;
+  const showTelescope = cyclePos < 27;
+
+  if (showTelescope) {
+    drawRadioTelescope(contactLock, time, contactElapsed);
+  } else {
+    drawSpinningRings(contactLock, time);
+  }
+}
+
+function drawRadioTelescope(contactLock, t, contactElapsed) {
+  const alpha = contactLock * 0.85;
+  const blue = (a) => `rgba(77, 166, 255, ${a})`;
+
+  const vegaX = width * 0.82;
+  const vegaY = height * 0.18;
+  const telX = width * 0.5;
+  const baseY = height * 0.74;
+
+  const baseW = 220;
+  const blockH = 28;
+  const pillarH = Math.min(105, height * 0.16);
+  const footW = 10;
+  const footH = 22;
+  const trussHalfW = 58;
+
+  const dishAngle = 0.65;
+  const dishW = Math.min(180, width * 0.48);
+  const dishH = dishW * 0.47;
+  const dishOriginY = baseY - blockH - pillarH - 8;
+  const feedX = -6;
+  const feedY = -dishH * 0.26;
+
+  // Transform the dish's feed-horn point into canvas coordinates.
+  const targetX =
+    telX + feedX * Math.cos(dishAngle) - feedY * Math.sin(dishAngle);
+  const targetY =
+    dishOriginY + feedX * Math.sin(dishAngle) + feedY * Math.cos(dishAngle);
+
+  // Find the active beat in the repeating pulse sequence.
+  const primeSequence = [2, 3, 5, 7, 9];
+  const groupStarts = [0, 3, 7, 13, 21];
+  const cycleDuration = 35;
+  let activeBeatIndex = -1;
+
+  for (let b = 0; b < primeSequence.length; b++) {
+    const timeInGroup =
+      (contactElapsed % cycleDuration) - groupStarts[b];
+
+    if (timeInGroup < 0) continue;
+
+    const pulseIndex = Math.floor(timeInGroup);
+    const pulseTime = timeInGroup - pulseIndex;
+
+    if (pulseIndex < primeSequence[b] && pulseTime < 0.6) {
+      activeBeatIndex = b;
+      break;
+    }
+  }
+
+  // Signal path, visible whenever contact is locked.
+  if (contactLock > 0) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(vegaX, vegaY);
+    ctx.lineTo(targetX, targetY);
+    ctx.strokeStyle = blue(alpha * 0.45);
+    ctx.lineWidth = 2;
+    ctx.setLineDash([3, 8]);
+    ctx.lineDashOffset = -t * 20;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Small bright markers move from Vega toward the feed horn.
+    for (let i = 0; i < 3; i++) {
+      const p = (t * 0.22 + i / 3) % 1;
+      const x = vegaX + (targetX - vegaX) * p;
+      const y = vegaY + (targetY - vegaY) * p;
+
+      ctx.beginPath();
+      ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = blue(alpha * 0.9);
+      ctx.fill();
+    }
+
+    // Equally spaced rings travel down the line during active beats.
+    if (activeBeatIndex >= 0) {
+      const ringCount = 6;
+
+      for (let i = 0; i < ringCount; i++) {
+        const p = (t * 0.22 + i / ringCount) % 1;
+        const x = vegaX + (targetX - vegaX) * p;
+        const y = vegaY + (targetY - vegaY) * p;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 5 + p * 8, 0, Math.PI * 2);
+        ctx.strokeStyle = blue(alpha * (1 - p * 0.55) * 0.55);
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  // Vega star.
+  const glow = 0.5 + 0.5 * Math.sin(t * 5);
+
+  for (const [radius, opacity] of [
+    [14 + glow * 8, 0.15],
+    [8 + glow * 5, 0.35],
+    [4, 0.95]
+  ]) {
+    ctx.beginPath();
+    ctx.arc(vegaX, vegaY, radius, 0, Math.PI * 2);
+    ctx.fillStyle = radius === 4
+      ? `rgba(200, 230, 255, ${alpha * opacity})`
+      : blue(alpha * opacity);
+    ctx.fill();
+  }
+
+  ctx.font = "bold 13px Courier New";
+  ctx.textAlign = "left";
+  ctx.fillStyle = blue(alpha * 1.1);
+  ctx.fillText("ALPHA LYRAE [VEGA]", vegaX + 14, vegaY + 4);
+
+  // Telescope base and support.
+  ctx.save();
+  ctx.translate(telX, baseY);
+
+  // Ground line.
+  ctx.beginPath();
+  ctx.moveTo(-baseW / 2 - 20, 0);
+  ctx.lineTo(baseW / 2 + 20, 0);
+  ctx.strokeStyle = blue(alpha * 0.2);
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Three small upright feet, centered under the truss endpoints.
+  for (let i = -1; i <= 1; i++) {
+    const centerX = i * trussHalfW;
+
+    ctx.beginPath();
+    ctx.rect(
+      centerX - footW / 2,
+      -blockH - footH / 2,
+      footW,
+      footH
+    );
+    ctx.fillStyle = blue(alpha * 0.05);
+    ctx.fill();
+    ctx.strokeStyle = blue(alpha * 0.5);
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Small seam down each foot.
+    ctx.beginPath();
+    ctx.moveTo(centerX, -blockH - footH / 2 + 4);
+    ctx.lineTo(centerX, -blockH + footH / 2 - 4);
+    ctx.strokeStyle = blue(alpha * 0.2);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  // Open triangular truss, with cross-bracing.
+  const topY = -blockH - pillarH;
+
+  ctx.beginPath();
+  ctx.moveTo(-trussHalfW, -blockH);
+  ctx.lineTo(0, topY);
+  ctx.lineTo(trussHalfW, -blockH);
+  ctx.moveTo(0, -blockH);
+  ctx.lineTo(0, topY);
+  ctx.strokeStyle = blue(alpha * 0.62);
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.lineWidth = 1.4;
+  for (let i = 0; i < 5; i++) {
+    const y1 = -blockH - i * pillarH / 5;
+    const y2 = -blockH - (i + 1) * pillarH / 5;
+    const half1 = trussHalfW * (1 - i / 5);
+    const half2 = trussHalfW * (1 - (i + 1) / 5);
+
+    ctx.beginPath();
+    ctx.moveTo(-half1, y1);
+    ctx.lineTo(half2, y2);
+    ctx.moveTo(half1, y1);
+    ctx.lineTo(-half2, y2);
+    ctx.stroke();
+  }
+
+  // Pivot bearing.
+  ctx.beginPath();
+  ctx.arc(0, topY, 8, 0, Math.PI * 2);
+  ctx.strokeStyle = blue(alpha * 0.7);
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Dish, rotated toward Vega.
+  ctx.save();
+  ctx.translate(0, topY - 8);
+  ctx.rotate(dishAngle);
+
+  // Bowl outline and faint surface fill.
+  ctx.beginPath();
+  ctx.moveTo(-dishW / 2, -dishH * 0.12);
+  ctx.quadraticCurveTo(0, dishH * 0.55, dishW / 2, -dishH * 0.12);
+  ctx.closePath();
+  ctx.fillStyle = blue(alpha * 0.035);
+  ctx.fill();
+  ctx.strokeStyle = blue(alpha * 0.9);
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // Curved cross-ribs forming a lattice.
+  ctx.strokeStyle = blue(alpha * 0.42);
+  ctx.lineWidth = 1;
+
+  for (let i = 1; i <= 6; i++) {
+    const f = i / 7;
+    const x = dishW * f - dishW / 2;
+    const depth = dishH * 0.67 * (1 - Math.pow(2 * f - 1, 2));
+
+    ctx.beginPath();
+    ctx.moveTo(x, -dishH * 0.12);
+    ctx.quadraticCurveTo(x, -dishH * 0.12 + depth, x, -dishH * 0.12);
+    ctx.stroke();
+  }
+
+  for (let i = 1; i <= 5; i++) {
+    const f = i / 6;
+
+    ctx.beginPath();
+    ctx.moveTo(-dishW / 2 + 8, -dishH * 0.12 + f * dishH * 0.12);
+    ctx.quadraticCurveTo(
+      0,
+      dishH * f * 0.48,
+      dishW / 2 - 8,
+      -dishH * 0.12 + f * dishH * 0.12
+    );
+    ctx.stroke();
+  }
+
+  // Feed support arms and horn.
+  ctx.strokeStyle = blue(alpha * 0.65);
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(-dishW * 0.28, -dishH * 0.1);
+  ctx.lineTo(feedX, feedY);
+  ctx.moveTo(dishW * 0.28, -dishH * 0.1);
+  ctx.lineTo(feedX, feedY);
+  ctx.moveTo(0, -dishH * 0.12);
+  ctx.lineTo(feedX, feedY);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(feedX - 6, feedY);
+  ctx.lineTo(feedX, feedY - 18);
+  ctx.lineTo(feedX + 6, feedY);
+  ctx.moveTo(feedX - 8, feedY - 20);
+  ctx.lineTo(feedX + 8, feedY - 20);
+  ctx.strokeStyle = blue(alpha * 0.85);
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.restore(); // Dish
+  ctx.restore(); // Telescope base
+}
+
+
+  function drawSpinningRings(contactLock, t) {
+    const cx = width * 0.5;
+    const cy = height * 0.45;
     const baseR = Math.min(width, height) * 0.28;
 
     ctx.save();
@@ -1379,8 +1667,8 @@ function showManualPayoff(mode) {
 
     for (let i = 0; i < 4; i++) {
       const r = baseR * (1 - i * 0.2);
-      const tilt = Math.sin(time * (1 + i * 0.4) + i) * 0.8;
-      const rot = time * (0.4 + i * 0.25) * (i % 2 === 0 ? 1 : -1);
+      const tilt = Math.sin(t * (1 + i * 0.4) + i) * 0.8;
+      const rot = t * (0.4 + i * 0.25) * (i % 2 === 0 ? 1 : -1);
 
       ctx.save();
       ctx.rotate(rot);
@@ -1421,19 +1709,53 @@ function showManualPayoff(mode) {
 
     if (contactLock > 0.6) {
       const startY = height * 0.78;
-      ctx.font = '11px Courier New';
+      ctx.font = '13px Courier New';
       ctx.fillStyle = '#4da6ff';
       ctx.textAlign = 'center';
-      ctx.fillText('VEGA PRIME SEQUENCE DETECTED', width * 0.5, startY - 12);
+      ctx.fillText('VEGA PRIME SEQUENCE DETECTED', width * 0.5, startY - 40);
 
-      PRIMES.forEach((p, i) => {
-        const px = width * 0.5 + (i - 3) * 24;
+      // 5 dots: 2, 3, 5, 7, 9 — reveal in sync with audio prime beats
+      const visiblePrimes = [2, 3, 5, 7, 9];
+      const dotRadius = 22;
+      const spacing = dotRadius * 2 + 20;
+      const totalWidth = visiblePrimes.length * spacing;
+      const startX = width * 0.5 - totalWidth / 2 + spacing / 2;
+
+      for (let i = 0; i < visiblePrimes.length; i++) {
+        const px = startX + i * spacing;
         const isDecoded = decodedPrimes.has(i) || sequenceComplete;
-        ctx.fillStyle = isDecoded ? '#00ccff' : 'rgba(77, 166, 255, 0.2)';
+
+        // Glow ring (always visible, pulsing)
+        ctx.save();
         ctx.beginPath();
-        ctx.arc(px, startY, isDecoded ? 6 : 5, 0, Math.PI * 2);
+        ctx.arc(px, startY, dotRadius + 4, 0, Math.PI * 2);
+        ctx.strokeStyle = isDecoded
+          ? `rgba(0, 204, 255, ${0.25 + 0.15 * Math.sin(time * 4 + i)})`
+          : 'rgba(77, 166, 255, 0.1)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        // Dot fill
+        ctx.beginPath();
+        ctx.arc(px, startY, dotRadius, 0, Math.PI * 2);
+        ctx.fillStyle = isDecoded ? 'rgba(0, 204, 255, 0.85)' : 'rgba(77, 166, 255, 0.12)';
         ctx.fill();
-      });
+
+        // Border
+        ctx.beginPath();
+        ctx.arc(px, startY, dotRadius, 0, Math.PI * 2);
+        ctx.strokeStyle = isDecoded ? '#00ccff' : 'rgba(77, 166, 255, 0.25)';
+        ctx.lineWidth = isDecoded ? 2 : 1;
+        ctx.stroke();
+
+        // Number inside dot
+        ctx.font = `bold ${dotRadius}px Courier New`;
+        ctx.fillStyle = isDecoded ? '#fff' : 'rgba(77, 166, 255, 0.25)';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(visiblePrimes[i]), px, startY + 1);
+      }
       ctx.textAlign = 'left';
     }
   }
@@ -1828,7 +2150,7 @@ function updateAudio(freqLock, contactLock) {
     returnBtn.style.opacity = '0';
     returnBtn.style.pointerEvents = 'none';
     payoffOverlay.classList.add('visible');
-    scheduleDrakeReveal(5000);
+    if (drakeGhost) scheduleDrakeReveal(2500);
     // Fade the RETURN button in once the overlay has settled
     setTimeout(() => {
       returnBtn.style.opacity = '';
@@ -1953,11 +2275,16 @@ function updateAudio(freqLock, contactLock) {
         break;
       }
 
+
       case 'contact-hold': {
         dialValue = CONTACT_TARGET;
         cycleAutoMessages(CONTACT_PUBLIC_MESSAGES, styleBlue);
-        // Light the prime dots progressively as the beats advance
-        decodedPrimes.add(Math.min(PRIMES.length - 1, Math.floor(autoPhaseTime / AUTO_MSG_INTERVAL)));
+        // Light the 5 prime dots progressively (2, 3, 5, 7, 9) as beats advance
+        const primeIndex = Math.min(4, Math.floor(autoPhaseTime / AUTO_MSG_INTERVAL));
+        // Add all primes up to and including this index so they stay lit
+        for (let i = 0; i <= primeIndex && i < 5; i++) {
+          decodedPrimes.add(i);
+        }
         if (autoPhaseTime >= AUTO_CONTACT_HOLD_SECONDS) {
           finishContactLeg();
           setAutoPhase('contact-overlay');
@@ -2042,7 +2369,7 @@ if (timeoutActive && !isDragging && !autoScan) {
   if (timeoutRemaining <= 0) {
     timeoutRemaining = 0;
     timeoutActive = false;
-    timerDisplay.textContent = 'ACCESS WINDOW EXPIRED';
+    timerDisplay.textContent = 'EXPIRED';
     goToQRZ();
     return;
   }
