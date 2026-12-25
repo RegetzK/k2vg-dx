@@ -155,11 +155,6 @@
     letter-spacing: 1px;
   }
 
-  @keyframes tunerPulse {
-    0%, 100% { box-shadow: 0 0 6px rgba(255, 204, 102, 0.35); border-color: var(--lcars-carrot); }
-    50% { box-shadow: 0 0 18px rgba(255, 204, 102, 0.8); border-color: var(--freq-gold); }
-  }
-
   @keyframes flashforward {
     0% {
       opacity: 0.3;
@@ -196,7 +191,7 @@
     border-radius: 7px;
     outline: none;
     cursor: ew-resize;
-    animation: tunerPulse 2.4s ease-in-out infinite;
+    box-shadow: 0 0 8px rgba(255, 204, 102, 0.45);
   }
 
   input[type="range"]::-webkit-slider-thumb {
