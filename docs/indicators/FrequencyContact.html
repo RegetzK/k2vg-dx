@@ -1306,6 +1306,10 @@ function scheduleDrakeReveal(delayMs) {
     phase: Math.random() * Math.PI * 2
   }));
 
+  const STAR_ALPHAS = Array.from({ length: 8 }, (_, i) =>
+    `rgba(200, 220, 255, ${(0.13 + (i / 7) * 0.38).toFixed(3)})`);
+  const _starBuckets = Array.from({ length: 8 }, () => []);
+
   function drawBackground(freqLock, contactLock) {
     ctx.fillStyle = '#05070a';
     ctx.fillRect(0, 0, width, height);
@@ -1319,12 +1323,24 @@ function scheduleDrakeReveal(delayMs) {
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
     }
 
-    for (const s of stars) {
-      // abs() keeps alpha >= 0 so dimmed stars fade instead of vanishing
-      const twinkle = 0.25 + 0.6 * Math.abs(Math.sin(time * 1.5 + s.phase));
-      ctx.fillStyle = `rgba(200, 220, 255, ${twinkle * 0.6})`;
+    // Twinkle batched: 8 alpha buckets → 8 fills per frame instead of 100.
+    for (let b = 0; b < 8; b++) _starBuckets[b].length = 0;
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      const tw = 0.25 + 0.6 * Math.abs(Math.sin(time * 1.5 + s.phase));
+      _starBuckets[Math.min(7, (tw * 8) | 0)].push(s);
+    }
+    for (let b = 0; b < 8; b++) {
+      const list = _starBuckets[b];
+      if (!list.length) continue;
+      ctx.fillStyle = STAR_ALPHAS[b];
       ctx.beginPath();
-      ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+      for (let k = 0; k < list.length; k++) {
+        const s = list[k];
+        const px = s.x * width, py = s.y * height;
+        ctx.moveTo(px + s.r, py);
+        ctx.arc(px, py, s.r, 0, Math.PI * 2);
+      }
       ctx.fill();
     }
 
