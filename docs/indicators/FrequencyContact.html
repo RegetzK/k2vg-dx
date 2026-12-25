@@ -1333,24 +1333,22 @@ function scheduleDrakeReveal(delayMs) {
       ctx.fill();
     }
 
-/*
-if (contactLock > 0.1) {
-  const vx = width * 0.85, vy = height * 0.2;
-  ctx.fillStyle = `rgba(77, 166, 255, ${0.5 + contactLock * 0.5})`;
-  ctx.beginPath(); ctx.arc(vx, vy, 4, 0, Math.PI * 2); ctx.fill();
-  ctx.font = '11px Courier New';
-  const label = 'ALPHA LYRAE [VEGA]';
-  const labelWidth = ctx.measureText(label).width;
-  if (vx + 10 + labelWidth <= width) {
-    ctx.fillText(label, vx + 10, vy + 4);
-  } else {
-    ctx.textAlign = 'right';
-    ctx.fillText(label, vx - 10, vy + 4);
-    ctx.textAlign = 'left';
-  }
-}
-*/
-
+    if (contactLock > 0.1) {
+      const vx = width * 0.85, vy = height * 0.2;
+      ctx.fillStyle = `rgba(77, 166, 255, ${0.5 + contactLock * 0.5})`;
+      ctx.beginPath(); ctx.arc(vx, vy, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '11px Courier New';
+      const label = 'ALPHA LYRAE [VEGA]';
+      const labelWidth = ctx.measureText(label).width;
+      if (vx + 10 + labelWidth <= width) {
+        ctx.fillText(label, vx + 10, vy + 4);
+      } else {
+        // Narrow screen: flip the label to the left of the Vega dot
+        ctx.textAlign = 'right';
+        ctx.fillText(label, vx - 10, vy + 4);
+        ctx.textAlign = 'left';
+      }
+    }
 
     // Aurora — cached gradients, per-layer alpha blending (mobile-GPU friendly)
     if (freqLock > 0.05 && auroraGrads) {
@@ -1396,264 +1394,262 @@ function drawContactRings(contactLock) {
 
 function drawRadioTelescope(contactLock, t, contactElapsed) {
   const alpha = contactLock * 0.85;
-  const blue = (a) => `rgba(77, 166, 255, ${a})`;
 
-  const vegaX = width * 0.82;
-  const vegaY = height * 0.18;
-  const telX = width * 0.5;
-  const baseY = height * 0.74;
+  // === VEGA: upper RIGHT of canvas ===
+  const vegaScreenX = width * 0.82;
+  const vegaScreenY = height * 0.18;
 
-  const baseW = 220;
-  const blockH = 28;
-  const pillarH = Math.min(105, height * 0.16);
-  const footW = 10;
-  const footH = 22;
-  const trussHalfW = 58;
+  // === TELESCOPE: centered bottom ===
+  const telCX = width * 0.5;
+  const telBaseY = height * 0.74;
 
-  const dishAngle = 0.65;
-  const dishW = Math.min(180, width * 0.48);
-  const dishH = dishW * 0.47;
-  const dishOriginY = baseY - blockH - pillarH - 8;
-  const feedX = -6;
-  const feedY = -dishH * 0.26;
-
-  // Transform the dish's feed-horn point into canvas coordinates.
-  const targetX =
-    telX + feedX * Math.cos(dishAngle) - feedY * Math.sin(dishAngle);
-  const targetY =
-    dishOriginY + feedX * Math.sin(dishAngle) + feedY * Math.cos(dishAngle);
-
-  // Find the active beat in the repeating pulse sequence.
+  // === Signal pulse animation synced to audio beats ===
   const primeSequence = [2, 3, 5, 7, 9];
+  const pulseSpacing = 1.0;
+  const pulseDuration = 0.60;
   const groupStarts = [0, 3, 7, 13, 21];
   const cycleDuration = 35;
+
   let activeBeatIndex = -1;
 
-  for (let b = 0; b < primeSequence.length; b++) {
-    const timeInGroup =
-      (contactElapsed % cycleDuration) - groupStarts[b];
-
+  for (let b = 0; b < 5; b++) {
+    const timeInGroup = (contactElapsed % cycleDuration) - groupStarts[b];
     if (timeInGroup < 0) continue;
-
-    const pulseIndex = Math.floor(timeInGroup);
-    const pulseTime = timeInGroup - pulseIndex;
-
-    if (pulseIndex < primeSequence[b] && pulseTime < 0.6) {
+    const pi = Math.floor(timeInGroup / pulseSpacing);
+    const pt = timeInGroup - pi * pulseSpacing;
+    const count = primeSequence[b];
+    if (pi < count && pt < pulseDuration) {
       activeBeatIndex = b;
       break;
     }
   }
 
-  // Signal path, visible whenever contact is locked.
-  if (contactLock > 0) {
+  // === SIGNAL BEAM FROM Vega TO dish surface (90° perpendicular hit) ===
+  if (activeBeatIndex >= 0) {
+    const beamAlpha = alpha * 0.5;
+
     ctx.save();
+    ctx.strokeStyle = `rgba(77, 166, 255, ${beamAlpha})`;
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6, 5]);
+    ctx.lineDashOffset = -t * 60;
     ctx.beginPath();
-    ctx.moveTo(vegaX, vegaY);
-    ctx.lineTo(targetX, targetY);
-    ctx.strokeStyle = blue(alpha * 0.45);
-    ctx.lineWidth = 2;
-    ctx.setLineDash([3, 8]);
-    ctx.lineDashOffset = -t * 20;
+    ctx.moveTo(vegaScreenX, vegaScreenY);
+    ctx.lineTo(telCX + 15, height * 0.44);
     ctx.stroke();
     ctx.setLineDash([]);
+    ctx.restore();
 
-    // Small bright markers move from Vega toward the feed horn.
-    for (let i = 0; i < 3; i++) {
-      const p = (t * 0.22 + i / 3) % 1;
-      const x = vegaX + (targetX - vegaX) * p;
-      const y = vegaY + (targetY - vegaY) * p;
-
-      ctx.beginPath();
-      ctx.arc(x, y, 2.5, 0, Math.PI * 2);
-      ctx.fillStyle = blue(alpha * 0.9);
-      ctx.fill();
-    }
-
-    // Equally spaced rings travel down the line during active beats.
-    if (activeBeatIndex >= 0) {
-      const ringCount = 6;
-
-      for (let i = 0; i < ringCount; i++) {
-        const p = (t * 0.22 + i / ringCount) % 1;
-        const x = vegaX + (targetX - vegaX) * p;
-        const y = vegaY + (targetY - vegaY) * p;
-
-        ctx.beginPath();
-        ctx.arc(x, y, 5 + p * 8, 0, Math.PI * 2);
-        ctx.strokeStyle = blue(alpha * (1 - p * 0.55) * 0.55);
-        ctx.lineWidth = 2;
-        ctx.stroke();
+    // Expanding pulse rings traveling FROM Vega toward the dish
+    for (let ring = 0; ring < 4; ring++) {
+      const ringOffset = ring * 18;
+      const ringPhase = ((contactElapsed % cycleDuration) - ringOffset);
+      if (ringPhase >= groupStarts[activeBeatIndex] && ringPhase < groupStarts[activeBeatIndex] + 18) {
+        const ringT = (ringPhase - groupStarts[activeBeatIndex]) / 18;
+        if (ringT >= 0 && ringT <= 1) {
+          const rx = vegaScreenX + (telCX + 15 - vegaScreenX) * ringT;
+          const ry = vegaScreenY + (height * 0.44 - vegaScreenY) * ringT;
+          const ringR = 6 + ringT * 30;
+          const ringAlpha = alpha * (1 - ringT) * 0.35;
+          ctx.beginPath();
+          ctx.arc(rx, ry, ringR, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(77, 166, 255, ${ringAlpha})`;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
       }
     }
-
-    ctx.restore();
   }
 
-  // Vega star.
-  const glow = 0.5 + 0.5 * Math.sin(t * 5);
+  // === VEGA STAR (upper right) ===
+  const vegaGlow = 0.5 + 0.5 * Math.sin(t * 5);
+  ctx.beginPath();
+  ctx.arc(vegaScreenX, vegaScreenY, 14 + vegaGlow * 8, 0, Math.PI * 2);
+  ctx.fillStyle = `rgba(77, 166, 255, ${alpha * 0.15})`;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(vegaScreenX, vegaScreenY, 8 + vegaGlow * 5, 0, Math.PI * 2);
+  ctx.fillStyle = `rgba(77, 166, 255, ${alpha * 0.35})`;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(vegaScreenX, vegaScreenY, 4, 0, Math.PI * 2);
+  ctx.fillStyle = `rgba(200, 230, 255, ${alpha * 0.95})`;
+  ctx.fill();
 
-  for (const [radius, opacity] of [
-    [14 + glow * 8, 0.15],
-    [8 + glow * 5, 0.35],
-    [4, 0.95]
-  ]) {
-    ctx.beginPath();
-    ctx.arc(vegaX, vegaY, radius, 0, Math.PI * 2);
-    ctx.fillStyle = radius === 4
-      ? `rgba(200, 230, 255, ${alpha * opacity})`
-      : blue(alpha * opacity);
-    ctx.fill();
-  }
+  ctx.font = 'bold 10px Courier New';
+  ctx.fillStyle = `rgba(77, 166, 255, ${alpha * 0.8})`;
+  ctx.textAlign = 'left';
+  ctx.fillText('ALPHA LYRAE [VEGA]', vegaScreenX + 14, vegaScreenY + 4);
 
-  ctx.font = "bold 13px Courier New";
-  ctx.textAlign = "left";
-  ctx.fillStyle = blue(alpha * 1.1);
-  ctx.fillText("ALPHA LYRAE [VEGA]", vegaX + 14, vegaY + 4);
-
-  // Telescope base and support.
+  // === VLA-STYLE BASE PLATFORM (Socorro, NM) ===
   ctx.save();
-  ctx.translate(telX, baseY);
+  ctx.translate(telCX, telBaseY);
 
-  // Ground line.
+  const baseW = 220;
+  const blockCount = 3;
+  const blockGap = 24;
+  const totalGaps = (blockCount - 1) * blockGap;
+  const blockW = (baseW - totalGaps) / blockCount;
+  const blockH = 28;
+  const blockY = -blockH;
+
+  // Ground line
   ctx.beginPath();
   ctx.moveTo(-baseW / 2 - 20, 0);
   ctx.lineTo(baseW / 2 + 20, 0);
-  ctx.strokeStyle = blue(alpha * 0.2);
+  ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.15})`;
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  // Three small upright feet, centered under the truss endpoints.
-  for (let i = -1; i <= 1; i++) {
-    const centerX = i * trussHalfW;
+  // Three concrete blocks with slight perspective
+  for (let i = 0; i < blockCount; i++) {
+    const bx = -baseW / 2 + i * (blockW + blockGap);
 
+    // Block face
     ctx.beginPath();
-    ctx.rect(
-      centerX - footW / 2,
-      -blockH - footH / 2,
-      footW,
-      footH
-    );
-    ctx.fillStyle = blue(alpha * 0.05);
-    ctx.fill();
-    ctx.strokeStyle = blue(alpha * 0.5);
+    ctx.rect(bx, blockY, blockW, blockH);
+    ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.45})`;
     ctx.lineWidth = 1.5;
     ctx.stroke();
+    ctx.fillStyle = `rgba(77, 166, 255, ${alpha * 0.04})`;
+    ctx.fill();
 
-    // Small seam down each foot.
+    // Top plate / equipment housing
+    const housingW = blockW * 0.6;
+    const housingH = 10;
+    const housingX = bx + (blockW - housingW) / 2;
     ctx.beginPath();
-    ctx.moveTo(centerX, -blockH - footH / 2 + 4);
-    ctx.lineTo(centerX, -blockH + footH / 2 - 4);
-    ctx.strokeStyle = blue(alpha * 0.2);
-    ctx.lineWidth = 1;
+    ctx.rect(housingX, blockY - housingH, housingW, housingH);
+    ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.35})`;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = `rgba(77, 166, 255, ${alpha * 0.06})`;
+    ctx.fill();
+
+    // Small detail lines on block face (concrete panel seams)
+    ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.15})`;
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(bx + 4, blockY + blockH * 0.4);
+    ctx.lineTo(bx + blockW - 4, blockY + blockH * 0.4);
     ctx.stroke();
   }
 
-  // Open triangular truss, with cross-bracing.
-  const topY = -blockH - pillarH;
+  // === ELEVATION MOUNT (short pillar on center block) ===
+  const pillarW = 20;
+  const pillarH = 50;
+  const pillarX = -pillarW / 2;
+  const pillarY = blockY - pillarH;
 
   ctx.beginPath();
-  ctx.moveTo(-trussHalfW, -blockH);
-  ctx.lineTo(0, topY);
-  ctx.lineTo(trussHalfW, -blockH);
-  ctx.moveTo(0, -blockH);
-  ctx.lineTo(0, topY);
-  ctx.strokeStyle = blue(alpha * 0.62);
+  ctx.rect(pillarX, pillarY, pillarW, pillarH);
+  ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.55})`;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = `rgba(77, 166, 255, ${alpha * 0.05})`;
+  ctx.fill();
+
+  // Pivot bearing at top of pillar
+  ctx.beginPath();
+  ctx.arc(0, pillarY, 8, 0, Math.PI * 2);
+  ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.6})`;
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  ctx.lineWidth = 1.4;
-  for (let i = 0; i < 5; i++) {
-    const y1 = -blockH - i * pillarH / 5;
-    const y2 = -blockH - (i + 1) * pillarH / 5;
-    const half1 = trussHalfW * (1 - i / 5);
-    const half2 = trussHalfW * (1 - (i + 1) / 5);
-
-    ctx.beginPath();
-    ctx.moveTo(-half1, y1);
-    ctx.lineTo(half2, y2);
-    ctx.moveTo(half1, y1);
-    ctx.lineTo(-half2, y2);
-    ctx.stroke();
-  }
-
-  // Pivot bearing.
-  ctx.beginPath();
-  ctx.arc(0, topY, 8, 0, Math.PI * 2);
-  ctx.strokeStyle = blue(alpha * 0.7);
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  // Dish, rotated toward Vega.
+  // === THE DISH — tilted toward Vega ===
+  // Vega is upper-right from dish center.
+  // Canvas coords: +X = right, -Y = up.
+  // Dish must face upper-right → rotate clockwise ~37° from horizontal.
   ctx.save();
-  ctx.translate(0, topY - 8);
-  ctx.rotate(dishAngle);
+  ctx.translate(0, pillarY - 8);
+  ctx.rotate(0.65); // ~37° clockwise → dish face points upper-right
 
-  // Bowl outline and faint surface fill.
+  const dishW = 180;
+  const dishH = 85;
+
+  // Main parabolic curve (the bowl)
   ctx.beginPath();
   ctx.moveTo(-dishW / 2, -dishH * 0.12);
   ctx.quadraticCurveTo(0, dishH * 0.55, dishW / 2, -dishH * 0.12);
-  ctx.closePath();
-  ctx.fillStyle = blue(alpha * 0.035);
-  ctx.fill();
-  ctx.strokeStyle = blue(alpha * 0.9);
-  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.9})`;
+  ctx.lineWidth = 3;
   ctx.stroke();
 
-  // Curved cross-ribs forming a lattice.
-  ctx.strokeStyle = blue(alpha * 0.42);
-  ctx.lineWidth = 1;
+  // Fill dish surface
+  ctx.lineTo(dishW / 2, -dishH * 0.12);
+  ctx.lineTo(-dishW / 2, -dishH * 0.12);
+  ctx.closePath();
+  ctx.fillStyle = `rgba(77, 166, 255, ${alpha * 0.04})`;
+  ctx.fill();
 
-  for (let i = 1; i <= 6; i++) {
-    const f = i / 7;
-    const x = dishW * f - dishW / 2;
-    const depth = dishH * 0.67 * (1 - Math.pow(2 * f - 1, 2));
-
-    ctx.beginPath();
-    ctx.moveTo(x, -dishH * 0.12);
-    ctx.quadraticCurveTo(x, -dishH * 0.12 + depth, x, -dishH * 0.12);
-    ctx.stroke();
-  }
-
-  for (let i = 1; i <= 5; i++) {
-    const f = i / 6;
-
-    ctx.beginPath();
-    ctx.moveTo(-dishW / 2 + 8, -dishH * 0.12 + f * dishH * 0.12);
-    ctx.quadraticCurveTo(
-      0,
-      dishH * f * 0.48,
-      dishW / 2 - 8,
-      -dishH * 0.12 + f * dishH * 0.12
-    );
-    ctx.stroke();
-  }
-
-  // Feed support arms and horn.
-  ctx.strokeStyle = blue(alpha * 0.65);
-  ctx.lineWidth = 1.5;
+  // Inner depth curve
   ctx.beginPath();
-  ctx.moveTo(-dishW * 0.28, -dishH * 0.1);
+  ctx.moveTo(-dishW / 2 + 10, -dishH * 0.08);
+  ctx.quadraticCurveTo(0, dishH * 0.42, dishW / 2 - 10, -dishH * 0.08);
+  ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.35})`;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Concentric ring struts
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.4})`;
+  for (let r = 0.18; r <= 0.82; r += 0.16) {
+    ctx.beginPath();
+    const hw = dishW * r * 0.44;
+    const dep = dishH * r * 0.32;
+    const yTop = -dishH * 0.12 * (1 - r * r);
+    ctx.moveTo(-hw, yTop);
+    ctx.quadraticCurveTo(0, yTop + dep, hw, yTop);
+    ctx.stroke();
+  }
+
+  // Radial struts
+  for (let a = -65; a <= 65; a += 16) {
+    const rad = a * Math.PI / 180;
+    const cosA = Math.cos(rad);
+    const sinA = Math.sin(rad);
+    const rimX = cosA * dishW * 0.44;
+    const rimY = -dishH * 0.12 + Math.abs(sinA) * dishH * 0.1 + Math.pow(Math.abs(sinA), 2) * dishH * 0.44;
+    ctx.beginPath();
+    ctx.moveTo(0, -dishH * 0.12);
+    ctx.lineTo(rimX, rimY);
+    ctx.stroke();
+  }
+
+  // Feed horn (at focal point)
+  const feedX = -6;
+  const feedY = -dishH * 0.26;
+
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.55})`;
+  ctx.beginPath();
+  ctx.moveTo(-50, -dishH * 0.1);
   ctx.lineTo(feedX, feedY);
-  ctx.moveTo(dishW * 0.28, -dishH * 0.1);
+  ctx.moveTo(50, -dishH * 0.1);
   ctx.lineTo(feedX, feedY);
   ctx.moveTo(0, -dishH * 0.12);
   ctx.lineTo(feedX, feedY);
   ctx.stroke();
 
   ctx.beginPath();
-  ctx.moveTo(feedX - 6, feedY);
+  ctx.moveTo(feedX - 6, feedY - 1);
   ctx.lineTo(feedX, feedY - 18);
-  ctx.lineTo(feedX + 6, feedY);
+  ctx.lineTo(feedX + 6, feedY - 1);
+  ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.8})`;
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  ctx.beginPath();
   ctx.moveTo(feedX - 8, feedY - 20);
   ctx.lineTo(feedX + 8, feedY - 20);
-  ctx.strokeStyle = blue(alpha * 0.85);
+  ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.65})`;
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  ctx.restore(); // Dish
-  ctx.restore(); // Telescope base
-}
+  ctx.restore(); // dish tilt
 
+  ctx.restore(); // base platform
+}
 
   function drawSpinningRings(contactLock, t) {
     const cx = width * 0.5;
