@@ -1333,22 +1333,24 @@ function scheduleDrakeReveal(delayMs) {
       ctx.fill();
     }
 
-    if (contactLock > 0.1) {
-      const vx = width * 0.85, vy = height * 0.2;
-      ctx.fillStyle = `rgba(77, 166, 255, ${0.5 + contactLock * 0.5})`;
-      ctx.beginPath(); ctx.arc(vx, vy, 4, 0, Math.PI * 2); ctx.fill();
-      ctx.font = '11px Courier New';
-      const label = 'ALPHA LYRAE [VEGA]';
-      const labelWidth = ctx.measureText(label).width;
-      if (vx + 10 + labelWidth <= width) {
-        ctx.fillText(label, vx + 10, vy + 4);
-      } else {
-        // Narrow screen: flip the label to the left of the Vega dot
-        ctx.textAlign = 'right';
-        ctx.fillText(label, vx - 10, vy + 4);
-        ctx.textAlign = 'left';
-      }
-    }
+/*
+if (contactLock > 0.1) {
+  const vx = width * 0.85, vy = height * 0.2;
+  ctx.fillStyle = `rgba(77, 166, 255, ${0.5 + contactLock * 0.5})`;
+  ctx.beginPath(); ctx.arc(vx, vy, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.font = '11px Courier New';
+  const label = 'ALPHA LYRAE [VEGA]';
+  const labelWidth = ctx.measureText(label).width;
+  if (vx + 10 + labelWidth <= width) {
+    ctx.fillText(label, vx + 10, vy + 4);
+  } else {
+    ctx.textAlign = 'right';
+    ctx.fillText(label, vx - 10, vy + 4);
+    ctx.textAlign = 'left';
+  }
+}
+*/
+
 
     // Aurora — cached gradients, per-layer alpha blending (mobile-GPU friendly)
     if (freqLock > 0.05 && auroraGrads) {
