@@ -1339,18 +1339,18 @@ if (contactLock > 0.1) {
   ctx.fillStyle = `rgba(77, 166, 255, ${0.5 + contactLock * 0.5})`;
   ctx.beginPath(); ctx.arc(vx, vy, 4, 0, Math.PI * 2); ctx.fill();
   ctx.font = '11px Courier New';
-  const label = 'ALPHA LYRAE [VEGA]';
+  const label = 'VEGA';
   const labelWidth = ctx.measureText(label).width;
   if (vx + 10 + labelWidth <= width) {
     ctx.fillText(label, vx + 10, vy + 4);
   } else {
+    // Narrow screen: flip the label to the left of the Vega dot
     ctx.textAlign = 'right';
     ctx.fillText(label, vx - 10, vy + 4);
     ctx.textAlign = 'left';
   }
 }
 */
-
 
     // Aurora — cached gradients, per-layer alpha blending (mobile-GPU friendly)
     if (freqLock > 0.05 && auroraGrads) {
@@ -1396,262 +1396,264 @@ function drawContactRings(contactLock) {
 
 function drawRadioTelescope(contactLock, t, contactElapsed) {
   const alpha = contactLock * 0.85;
+  const blue = (a) => `rgba(77, 166, 255, ${a})`;
 
-  // === VEGA: upper RIGHT of canvas ===
-  const vegaScreenX = width * 0.82;
-  const vegaScreenY = height * 0.18;
+  const vegaX = width * 0.82;
+  const vegaY = height * 0.18;
+  const telX = width * 0.5;
+  const baseY = height * 0.74;
 
-  // === TELESCOPE: centered bottom ===
-  const telCX = width * 0.5;
-  const telBaseY = height * 0.74;
+  const baseW = 220;
+  const blockH = 28;
+  const pillarH = Math.min(105, height * 0.16);
+  const footW = 10;
+  const footH = 22;
+  const trussHalfW = 58;
 
-  // === Signal pulse animation synced to audio beats ===
+  const dishAngle = 0.65;
+  const dishW = Math.min(180, width * 0.48);
+  const dishH = dishW * 0.47;
+  const dishOriginY = baseY - blockH - pillarH - 8;
+  const feedX = -6;
+  const feedY = -dishH * 0.26;
+
+  // Transform the dish's feed-horn point into canvas coordinates.
+  const targetX =
+    telX + feedX * Math.cos(dishAngle) - feedY * Math.sin(dishAngle);
+  const targetY =
+    dishOriginY + feedX * Math.sin(dishAngle) + feedY * Math.cos(dishAngle);
+
+  // Find the active beat in the repeating pulse sequence.
   const primeSequence = [2, 3, 5, 7, 9];
-  const pulseSpacing = 1.0;
-  const pulseDuration = 0.60;
   const groupStarts = [0, 3, 7, 13, 21];
   const cycleDuration = 35;
-
   let activeBeatIndex = -1;
 
-  for (let b = 0; b < 5; b++) {
-    const timeInGroup = (contactElapsed % cycleDuration) - groupStarts[b];
+  for (let b = 0; b < primeSequence.length; b++) {
+    const timeInGroup =
+      (contactElapsed % cycleDuration) - groupStarts[b];
+
     if (timeInGroup < 0) continue;
-    const pi = Math.floor(timeInGroup / pulseSpacing);
-    const pt = timeInGroup - pi * pulseSpacing;
-    const count = primeSequence[b];
-    if (pi < count && pt < pulseDuration) {
+
+    const pulseIndex = Math.floor(timeInGroup);
+    const pulseTime = timeInGroup - pulseIndex;
+
+    if (pulseIndex < primeSequence[b] && pulseTime < 0.6) {
       activeBeatIndex = b;
       break;
     }
   }
 
-  // === SIGNAL BEAM FROM Vega TO dish surface (90° perpendicular hit) ===
-  if (activeBeatIndex >= 0) {
-    const beamAlpha = alpha * 0.5;
-
+  // Signal path, visible whenever contact is locked.
+  if (contactLock > 0) {
     ctx.save();
-    ctx.strokeStyle = `rgba(77, 166, 255, ${beamAlpha})`;
-    ctx.lineWidth = 2.5;
-    ctx.setLineDash([6, 5]);
-    ctx.lineDashOffset = -t * 60;
     ctx.beginPath();
-    ctx.moveTo(vegaScreenX, vegaScreenY);
-    ctx.lineTo(telCX + 15, height * 0.44);
+    ctx.moveTo(vegaX, vegaY);
+    ctx.lineTo(targetX, targetY);
+    ctx.strokeStyle = blue(alpha * 0.45);
+    ctx.lineWidth = 2;
+    ctx.setLineDash([3, 8]);
+    ctx.lineDashOffset = -t * 20;
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.restore();
 
-    // Expanding pulse rings traveling FROM Vega toward the dish
-    for (let ring = 0; ring < 4; ring++) {
-      const ringOffset = ring * 18;
-      const ringPhase = ((contactElapsed % cycleDuration) - ringOffset);
-      if (ringPhase >= groupStarts[activeBeatIndex] && ringPhase < groupStarts[activeBeatIndex] + 18) {
-        const ringT = (ringPhase - groupStarts[activeBeatIndex]) / 18;
-        if (ringT >= 0 && ringT <= 1) {
-          const rx = vegaScreenX + (telCX + 15 - vegaScreenX) * ringT;
-          const ry = vegaScreenY + (height * 0.44 - vegaScreenY) * ringT;
-          const ringR = 6 + ringT * 30;
-          const ringAlpha = alpha * (1 - ringT) * 0.35;
-          ctx.beginPath();
-          ctx.arc(rx, ry, ringR, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(77, 166, 255, ${ringAlpha})`;
-          ctx.lineWidth = 2;
-          ctx.stroke();
-        }
+    // Small bright markers move from Vega toward the feed horn.
+    for (let i = 0; i < 3; i++) {
+      const p = (t * 0.22 + i / 3) % 1;
+      const x = vegaX + (targetX - vegaX) * p;
+      const y = vegaY + (targetY - vegaY) * p;
+
+      ctx.beginPath();
+      ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = blue(alpha * 0.9);
+      ctx.fill();
+    }
+
+    // Equally spaced rings travel down the line during active beats.
+    if (activeBeatIndex >= 0) {
+      const ringCount = 6;
+
+      for (let i = 0; i < ringCount; i++) {
+        const p = (t * 0.22 + i / ringCount) % 1;
+        const x = vegaX + (targetX - vegaX) * p;
+        const y = vegaY + (targetY - vegaY) * p;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 5 + p * 8, 0, Math.PI * 2);
+        ctx.strokeStyle = blue(alpha * (1 - p * 0.55) * 0.55);
+        ctx.lineWidth = 2;
+        ctx.stroke();
       }
     }
+
+    ctx.restore();
   }
 
-  // === VEGA STAR (upper right) ===
-  const vegaGlow = 0.5 + 0.5 * Math.sin(t * 5);
-  ctx.beginPath();
-  ctx.arc(vegaScreenX, vegaScreenY, 14 + vegaGlow * 8, 0, Math.PI * 2);
-  ctx.fillStyle = `rgba(77, 166, 255, ${alpha * 0.15})`;
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(vegaScreenX, vegaScreenY, 8 + vegaGlow * 5, 0, Math.PI * 2);
-  ctx.fillStyle = `rgba(77, 166, 255, ${alpha * 0.35})`;
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(vegaScreenX, vegaScreenY, 4, 0, Math.PI * 2);
-  ctx.fillStyle = `rgba(200, 230, 255, ${alpha * 0.95})`;
-  ctx.fill();
+  // Vega star.
+  const glow = 0.5 + 0.5 * Math.sin(t * 5);
 
-  ctx.font = 'bold 10px Courier New';
-  ctx.fillStyle = `rgba(77, 166, 255, ${alpha * 0.8})`;
-  ctx.textAlign = 'left';
-  ctx.fillText('ALPHA LYRAE [VEGA]', vegaScreenX + 14, vegaScreenY + 4);
+  for (const [radius, opacity] of [
+    [14 + glow * 8, 0.15],
+    [8 + glow * 5, 0.35],
+    [4, 0.95]
+  ]) {
+    ctx.beginPath();
+    ctx.arc(vegaX, vegaY, radius, 0, Math.PI * 2);
+    ctx.fillStyle = radius === 4
+      ? `rgba(200, 230, 255, ${alpha * opacity})`
+      : blue(alpha * opacity);
+    ctx.fill();
+  }
 
-  // === VLA-STYLE BASE PLATFORM (Socorro, NM) ===
+  ctx.font = "bold 14px Courier New";
+  ctx.textAlign = "left";
+  ctx.fillStyle = blue(alpha * 0.8);
+  ctx.fillText("VEGA", vegaX + 14, vegaY + 4);
+
+  // Telescope base and support.
   ctx.save();
-  ctx.translate(telCX, telBaseY);
+  ctx.translate(telX, baseY);
 
-  const baseW = 220;
-  const blockCount = 3;
-  const blockGap = 24;
-  const totalGaps = (blockCount - 1) * blockGap;
-  const blockW = (baseW - totalGaps) / blockCount;
-  const blockH = 28;
-  const blockY = -blockH;
-
-  // Ground line
+  // Ground line.
   ctx.beginPath();
   ctx.moveTo(-baseW / 2 - 20, 0);
   ctx.lineTo(baseW / 2 + 20, 0);
-  ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.15})`;
+  ctx.strokeStyle = blue(alpha * 0.2);
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  // Three concrete blocks with slight perspective
-  for (let i = 0; i < blockCount; i++) {
-    const bx = -baseW / 2 + i * (blockW + blockGap);
+  // Three small upright feet, centered under the truss endpoints.
+  for (let i = -1; i <= 1; i++) {
+    const centerX = i * trussHalfW;
 
-    // Block face
     ctx.beginPath();
-    ctx.rect(bx, blockY, blockW, blockH);
-    ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.45})`;
+    ctx.rect(
+      centerX - footW / 2,
+      -blockH - footH / 2,
+      footW,
+      footH
+    );
+    ctx.fillStyle = blue(alpha * 0.05);
+    ctx.fill();
+    ctx.strokeStyle = blue(alpha * 0.5);
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    ctx.fillStyle = `rgba(77, 166, 255, ${alpha * 0.04})`;
-    ctx.fill();
 
-    // Top plate / equipment housing
-    const housingW = blockW * 0.6;
-    const housingH = 10;
-    const housingX = bx + (blockW - housingW) / 2;
+    // Small seam down each foot.
     ctx.beginPath();
-    ctx.rect(housingX, blockY - housingH, housingW, housingH);
-    ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.35})`;
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-    ctx.fillStyle = `rgba(77, 166, 255, ${alpha * 0.06})`;
-    ctx.fill();
-
-    // Small detail lines on block face (concrete panel seams)
-    ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.15})`;
-    ctx.lineWidth = 0.7;
-    ctx.beginPath();
-    ctx.moveTo(bx + 4, blockY + blockH * 0.4);
-    ctx.lineTo(bx + blockW - 4, blockY + blockH * 0.4);
+    ctx.moveTo(centerX, -blockH - footH / 2 + 4);
+    ctx.lineTo(centerX, -blockH + footH / 2 - 4);
+    ctx.strokeStyle = blue(alpha * 0.2);
+    ctx.lineWidth = 1;
     ctx.stroke();
   }
 
-  // === ELEVATION MOUNT (short pillar on center block) ===
-  const pillarW = 20;
-  const pillarH = 50;
-  const pillarX = -pillarW / 2;
-  const pillarY = blockY - pillarH;
+  // Open triangular truss, with cross-bracing.
+  const topY = -blockH - pillarH;
 
   ctx.beginPath();
-  ctx.rect(pillarX, pillarY, pillarW, pillarH);
-  ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.55})`;
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.fillStyle = `rgba(77, 166, 255, ${alpha * 0.05})`;
-  ctx.fill();
-
-  // Pivot bearing at top of pillar
-  ctx.beginPath();
-  ctx.arc(0, pillarY, 8, 0, Math.PI * 2);
-  ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.6})`;
+  ctx.moveTo(-trussHalfW, -blockH);
+  ctx.lineTo(0, topY);
+  ctx.lineTo(trussHalfW, -blockH);
+  ctx.moveTo(0, -blockH);
+  ctx.lineTo(0, topY);
+  ctx.strokeStyle = blue(alpha * 0.62);
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // === THE DISH — tilted toward Vega ===
-  // Vega is upper-right from dish center.
-  // Canvas coords: +X = right, -Y = up.
-  // Dish must face upper-right → rotate clockwise ~37° from horizontal.
+  ctx.lineWidth = 1.4;
+  for (let i = 0; i < 5; i++) {
+    const y1 = -blockH - i * pillarH / 5;
+    const y2 = -blockH - (i + 1) * pillarH / 5;
+    const half1 = trussHalfW * (1 - i / 5);
+    const half2 = trussHalfW * (1 - (i + 1) / 5);
+
+    ctx.beginPath();
+    ctx.moveTo(-half1, y1);
+    ctx.lineTo(half2, y2);
+    ctx.moveTo(half1, y1);
+    ctx.lineTo(-half2, y2);
+    ctx.stroke();
+  }
+
+  // Pivot bearing.
+  ctx.beginPath();
+  ctx.arc(0, topY, 8, 0, Math.PI * 2);
+  ctx.strokeStyle = blue(alpha * 0.7);
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Dish, rotated toward Vega.
   ctx.save();
-  ctx.translate(0, pillarY - 8);
-  ctx.rotate(0.65); // ~37° clockwise → dish face points upper-right
+  ctx.translate(0, topY - 8);
+  ctx.rotate(dishAngle);
 
-  const dishW = 180;
-  const dishH = 85;
-
-  // Main parabolic curve (the bowl)
+  // Bowl outline and faint surface fill.
   ctx.beginPath();
   ctx.moveTo(-dishW / 2, -dishH * 0.12);
   ctx.quadraticCurveTo(0, dishH * 0.55, dishW / 2, -dishH * 0.12);
-  ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.9})`;
-  ctx.lineWidth = 3;
-  ctx.stroke();
-
-  // Fill dish surface
-  ctx.lineTo(dishW / 2, -dishH * 0.12);
-  ctx.lineTo(-dishW / 2, -dishH * 0.12);
   ctx.closePath();
-  ctx.fillStyle = `rgba(77, 166, 255, ${alpha * 0.04})`;
+  ctx.fillStyle = blue(alpha * 0.035);
   ctx.fill();
-
-  // Inner depth curve
-  ctx.beginPath();
-  ctx.moveTo(-dishW / 2 + 10, -dishH * 0.08);
-  ctx.quadraticCurveTo(0, dishH * 0.42, dishW / 2 - 10, -dishH * 0.08);
-  ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.35})`;
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = blue(alpha * 0.9);
+  ctx.lineWidth = 2.5;
   ctx.stroke();
 
-  // Concentric ring struts
+  // Curved cross-ribs forming a lattice.
+  ctx.strokeStyle = blue(alpha * 0.42);
   ctx.lineWidth = 1;
-  ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.4})`;
-  for (let r = 0.18; r <= 0.82; r += 0.16) {
+
+  for (let i = 1; i <= 6; i++) {
+    const f = i / 7;
+    const x = dishW * f - dishW / 2;
+    const depth = dishH * 0.67 * (1 - Math.pow(2 * f - 1, 2));
+
     ctx.beginPath();
-    const hw = dishW * r * 0.44;
-    const dep = dishH * r * 0.32;
-    const yTop = -dishH * 0.12 * (1 - r * r);
-    ctx.moveTo(-hw, yTop);
-    ctx.quadraticCurveTo(0, yTop + dep, hw, yTop);
+    ctx.moveTo(x, -dishH * 0.12);
+    ctx.quadraticCurveTo(x, -dishH * 0.12 + depth, x, -dishH * 0.12);
     ctx.stroke();
   }
 
-  // Radial struts
-  for (let a = -65; a <= 65; a += 16) {
-    const rad = a * Math.PI / 180;
-    const cosA = Math.cos(rad);
-    const sinA = Math.sin(rad);
-    const rimX = cosA * dishW * 0.44;
-    const rimY = -dishH * 0.12 + Math.abs(sinA) * dishH * 0.1 + Math.pow(Math.abs(sinA), 2) * dishH * 0.44;
+  for (let i = 1; i <= 5; i++) {
+    const f = i / 6;
+
     ctx.beginPath();
-    ctx.moveTo(0, -dishH * 0.12);
-    ctx.lineTo(rimX, rimY);
+    ctx.moveTo(-dishW / 2 + 8, -dishH * 0.12 + f * dishH * 0.12);
+    ctx.quadraticCurveTo(
+      0,
+      dishH * f * 0.48,
+      dishW / 2 - 8,
+      -dishH * 0.12 + f * dishH * 0.12
+    );
     ctx.stroke();
   }
 
-  // Feed horn (at focal point)
-  const feedX = -6;
-  const feedY = -dishH * 0.26;
-
+  // Feed support arms and horn.
+  ctx.strokeStyle = blue(alpha * 0.65);
   ctx.lineWidth = 1.5;
-  ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.55})`;
   ctx.beginPath();
-  ctx.moveTo(-50, -dishH * 0.1);
+  ctx.moveTo(-dishW * 0.28, -dishH * 0.1);
   ctx.lineTo(feedX, feedY);
-  ctx.moveTo(50, -dishH * 0.1);
+  ctx.moveTo(dishW * 0.28, -dishH * 0.1);
   ctx.lineTo(feedX, feedY);
   ctx.moveTo(0, -dishH * 0.12);
   ctx.lineTo(feedX, feedY);
   ctx.stroke();
 
   ctx.beginPath();
-  ctx.moveTo(feedX - 6, feedY - 1);
+  ctx.moveTo(feedX - 6, feedY);
   ctx.lineTo(feedX, feedY - 18);
-  ctx.lineTo(feedX + 6, feedY - 1);
-  ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.8})`;
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
-
-  ctx.beginPath();
+  ctx.lineTo(feedX + 6, feedY);
   ctx.moveTo(feedX - 8, feedY - 20);
   ctx.lineTo(feedX + 8, feedY - 20);
-  ctx.strokeStyle = `rgba(77, 166, 255, ${alpha * 0.65})`;
+  ctx.strokeStyle = blue(alpha * 0.85);
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  ctx.restore(); // dish tilt
-
-  ctx.restore(); // base platform
+  ctx.restore(); // Dish
+  ctx.restore(); // Telescope base
 }
+
 
   function drawSpinningRings(contactLock, t) {
     const cx = width * 0.5;
@@ -2355,28 +2357,46 @@ function updateAudio(freqLock, contactLock) {
   // ║  MAIN ANIMATION LOOP ─────────────────────────────────── ║
   // ╚═══════════════════════════════════════════════════════════╝
 
+  // Change-gated DOM helpers — writing textContent every frame forces
+  // style recalculation even when the string is identical.
+  function _setText(el, s) { if (el && el.textContent !== s) el.textContent = s; }
+
+  const IDLE_MSG = '> AWAITING SIGNAL LOCK... PRESS AUTO-SCAN OR MANUALLY DRAG SLIDER TO TUNE TO BOTH SIGNALS.';
+  const ACQ_MSG  = '> SIGNAL ACQUIRED // HOLD IN GREEN DIAL ZONE TO DECODE.';
+
+  let lastRender = 0;
+  let lastSbGlow = -1;
+
   function animate(now) {
+    // ── 60 Hz cap: ProMotion phones otherwise run rAF at 120 Hz ──
+    if (now - lastRender < 15.5) { requestAnimationFrame(animate); return; }
+    lastRender = now;
+
     const dt = Math.min(0.05, (now - lastFrame) / 1000);
     lastFrame = now;
+
     time += dt;
 
-// ── Timer Countdown ──
-if (timeoutActive && !isDragging && !autoScan) {
-  timeoutRemaining -= dt;
+    // ── Audio Throttle: Cap Web Audio automation to 24Hz to free main thread ──
+    if (!window._betaFiveAudioThrottle) window._betaFiveAudioThrottle = -1;
+    const audioTargetTime = window._betaFiveAudioThrottle + (1 / 24);
 
-  if (timeoutRemaining <= 0) {
-    timeoutRemaining = 0;
-    timeoutActive = false;
-    timerDisplay.textContent = 'EXPIRED';
-    goToQRZ();
-    return;
-  }
+    // ── Timer Countdown ──
+    if (timeoutActive && !isDragging && !autoScan) {
+      timeoutRemaining -= dt;
 
-  timerDisplay.textContent = `T-MINUS: ${Math.ceil(timeoutRemaining)}`;
-} else if (!timeoutActive) {
-  timerDisplay.textContent = 'TUNING';
-}
+      if (timeoutRemaining <= 0) {
+        timeoutRemaining = 0;
+        timeoutActive = false;
+        _setText(timerDisplay, 'EXPIRED');
+        goToQRZ();
+        return;
+      }
 
+      _setText(timerDisplay, `T-MINUS: ${Math.ceil(timeoutRemaining)}`);
+    } else if (!timeoutActive) {
+      _setText(timerDisplay, 'TUNING');
+    }
 
     // ── Auto-Scan / Scripted Run Phase Machine ──
     if (autoScan && !isDragging) {
@@ -2389,20 +2409,20 @@ if (timeoutActive && !isDragging && !autoScan) {
     const freqLock = Math.max(0, 1 - freqDist / LOCK_WINDOW);
     const contactLock = Math.max(0, 1 - contactDist / LOCK_WINDOW);
 
-// ── Update HUD Readouts ──
-let displayMHz;
+    // ── Update HUD Readouts ──
+    let displayMHz;
 
-if (contactLock > 0.5) {
-  displayMHz = '4462.3';
-} else if (freqLock > 0.5) {
-  displayMHz = '7.130';
-} else {
-  displayMHz = (21.0 + (dialValue / 1000) * 1399.405)
-    .toFixed(3)
-    .padStart(9, '0');
-}
+    if (contactLock > 0.5) {
+      displayMHz = '4462.3';
+    } else if (freqLock > 0.5) {
+      displayMHz = '7.130';
+    } else {
+      displayMHz = (21.0 + (dialValue / 1000) * 1399.405)
+        .toFixed(3)
+        .padStart(9, '0');
+    }
 
-freqReadout.textContent = `FREQ: ${displayMHz} MHz`;
+    _setText(freqReadout, `FREQ: ${displayMHz} MHz`);
 
     // ── Manual scripts: leaving a green zone pauses its script ──
     if (!autoScan) {
@@ -2418,50 +2438,50 @@ freqReadout.textContent = `FREQ: ${displayMHz} MHz`;
         (contactInZone && !manualLegs.contact.done);
 
       if (!activeScript && !manualLegs.freq.done && !manualLegs.contact.done) {
-        logDisplay.classList.remove('locked');
-        logDisplay.removeAttribute('style');
-        logDisplay.textContent =
-          '> AWAITING SIGNAL LOCK... PRESS AUTO-SCAN OR MANUALLY DRAG SLIDER TO TUNE TO BOTH SIGNALS.';
+        if (logDisplay.textContent !== IDLE_MSG) {
+          logDisplay.classList.remove('locked');
+          logDisplay.removeAttribute('style');
+          _setText(logDisplay, IDLE_MSG);
+        }
       } else if (activeScript) {
         const hasStarted =
           (freqInZone && manualLegs.freq.index >= 0) ||
           (contactInZone && manualLegs.contact.index >= 0);
 
-        if (!hasStarted) {
+        if (!hasStarted && logDisplay.textContent !== ACQ_MSG) {
           logDisplay.classList.remove('locked');
           logDisplay.removeAttribute('style');
-          logDisplay.textContent =
-            '> SIGNAL ACQUIRED // HOLD IN GREEN DIAL ZONE TO DECODE.';
+          _setText(logDisplay, ACQ_MSG);
         }
       }
     }
 
-  const fadeStartBeat = 5; // Beat 6; beat indexes start at 0
-  const fadeDuration = 2 * MANUAL_SECONDS_PER_MESSAGE;
+    const fadeStartBeat = 5; // Beat 6; beat indexes start at 0
+    const fadeDuration = 2 * MANUAL_SECONDS_PER_MESSAGE;
 
-  let frequencyFade = 1;
-  const freqFadeStart = fadeStartBeat * MANUAL_SECONDS_PER_MESSAGE;
+    let frequencyFade = 1;
+    const freqFadeStart = fadeStartBeat * MANUAL_SECONDS_PER_MESSAGE;
 
-  if (autoScan && autoPhase === 'freq-hold') {
-    frequencyFade = Math.max(0, 1 - (autoPhaseTime - freqFadeStart) / fadeDuration);
-  } else if (!autoScan && manualLegs.freq.index >= fadeStartBeat) {
-    frequencyFade = Math.max(
-      0,
-      1 - (manualLegs.freq.elapsed - freqFadeStart) / fadeDuration
-    );
-  }
+    if (autoScan && autoPhase === 'freq-hold') {
+      frequencyFade = Math.max(0, 1 - (autoPhaseTime - freqFadeStart) / fadeDuration);
+    } else if (!autoScan && manualLegs.freq.index >= fadeStartBeat) {
+      frequencyFade = Math.max(
+        0,
+        1 - (manualLegs.freq.elapsed - freqFadeStart) / fadeDuration
+      );
+    }
 
-  let signalFade = 1;
-  const contactFadeStart = fadeStartBeat * MANUAL_SECONDS_PER_MESSAGE;
+    let signalFade = 1;
+    const contactFadeStart = fadeStartBeat * MANUAL_SECONDS_PER_MESSAGE;
 
-  if (autoScan && autoPhase === 'contact-hold') {
-    signalFade = Math.max(0, 1 - (autoPhaseTime - contactFadeStart) / fadeDuration);
-  } else if (!autoScan && manualLegs.contact.index >= fadeStartBeat) {
-    signalFade = Math.max(
-      0,
-      1 - (manualLegs.contact.elapsed - contactFadeStart) / fadeDuration
-    );
-  }
+    if (autoScan && autoPhase === 'contact-hold') {
+      signalFade = Math.max(0, 1 - (autoPhaseTime - contactFadeStart) / fadeDuration);
+    } else if (!autoScan && manualLegs.contact.index >= fadeStartBeat) {
+      signalFade = Math.max(
+        0,
+        1 - (manualLegs.contact.elapsed - contactFadeStart) / fadeDuration
+      );
+    }
 
     // ── Render Canvas Layers ──
     drawBackground(freqLock, contactLock);
@@ -2469,192 +2489,225 @@ freqReadout.textContent = `FREQ: ${displayMHz} MHz`;
     drawWaveforms(freqLock, contactLock, frequencyFade, signalFade);
     drawAnalogDial();
 
-// 1. Update the Contact Grind
-updateAudio(freqLock, contactLock);
+    // 1. Update the Contact Grind (throttled to ~24Hz)
+    if (audioEnabled && audioCtx && time >= audioTargetTime) {
+      window._betaFiveAudioThrottle = time;
+      updateAudio(freqLock, contactLock);
 
-// 2. Update the Spectral Aurora
-const auroraIntensity = freqLock;
-const isDropping = false;
-updateAuroraAudio(auroraIntensity, isDropping);
+      // 2. Update the Spectral Aurora
+      const auroraIntensity = freqLock;
+      const isDropping = false;
+      updateAuroraAudio(auroraIntensity, isDropping);
+    }
 
-function updateAuroraAudio(auroraIntensity, isDropping) {
-  if (!audioEnabled || !audioCtx) return;
+    function updateAuroraAudio(auroraIntensity, isDropping) {
+      if (!audioEnabled || !audioCtx) return;
 
-  const now = audioCtx.currentTime;
-  const aurora = ensureAuroraEngine(audioCtx);
+      const now = audioCtx.currentTime;
+      const aurora = ensureAuroraEngine(audioCtx);
 
-  // 1. Irregular Arctic Wind Gusts (sum of two non-harmonic sine waves = never repeats)
-  const gustShape = 0.72 + 0.20 * Math.sin(now * 0.19) + 0.14 * Math.sin(now * 0.47);
-  const windBase = isDropping ? 0.15 : (auroraIntensity * 0.13);
-  aurora.windGain.gain.setTargetAtTime(Math.max(0, windBase * gustShape), now, 0.6);
+      // 1. Irregular Arctic Wind Gusts (sum of two non-harmonic sine waves = never repeats)
+      const gustShape = 0.72 + 0.20 * Math.sin(now * 0.19) + 0.14 * Math.sin(now * 0.47);
+      const windBase = isDropping ? 0.15 : (auroraIntensity * 0.13);
+      aurora.windGain.gain.setTargetAtTime(Math.max(0, windBase * gustShape), now, 0.6);
 
-  // 2. Spectral Aurora Curtains: Voices fade in/out independently over 15–40s cycles
-  const spectralBase = auroraIntensity * 0.027;
-  aurora.spectralOscs.forEach((node, i) => {
-    // Overlapping slow waves create drifting "curtains" of faint hum
-    const swell = 0.5 + 0.5 * Math.sin(now * (node.rate * 3.1) + i * 1.9);
-    const shimmer = 0.85 + 0.15 * Math.sin(now * (4.1 + i * 0.73));
-    const grainVol = spectralBase * Math.pow(swell, 1.8) * shimmer;
-    node.gain.gain.setTargetAtTime(Math.max(0, grainVol), now, 0.45);
-  });
+      // 2. Spectral Aurora Curtains: Voices fade in/out independently over 15–40s cycles
+      const spectralBase = auroraIntensity * 0.027;
+      aurora.spectralOscs.forEach((node, i) => {
+        // Overlapping slow waves create drifting "curtains" of faint hum
+        const swell = 0.5 + 0.5 * Math.sin(now * (node.rate * 3.1) + i * 1.9);
+        const shimmer = 0.85 + 0.15 * Math.sin(now * (4.1 + i * 0.73));
+        const grainVol = spectralBase * Math.pow(swell, 1.8) * shimmer;
+        node.gain.gain.setTargetAtTime(Math.max(0, grainVol), now, 0.45);
+      });
 
-  // 3. Master Output
-  const masterVol = isDropping ? 0.21 : (auroraIntensity * 0.16);
-  aurora.masterGain.gain.setTargetAtTime(masterVol, now, 0.35);
-}
+      // 3. Master Output
+      const masterVol = isDropping ? 0.21 : (auroraIntensity * 0.16);
+      aurora.masterGain.gain.setTargetAtTime(masterVol, now, 0.35);
+    }
 
-function ensureAuroraEngine(ctx) {
-  if (ctx._auroraEngine) return ctx._auroraEngine;
+    function ensureAuroraEngine(ctx) {
+      if (ctx._auroraEngine) return ctx._auroraEngine;
 
-  // --- 1. Open Arctic Wind & Pine Rustle (Dual-band, non-periodic gusts) ---
-  // Longer 7-second prime-length noise buffer so loop seam is unnoticeable
-  const windBufferSize = ctx.sampleRate * 7;
-  const windBuffer = ctx.createBuffer(1, windBufferSize, ctx.sampleRate);
-  const windData = windBuffer.getChannelData(0);
-  // Pink-ish noise shaping for natural outdoor air vs. harsh white hiss
-  let b0 = 0, b1 = 0, b2 = 0;
-  for (let i = 0; i < windBufferSize; i++) {
-    const white = Math.random() * 2 - 1;
-    b0 = 0.997 * b0 + white * 0.029;
-    b1 = 0.985 * b1 + white * 0.032;
-    b2 = 0.950 * b2 + white * 0.048;
-    windData[i] = (b0 + b1 + b2 + white * 0.18) * 1.6;
-  }
+      // --- 1. Open Arctic Wind & Pine Rustle (Dual-band, non-periodic gusts) ---
+      // Longer 7-second prime-length noise buffer so loop seam is unnoticeable
+      const windBufferSize = ctx.sampleRate * 7;
+      const windBuffer = ctx.createBuffer(1, windBufferSize, ctx.sampleRate);
+      const windData = windBuffer.getChannelData(0);
+      // Pink-ish noise shaping for natural outdoor air vs. harsh white hiss
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < windBufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + white * 0.029;
+        b1 = 0.985 * b1 + white * 0.032;
+        b2 = 0.950 * b2 + white * 0.048;
+        windData[i] = (b0 + b1 + b2 + white * 0.18) * 1.6;
+      }
 
-  const windSource = ctx.createBufferSource();
-  windSource.buffer = windBuffer;
-  windSource.loop = true;
+      const windSource = ctx.createBufferSource();
+      windSource.buffer = windBuffer;
+      windSource.loop = true;
 
-  // Band A: Open sub-arctic air rush (380 Hz - 750 Hz)
-  const airFilter = ctx.createBiquadFilter();
-  airFilter.type = 'bandpass';
-  airFilter.frequency.value = 460;
-  airFilter.Q.value = 0.55; // Wide Q = open space, not a narrow whistle
+      // Band A: Open sub-arctic air rush (380 Hz - 750 Hz)
+      const airFilter = ctx.createBiquadFilter();
+      airFilter.type = 'bandpass';
+      airFilter.frequency.value = 460;
+      airFilter.Q.value = 0.55; // Wide Q = open space, not a narrow whistle
 
-  // Band B: High pine-needle / frozen branch rustle (1,150 Hz - 1,850 Hz)
-  const treeFilter = ctx.createBiquadFilter();
-  treeFilter.type = 'bandpass';
-  treeFilter.frequency.value = 1350;
-  treeFilter.Q.value = 1.1;
+      // Band B: High pine-needle / frozen branch rustle (1,150 Hz - 1,850 Hz)
+      const treeFilter = ctx.createBiquadFilter();
+      treeFilter.type = 'bandpass';
+      treeFilter.frequency.value = 1350;
+      treeFilter.Q.value = 1.1;
 
-  // Irrational-ratio LFOs (0.071 Hz & 0.113 Hz) prevent repeating wind cycles
-  const gustLfo1 = ctx.createOscillator();
-  gustLfo1.type = 'sine';
-  gustLfo1.frequency.value = 0.071;
-  const gustGain1 = ctx.createGain();
-  gustGain1.gain.value = 220;
-  gustLfo1.connect(gustGain1);
-  gustGain1.connect(airFilter.frequency);
+      // Irrational-ratio LFOs (0.071 Hz & 0.113 Hz) prevent repeating wind cycles
+      const gustLfo1 = ctx.createOscillator();
+      gustLfo1.type = 'sine';
+      gustLfo1.frequency.value = 0.071;
+      const gustGain1 = ctx.createGain();
+      gustGain1.gain.value = 220;
+      gustLfo1.connect(gustGain1);
+      gustGain1.connect(airFilter.frequency);
 
-  const gustLfo2 = ctx.createOscillator();
-  gustLfo2.type = 'sine';
-  gustLfo2.frequency.value = 0.113;
-  const gustGain2 = ctx.createGain();
-  gustGain2.gain.value = 420;
-  gustLfo2.connect(gustGain2);
-  gustGain2.connect(treeFilter.frequency);
+      const gustLfo2 = ctx.createOscillator();
+      gustLfo2.type = 'sine';
+      gustLfo2.frequency.value = 0.113;
+      const gustGain2 = ctx.createGain();
+      gustGain2.gain.value = 420;
+      gustLfo2.connect(gustGain2);
+      gustGain2.connect(treeFilter.frequency);
 
-  const windGain = ctx.createGain();
-  windGain.gain.value = 0;
+      const windGain = ctx.createGain();
+      windGain.gain.value = 0;
 
-  const treeGain = ctx.createGain();
-  treeGain.gain.value = 0.85; // Prominent high-frequency shimmer
+      const treeGain = ctx.createGain();
+      treeGain.gain.value = 0.85; // Prominent high-frequency shimmer
 
-  windSource.connect(airFilter);
-  windSource.connect(treeFilter);
-  airFilter.connect(windGain);
-  treeFilter.connect(treeGain);
-  treeGain.connect(windGain);
+      windSource.connect(airFilter);
+      windSource.connect(treeFilter);
+      airFilter.connect(windGain);
+      treeFilter.connect(treeGain);
+      treeGain.connect(windGain);
 
-  // --- 2. Ghostly Spectral Aurora (Faint wandering hum + organic flutter) ---
-  // A3, E4, B4, F#5, C#6 — hollow open-fifth/ninth harmonics
-  const baseFreqs = [220.0, 329.63, 493.88, 739.99, 1108.73];
-  const driftRates = [0.043, 0.067, 0.089, 0.117, 0.149]; // Mutually prime LFO rates
+      // --- 2. Ghostly Spectral Aurora (Faint wandering hum + organic flutter) ---
+      // A3, E4, B4, F#5, C#6 — hollow open-fifth/ninth harmonics
+      const baseFreqs = [220.0, 329.63, 493.88, 739.99, 1108.73];
+      const driftRates = [0.043, 0.067, 0.089, 0.117, 0.149]; // Mutually prime LFO rates
 
-  const spectralOscs = baseFreqs.map((freq, i) => {
-    const osc = ctx.createOscillator();
-    osc.type = i < 2 ? 'triangle' : 'sine'; // Warm hollow hum low, pure glass high
-    osc.frequency.value = freq;
-    osc.detune.value = (Math.random() - 0.5) * 16;
+      const spectralOscs = baseFreqs.map((freq, i) => {
+        const osc = ctx.createOscillator();
+        osc.type = i < 2 ? 'triangle' : 'sine'; // Warm hollow hum low, pure glass high
+        osc.frequency.value = freq;
+        osc.detune.value = (Math.random() - 0.5) * 16;
 
-    // Gentle low-pass on triangle voices so they stay soft and distant
-    const voiceFilter = ctx.createBiquadFilter();
-    voiceFilter.type = 'lowpass';
-    voiceFilter.frequency.value = 950;
+        // Gentle low-pass on triangle voices so they stay soft and distant
+        const voiceFilter = ctx.createBiquadFilter();
+        voiceFilter.type = 'lowpass';
+        voiceFilter.frequency.value = 950;
 
-    // Slow, non-repeating pitch wander (+/- 18 cents) like shifting geomagnetic curtains
-    const pitchLfo = ctx.createOscillator();
-    pitchLfo.type = 'sine';
-    pitchLfo.frequency.value = driftRates[i];
-    const pitchLfoGain = ctx.createGain();
-    pitchLfoGain.gain.value = 18;
-    pitchLfo.connect(pitchLfoGain);
-    pitchLfoGain.connect(osc.detune);
+        // Slow, non-repeating pitch wander (+/- 18 cents) like shifting geomagnetic curtains
+        const pitchLfo = ctx.createOscillator();
+        pitchLfo.type = 'sine';
+        pitchLfo.frequency.value = driftRates[i];
+        const pitchLfoGain = ctx.createGain();
+        pitchLfoGain.gain.value = 18;
+        pitchLfo.connect(pitchLfoGain);
+        pitchLfoGain.connect(osc.detune);
 
-    // Rapid, faint shimmer/flutter (3.5 - 5.2 Hz) modulated slowly
-    const flutterLfo = ctx.createOscillator();
-    flutterLfo.type = 'sine';
-    flutterLfo.frequency.value = 3.6 + i * 0.41;
-    const flutterDepth = ctx.createGain();
-    flutterDepth.gain.value = 0.004;
-    flutterLfo.connect(flutterDepth);
+        // Rapid, faint shimmer/flutter (3.5 - 5.2 Hz) modulated slowly
+        const flutterLfo = ctx.createOscillator();
+        flutterLfo.type = 'sine';
+        flutterLfo.frequency.value = 3.6 + i * 0.41;
+        const flutterDepth = ctx.createGain();
+        flutterDepth.gain.value = 0.004;
+        flutterLfo.connect(flutterDepth);
 
-    const gain = ctx.createGain();
-    gain.gain.value = 0;
-    flutterDepth.connect(gain.gain);
+        const gain = ctx.createGain();
+        gain.gain.value = 0;
+        flutterDepth.connect(gain.gain);
 
-    osc.connect(voiceFilter);
-    voiceFilter.connect(gain);
+        osc.connect(voiceFilter);
+        voiceFilter.connect(gain);
 
-    return { osc, gain, pitchLfo, flutterLfo, rate: driftRates[i] };
-  });
+        return { osc, gain, pitchLfo, flutterLfo, rate: driftRates[i] };
+      });
 
-  // --- 3. Master Output (Routed to ctx.destination) ---
-  const masterGain = ctx.createGain();
-  masterGain.gain.value = 0;
+      // --- 3. Master Output (Routed to ctx.destination) ---
+      const masterGain = ctx.createGain();
+      masterGain.gain.value = 0;
 
-  windGain.connect(masterGain);
-  spectralOscs.forEach(n => n.gain.connect(masterGain));
-  masterGain.connect(ctx.destination);
+      windGain.connect(masterGain);
+      spectralOscs.forEach(n => n.gain.connect(masterGain));
+      masterGain.connect(ctx.destination);
 
-  windSource.start();
-  gustLfo1.start();
-  gustLfo2.start();
-  spectralOscs.forEach(n => {
-    n.osc.start();
-    n.pitchLfo.start();
-    n.flutterLfo.start();
-  });
+      windSource.start();
+      gustLfo1.start();
+      gustLfo2.start();
+      spectralOscs.forEach(n => {
+        n.osc.start();
+        n.pitchLfo.start();
+        n.flutterLfo.start();
+      });
 
-  ctx._auroraEngine = {
-    masterGain,
-    windGain,
-    airFilter,
-    spectralOscs
-  };
+      ctx._auroraEngine = {
+        masterGain,
+        windGain,
+        airFilter,
+        spectralOscs
+      };
 
-  return ctx._auroraEngine;
-}
+      return ctx._auroraEngine;
+    }
 
     // ── SB-301 Faceplate: needles, amber glow, spinning main knob ──
+    // Every write below is change-gated: an unchanged value means no SVG
+    // repaint, and no re-rasterising of the faceplate's shadow filter.
     try {
       const sbLock = Math.max(freqLock, contactLock);
-      if (sbFaceplate) sbFaceplate.style.setProperty('--sb-glow', sbLock.toFixed(3));
-      if (sbNeedleDecibels) sbNeedleDecibels.setAttribute('transform',
-        `rotate(${(-50 + sbLock * 100).toFixed(1)} 109 142)`);
-      if (sbNeedleUpper) sbNeedleUpper.setAttribute('transform',
-        `rotate(${(-36 + sbLock * 72).toFixed(1)} 500 104)`);
-      if (sbNeedleLower) sbNeedleLower.setAttribute('transform',
-        `rotate(${(-46 + (dialValue / 1000) * 92).toFixed(1)} 500 178)`);
+
+      const sbGlowQ = Math.round(sbLock * 40) / 40;
+      if (sbGlowQ !== lastSbGlow) {
+        lastSbGlow = sbGlowQ;
+        if (sbFaceplate) sbFaceplate.style.setProperty('--sb-glow', sbGlowQ.toFixed(3));
+      }
+
+      if (sbNeedleDecibels) {
+        const t = (-50 + sbLock * 100).toFixed(1);
+        if (sbNeedleDecibels._t !== t) {
+          sbNeedleDecibels._t = t;
+          sbNeedleDecibels.setAttribute('transform', `rotate(${t} 109 142)`);
+        }
+      }
+      if (sbNeedleUpper) {
+        const t = (-36 + sbLock * 72).toFixed(1);
+        if (sbNeedleUpper._t !== t) {
+          sbNeedleUpper._t = t;
+          sbNeedleUpper.setAttribute('transform', `rotate(${t} 500 104)`);
+        }
+      }
+      if (sbNeedleLower) {
+        const t = (-46 + (dialValue / 1000) * 92).toFixed(1);
+        if (sbNeedleLower._t !== t) {
+          sbNeedleLower._t = t;
+          sbNeedleLower.setAttribute('transform', `rotate(${t} 500 178)`);
+        }
+      }
+
       const sbDelta = dialValue - sbPrevDial;
       sbPrevDial = dialValue;
       sbKnobVel = sbKnobVel * SB_KNOB_FRICTION + sbDelta * SB_KNOB_GAIN;
       sbKnobRot += sbKnobVel;
-      if (sbKnobSpin) sbKnobSpin.setAttribute('transform', `rotate(${sbKnobRot.toFixed(1)})`);
+      if (sbKnobSpin) {
+        const t = sbKnobRot.toFixed(1);
+        if (sbKnobSpin._t !== t) {
+          sbKnobSpin._t = t;
+          sbKnobSpin.setAttribute('transform', `rotate(${t})`);
+        }
+      }
     } catch (e) { console.warn('SB-301 faceplate:', e); }
 
     requestAnimationFrame(animate);
-}
+  }
 
   // ╔═══════════════════════════════════════════════════════════╗
   // ║  EVENT LISTENERS ─────────────────────────────────────── ║
