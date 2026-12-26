@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-26T14:43:11Z",
+  "timestamp": "2026-12-26T14:53:07Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,45 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "HB9CXZ",
+        "grid": "JN46",
+        "band": null,
+        "freq": 18.101595,
+        "db": -17,
+        "dxcc": "Switzerland",
+        "dxcc_code": "HB",
+        "timestamp": 1798296676000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "IK2SAR",
+        "grid": "JN55",
+        "band": null,
+        "freq": 18.101801,
+        "db": -18,
+        "dxcc": "Italy",
+        "dxcc_code": "I",
+        "timestamp": 1798296615000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "IZ8CLM",
+        "grid": "JN70",
+        "band": null,
+        "freq": 18.102492,
+        "db": -19,
+        "dxcc": "Italy",
+        "dxcc_code": "I",
+        "timestamp": 1798296151000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "ON4IQ",
