@@ -2383,7 +2383,7 @@ function updateAudio(freqLock, contactLock) {
     if (now - lastRender < 15.5) { requestAnimationFrame(animate); return; }
     lastRender = now;
 
-    const dt = Math.min(0.15, (now - lastFrame) / 1000);
+    const dt = Math.min(0.05, (now - lastFrame) / 1000);
     lastFrame = now;
 
     time += dt;
