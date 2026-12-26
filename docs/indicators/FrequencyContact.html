@@ -2377,7 +2377,7 @@ function updateAudio(freqLock, contactLock) {
 
     logDisplay.classList.remove('locked');
     logDisplay.removeAttribute('style');
-    logDisplay.textContent = '> AWAITING CARRIER LOCK... SWEEP TUNER OR ENABLE AUTOSCAN.';
+    logDisplay.textContent = '> AWAITING SIGNAL LOCK... DRAG SLIDER OR PRESS AUTOSCAN/SIG1/SIG2.';
   }
 
     function updateAuroraAudio(auroraIntensity, isDropping) {
@@ -2548,7 +2548,7 @@ function updateAudio(freqLock, contactLock) {
   // style recalculation even when the string is identical.
   function _setText(el, s) { if (el && el.textContent !== s) el.textContent = s; }
 
-  const IDLE_MSG = '> AWAITING SIGNAL LOCK... PRESS AUTOSCAN OR MANUALLY DRAG SLIDER TO TUNE TO SIGNALS.';
+  const IDLE_MSG = '> AWAITING SIGNAL LOCK... DRAG SLIDER OR PRESS AUTOSCAN/SIG1/SIG2.';
   const ACQ_MSG  = '> SIGNAL ACQUIRED // HOLD IN GREEN DIAL ZONE TO DECODE.';
 
   let lastRender = 0;
