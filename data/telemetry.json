@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-26T13:23:02Z",
+  "timestamp": "2026-12-26T13:33:02Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,97 +54,6 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
-      },
-      {
-        "call": "KJ5RQG",
-        "grid": "EL29",
-        "band": null,
-        "freq": 10.137656,
-        "db": 0,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798288275000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "KB5AVY",
-        "grid": "EM40",
-        "band": null,
-        "freq": 10.137697,
-        "db": -11,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798288260000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "K5JBT",
-        "grid": "EL29",
-        "band": null,
-        "freq": 10.137731,
-        "db": -11,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798288260000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "N6GN5",
-        "grid": "DN70",
-        "band": null,
-        "freq": 10.137697,
-        "db": -19,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798288245000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "GM0UDL",
-        "grid": "IO77",
-        "band": null,
-        "freq": 10.137702,
-        "db": -18,
-        "dxcc": "Scotland",
-        "dxcc_code": "GM",
-        "timestamp": 1798288245000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "N4LR",
-        "grid": "EM50",
-        "band": null,
-        "freq": 10.137701,
-        "db": -5,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798288245000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "KQ4ORY",
-        "grid": "EL98",
-        "band": null,
-        "freq": 10.137699,
-        "db": -15,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798288245000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
       }
     ]
   }
