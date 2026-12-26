@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-26T15:03:04Z",
+  "timestamp": "2026-12-26T15:13:03Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,71 @@
         "lore": true
       },
       {
+        "call": "EA5RU",
+        "grid": "IM99",
+        "band": null,
+        "freq": 18.101947,
+        "db": -15,
+        "dxcc": "Spain",
+        "dxcc_code": "EA",
+        "timestamp": 1798297586000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "IK5AMB",
+        "grid": "JN53",
+        "band": null,
+        "freq": 18.101996,
+        "db": -16,
+        "dxcc": "Italy",
+        "dxcc_code": "I",
+        "timestamp": 1798297531000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "ON4ATW",
+        "grid": "JO20",
+        "band": null,
+        "freq": 18.101858,
+        "db": -11,
+        "dxcc": "Belgium",
+        "dxcc_code": "ON",
+        "timestamp": 1798297426000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "CT7AUT",
+        "grid": "IM67",
+        "band": null,
+        "freq": 18.101429,
+        "db": -14,
+        "dxcc": "Portugal",
+        "dxcc_code": "CT",
+        "timestamp": 1798297322000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "ON4IQ",
+        "grid": "JO20",
+        "band": null,
+        "freq": 18.102588,
+        "db": -7,
+        "dxcc": "Belgium",
+        "dxcc_code": "ON",
+        "timestamp": 1798297286000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "IK1MNJ",
         "grid": "JN35",
         "band": null,
@@ -103,19 +168,6 @@
         "dxcc": "Italy",
         "dxcc_code": "I",
         "timestamp": 1798296151000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "ON4IQ",
-        "grid": "JO20",
-        "band": null,
-        "freq": 18.102547,
-        "db": -1,
-        "dxcc": "Belgium",
-        "dxcc_code": "ON",
-        "timestamp": 1798296000000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
