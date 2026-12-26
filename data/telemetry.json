@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-26T15:33:05Z",
+  "timestamp": "2026-12-26T15:44:28Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,45 @@
         "lore": true
       },
       {
+        "call": "G3VMW",
+        "grid": "IO93",
+        "band": null,
+        "freq": 18.101736,
+        "db": -13,
+        "dxcc": "England",
+        "dxcc_code": "G",
+        "timestamp": 1798299616000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "IS0KNG",
+        "grid": "JM49",
+        "band": null,
+        "freq": 18.101595,
+        "db": -18,
+        "dxcc": "Sardinia",
+        "dxcc_code": "IS",
+        "timestamp": 1798299541000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "F4IEX",
+        "grid": "IN94",
+        "band": null,
+        "freq": 18.101459,
+        "db": -16,
+        "dxcc": "France",
+        "dxcc_code": "F",
+        "timestamp": 1798299061000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "IK1MNJ",
         "grid": "JN35",
         "band": null,
@@ -77,19 +116,6 @@
         "dxcc": "Hungary",
         "dxcc_code": "HA",
         "timestamp": 1798298433000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "G3VMW",
-        "grid": "IO93",
-        "band": null,
-        "freq": 18.101737,
-        "db": -14,
-        "dxcc": "England",
-        "dxcc_code": "G",
-        "timestamp": 1798298265000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
@@ -194,32 +220,6 @@
         "dxcc": "Switzerland",
         "dxcc_code": "HB",
         "timestamp": 1798296676000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "IZ8CLM",
-        "grid": "JN70",
-        "band": null,
-        "freq": 18.102492,
-        "db": -19,
-        "dxcc": "Italy",
-        "dxcc_code": "I",
-        "timestamp": 1798296151000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "HB9SDO",
-        "grid": "JN37",
-        "band": null,
-        "freq": 7.075046,
-        "db": -3,
-        "dxcc": "Switzerland",
-        "dxcc_code": "HB",
-        "timestamp": 1798295622000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
