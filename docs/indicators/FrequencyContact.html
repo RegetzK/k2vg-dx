@@ -2792,6 +2792,27 @@ function updateAudio(freqLock, contactLock) {
   });
 
   // ╔═══════════════════════════════════════════════════════════╗
+  // ║  CANVAS WARM-UP (one-shot, invisible) ────────────────── ║
+  // ╚═══════════════════════════════════════════════════════════╝
+  // First use of a canvas font size or path type pays a compile cost
+  // in Safari. Drawing the Contact branches once at startup moves that
+  // cost off the first prime pulse.
+
+  (function warmCanvas() {
+    try {
+      const wc = document.createElement('canvas');
+      wc.width = 360; wc.height = 240;
+      const w = wc.getContext('2d');
+      w.font = 'bold 22px Courier New'; w.fillText('2 3 5 7 9', 10, 40);
+      w.font = 'bold 14px Courier New'; w.fillText('VEGA', 10, 70);
+      w.font = '13px Courier New'; w.fillText('VEGA PRIME SEQUENCE DETECTED', 10, 100);
+      w.beginPath(); w.arc(40, 140, 22, 0, Math.PI * 2); w.stroke();
+      w.beginPath(); w.moveTo(0, 200); w.quadraticCurveTo(40, 160, 80, 200); w.stroke();
+      w.beginPath(); w.arc(20, 20, 60, 0, Math.PI * 2); w.stroke();
+    } catch (e) {}
+  })();
+
+  // ╔═══════════════════════════════════════════════════════════╗
   // ║  START ANIMATION LOOP ────────────────────────────────── ║
   // ╚═══════════════════════════════════════════════════════════╝
 
