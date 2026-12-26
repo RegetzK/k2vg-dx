@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-26T15:13:03Z",
+  "timestamp": "2026-12-26T15:23:24Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,71 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "IK1MNJ",
+        "grid": "JN35",
+        "band": null,
+        "freq": 18.101795,
+        "db": -15,
+        "dxcc": "Italy",
+        "dxcc_code": "I",
+        "timestamp": 1798298492000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "HA1RB",
+        "grid": "JN86",
+        "band": null,
+        "freq": 18.101274,
+        "db": -12,
+        "dxcc": "Hungary",
+        "dxcc_code": "HA",
+        "timestamp": 1798298433000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "G3VMW",
+        "grid": "IO93",
+        "band": null,
+        "freq": 18.101737,
+        "db": -14,
+        "dxcc": "England",
+        "dxcc_code": "G",
+        "timestamp": 1798298265000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "IK2TDM",
+        "grid": "JN45",
+        "band": null,
+        "freq": 18.101672,
+        "db": -15,
+        "dxcc": "Italy",
+        "dxcc_code": "I",
+        "timestamp": 1798298175000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "IK2SAR",
+        "grid": "JN55",
+        "band": null,
+        "freq": 18.102148,
+        "db": -16,
+        "dxcc": "Italy",
+        "dxcc_code": "I",
+        "timestamp": 1798298041000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "EA5RU",
@@ -121,19 +186,6 @@
         "lore": false
       },
       {
-        "call": "IK1MNJ",
-        "grid": "JN35",
-        "band": null,
-        "freq": 18.102514,
-        "db": -7,
-        "dxcc": "Italy",
-        "dxcc_code": "I",
-        "timestamp": 1798297096000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "HB9CXZ",
         "grid": "JN46",
         "band": null,
@@ -142,19 +194,6 @@
         "dxcc": "Switzerland",
         "dxcc_code": "HB",
         "timestamp": 1798296676000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "IK2SAR",
-        "grid": "JN55",
-        "band": null,
-        "freq": 18.101801,
-        "db": -18,
-        "dxcc": "Italy",
-        "dxcc_code": "I",
-        "timestamp": 1798296615000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
