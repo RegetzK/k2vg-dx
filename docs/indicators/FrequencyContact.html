@@ -721,51 +721,65 @@
   <text class="sb-lbl-sm" x="375" y="315" text-anchor="start">AM</text>
 
   <!-- ══ CENTER BEZEL ══ -->
-  <path d="M 398 24 H 602 A 16 16 0 0 1 618 40 V 226 L 592 270 H 408 L 382 226 V 40 A 16 16 0 0 1 398 24 Z"
-        fill="#191c1e" stroke="#000" stroke-width="2"/>
+  <!-- outer frame: slightly lighter black, rounded top, subtle taper (narrower at top) -->
+  <path d="M 410 22 H 590 Q 604 22 608 36 L 620 226 Q 621 236 613 243 L 594 268 H 406 L 387 243 Q 379 236 380 226 L 392 36 Q 396 22 410 22 Z"
+        fill="#24292c" stroke="#000" stroke-width="2"/>
 
-  <!-- upper window: bandspread 0..5 -->
-  <rect x="404" y="44" width="192" height="60" rx="5" fill="#070a0a" stroke="#000" stroke-width="1.5"/>
+  <!-- upper window: bandspread 0..5 (arched recess) -->
+  <path d="M 416 104 L 416 60 Q 416 52 424 50 Q 500 36 576 50 Q 584 52 584 60 L 584 104 Z"
+        fill="#05070a" stroke="#000" stroke-width="1.5"/>
   <g class="sb-glow">
-    <rect x="404" y="44" width="192" height="60" rx="5" fill="url(#sbLampL)"/>
-    <rect x="404" y="44" width="192" height="60" rx="5" fill="url(#sbLampR)"/>
+    <path d="M 416 104 L 416 60 Q 416 52 424 50 Q 500 36 576 50 Q 584 52 584 60 L 584 104 Z" fill="url(#sbLampL)"/>
+    <path d="M 416 104 L 416 60 Q 416 52 424 50 Q 500 36 576 50 Q 584 52 584 60 L 584 104 Z" fill="url(#sbLampR)"/>
   </g>
-  <path d="M 410 78 H 590" stroke="#f0e3c8" stroke-width="1.4" opacity="0.8"/>
+  <path d="M 416 80 H 584" stroke="#f0e3c8" stroke-width="1.4" opacity="0.8"/>
   <g stroke="#f0e3c8" stroke-width="1.2" opacity="0.8">
-    <path d="M 416 68 V 88 M 450 70 V 88 M 484 68 V 88 M 518 70 V 88 M 552 68 V 88 M 586 70 V 88"/>
+    <path d="M 416 72 V 90 M 449.6 74 V 90 M 483.2 72 V 90 M 516.8 74 V 90 M 550.4 72 V 90 M 584 74 V 90"/>
   </g>
   <g class="sb-win" text-anchor="middle">
-    <text x="416" y="63">0</text><text x="450" y="63">1</text>
-    <text x="484" y="63">2</text><text x="518" y="63">3</text>
-    <text x="552" y="63">4</text><text x="586" y="63">5</text>
+    <text x="416" y="64">0</text><text x="449.6" y="64">1</text>
+    <text x="483.2" y="64">2</text><text x="516.8" y="64">3</text>
+    <text x="550.4" y="64">4</text><text x="584" y="64">5</text>
   </g>
   <g id="sbNeedleUpper">
     <path d="M 500 104 L 498.6 70 L 500 62 L 501.4 70 Z" fill="#fbf8ee"/>
   </g>
 
-  <!-- lower window: kHz -->
-  <rect x="404" y="114" width="192" height="64" rx="5" fill="#070a0a" stroke="#000" stroke-width="1.5"/>
+  <!-- lower window: kHz (arc-shaped recess) -->
+  <path d="M 414 128 Q 500 114 586 128 Q 592 130 591 138 L 586 168 Q 584 176 576 176 L 424 176 Q 416 176 414 168 L 409 138 Q 408 130 414 128 Z"
+        fill="#05070a" stroke="#000" stroke-width="1.5"/>
   <g class="sb-glow">
-    <rect x="404" y="114" width="192" height="64" rx="5" fill="url(#sbLampL)"/>
-    <rect x="404" y="114" width="192" height="64" rx="5" fill="url(#sbLampR)"/>
+    <path d="M 414 128 Q 500 114 586 128 Q 592 130 591 138 L 586 168 Q 584 176 576 176 L 424 176 Q 416 176 414 168 L 409 138 Q 408 130 414 128 Z" fill="url(#sbLampL)"/>
+    <path d="M 414 128 Q 500 114 586 128 Q 592 130 591 138 L 586 168 Q 584 176 576 176 L 424 176 Q 416 176 414 168 L 409 138 Q 408 130 414 128 Z" fill="url(#sbLampR)"/>
   </g>
-  <path d="M 449.2 154.3 A 56 56 0 0 1 550.8 154.3" fill="none" stroke="#f0e3c8" stroke-width="1.4" opacity="0.8"/>
+  <path d="M 456 158 A 52 52 0 0 1 544 158" fill="none" stroke="#f0e3c8" stroke-width="1.4" opacity="0.8"/>
   <g class="sb-win" text-anchor="middle">
-    <text x="468" y="151">25</text>
-    <text x="500" y="136">20</text>
-    <text x="532" y="151">10</text>
+    <text x="468" y="152">25</text>
+    <text x="500" y="132">20</text>
+    <text x="532" y="152">10</text>
   </g>
   <g id="sbNeedleLower">
     <path d="M 500 178 L 498.6 138 L 500 130 L 501.4 138 Z" fill="#fbf8ee"/>
   </g>
 
-  <!-- SB-301 plate -->
-  <rect x="458" y="186" width="84" height="26" rx="2" fill="#eef2f0"/>
-  <text class="sb-plate" x="500" y="205" text-anchor="middle">SB-301</text>
+  <!-- fine-tuning knob, upper right, spun metal -->
+  <g transform="translate(596 96)">
+    <circle r="10" fill="url(#sbSpun)" stroke="#0a0d0f" stroke-width="1.5"/>
+    <use href="#sbBrush" transform="scale(0.25)" opacity="0.6"/>
+    <circle r="4.2" fill="#dfe7e3" opacity="0.55"/>
+    <path d="M 0 -8 L 2.2 -3 L -2.2 -3 Z" fill="#0b0e10"/>
+  </g>
 
-  <!-- HEATHKIT badge -->
-  <path d="M 402 218 H 598 L 586 254 H 414 Z" fill="url(#sbBadge)" stroke="#6d7a75" stroke-width="1"/>
-  <text class="sb-badge" x="500" y="244" text-anchor="middle">HEATHKIT</text>
+  <!-- SB-301 plate (tighter) -->
+  <rect x="463" y="186" width="74" height="24" rx="2" fill="#eef2f0"/>
+  <text class="sb-plate" x="500" y="204" text-anchor="middle">SB-301</text>
+
+  <!-- HEATHKIT badge — serif, wide-tracked, engraved; sits clear of the big knob -->
+  <path d="M 404 212 H 596 L 582 246 H 418 Z" fill="url(#sbBadge)" stroke="#6d7a75" stroke-width="1"/>
+  <text x="500.8" y="234.8" text-anchor="middle"
+        style="font-family:Georgia,'Times New Roman',serif;font-size:15px;letter-spacing:7px;fill:#ffffff;opacity:0.45">HEATHKIT</text>
+  <text x="500" y="234" text-anchor="middle"
+        style="font-family:Georgia,'Times New Roman',serif;font-size:15px;letter-spacing:7px;fill:#1b2320">HEATHKIT</text>
 
   <!-- ══ BIG TUNING KNOB ══ -->
   <g transform="translate(500 318)">
@@ -835,7 +849,7 @@
     <div class="tuner-labels">
       <span>[VHF/UHF]</span>
       <span id="freq-readout">FREQ: 21.000 MHz</span>
-      <span>1-950+GHz]</span>
+      <span>[1-950+GHz]</span>
     </div>
     <input type="range" id="freqSlider" min="0" max="1000" value="120">
     <div id="tuner-hint">◄ DRAG / SLIDE TO TUNE ►</div>
@@ -1699,7 +1713,8 @@ function drawRadioTelescope(contactLock, t, contactElapsed) {
     const noiseAmp = Math.max(3, (1 - maxLock) * 35);
 
     ctx.beginPath();
-    ctx.strokeStyle = contactLock > 0.5 ? '#4da6ff' : freqLock > 0.5 ? '#00ff41' : '#ff9933';
+    ctx.strokeStyle = contactLock > 0.5 ? 'rgba(77, 166, 255, 0.5)'
+                     : freqLock > 0.5 ? '#00ff41' : '#ff9933';
     ctx.lineWidth = 2.5;
 
     for (let x = 0; x < width; x += 5) {
@@ -1708,10 +1723,10 @@ function drawRadioTelescope(contactLock, t, contactElapsed) {
       if (freqLock > 0.1) {
         y += Math.sin(x * 0.025 - time * 4) * (40 * freqLock * frequencyFade);
       }
-      if (contactLock > 0.1) {
-        const env = Math.exp(-((x - width * 0.5) ** 2) / 12000);
 
-        y += Math.sin(x * 0.2 - time * 20) * (80 * contactLock * signalFade * env);
+      if (contactLock > 0.1) {
+        // Constant amplitude across the band — no centre-weighted envelope
+        y += Math.sin(x * 0.2 - time * 20) * (80 * signalFade);
       }
 
       if (x === 0) ctx.moveTo(x, y);
