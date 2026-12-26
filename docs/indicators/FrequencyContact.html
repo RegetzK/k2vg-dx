@@ -1463,10 +1463,8 @@ function drawRadioTelescope(contactLock, t, contactElapsed) {
     ctx.lineTo(targetX, targetY);
     ctx.strokeStyle = blue(alpha * 0.45);
     ctx.lineWidth = 2;
-    ctx.setLineDash([3, 8]);
-    ctx.lineDashOffset = -t * 20;
-    ctx.stroke();
     ctx.setLineDash([]);
+    ctx.stroke();
 
     // Small bright markers move from Vega toward the feed horn.
     for (let i = 0; i < 3; i++) {
@@ -2383,7 +2381,7 @@ function updateAudio(freqLock, contactLock) {
     if (now - lastRender < 15.5) { requestAnimationFrame(animate); return; }
     lastRender = now;
 
-    const dt = Math.min(0.05, (now - lastFrame) / 1000);
+    const dt = Math.min(0.15, (now - lastFrame) / 1000);
     lastFrame = now;
 
     time += dt;
