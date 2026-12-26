@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-26T18:14:27Z",
+  "timestamp": "2026-12-26T18:24:27Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -90,19 +90,6 @@
         "dxcc": "France",
         "dxcc_code": "F",
         "timestamp": 1798305857000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "ZS4JAN",
-        "grid": "KG30",
-        "band": null,
-        "freq": 18.101813,
-        "db": -19,
-        "dxcc": "South Africa",
-        "dxcc_code": "ZS",
-        "timestamp": 1798305646000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
