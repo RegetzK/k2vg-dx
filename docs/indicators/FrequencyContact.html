@@ -47,7 +47,6 @@
     );
     pointer-events: none;
     z-index: 999;
-    animation: drift 10s linear infinite;
   }
 
   @keyframes drift { from { transform: translateY(0); } to { transform: translateY(4px); } }
@@ -58,7 +57,7 @@
     align-items: center;
     padding: 0 16px;
     background: linear-gradient(180deg, var(--lcars-eggplant) 0%, rgba(102,68,102,0.2) 100%);
-    border-bottom: 2px solid var(--lcars-anakiwa);
+    border-bottom: 1px solid rgba(153, 204, 255, 0.45);
     z-index: 100;
   }
 
@@ -191,7 +190,6 @@
     border-radius: 7px;
     outline: none;
     cursor: ew-resize;
-    box-shadow: 0 0 8px rgba(255, 204, 102, 0.45);
   }
 
   input[type="range"]::-webkit-slider-thumb {
@@ -202,7 +200,7 @@
     border-radius: 50%;
     background: linear-gradient(180deg, var(--freq-gold) 0%, var(--lcars-carrot) 100%);
     border: 2px solid #fff;
-    box-shadow: 0 0 12px var(--lcars-carrot);
+    box-shadow: none;
     cursor: pointer;
   }
 
@@ -216,18 +214,12 @@
     cursor: pointer;
   }
 
-  @keyframes hintBlink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.25; }
-  }
-
   #tuner-hint {
     margin-top: 6px;
     text-align: center;
     font-size: 10px;
     letter-spacing: 2px;
     color: var(--lcars-tanoi);
-    animation: hintBlink 1.6s ease-in-out infinite;
   }
 
   .btn-group {
@@ -311,7 +303,6 @@
     font-size: 15px;
     font-weight: 900;
     color: var(--freq-gold);
-    text-shadow: 0 0 12px rgba(255, 204, 102, 0.6);
     letter-spacing: 3px;
     text-align: center;
     max-width: 90vw;
@@ -329,7 +320,6 @@
     letter-spacing: 2px;
     cursor: pointer;
     transition: all 0.3s;
-    box-shadow: 0 0 30px rgba(77, 166, 255, 0.6);
   }
 
   #return-btn:hover {
@@ -446,11 +436,24 @@
     border-bottom: 1px solid #0d1513;
   }
 
+  #sb301-faceplate::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(100%, 620px);
+    aspect-ratio: 1000 / 420;
+    border-radius: 24px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.7);
+    pointer-events: none;
+  }
+
   #sb301-faceplate svg {
     display: block;
+    position: relative;
     width: min(100%, 620px);
     height: auto;
-    filter: drop-shadow(0 10px 20px rgba(0,0,0,0.7));
   }
 
   #sb301-faceplate text {
@@ -830,9 +833,9 @@
 <div id="control-panel">
   <div class="tuner-group">
     <div class="tuner-labels">
-      <span>[LW/MW/HF/VHF/UHF]</span>
+      <span>[HF/VHF/UHF]</span>
       <span id="freq-readout">FREQ: 21.000 MHz</span>
-      <span>1-950+GHz L/S/C/X/K/Q+]</span>
+      <span>1-950+GHz X/K/Q+]</span>
     </div>
     <input type="range" id="freqSlider" min="0" max="1000" value="120">
     <div id="tuner-hint">◄ DRAG / SLIDE TO TUNE ►</div>
@@ -1699,7 +1702,7 @@ function drawRadioTelescope(contactLock, t, contactElapsed) {
     ctx.strokeStyle = contactLock > 0.5 ? '#4da6ff' : freqLock > 0.5 ? '#00ff41' : '#ff9933';
     ctx.lineWidth = 2.5;
 
-    for (let x = 0; x < width; x += 3) {
+    for (let x = 0; x < width; x += 5) {
       let y = midY + (Math.random() - 0.5) * noiseAmp;
 
       if (freqLock > 0.1) {
