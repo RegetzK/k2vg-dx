@@ -543,7 +543,7 @@
 
 <div id="top-bar">
   <span class="lcars-pill">BETA FIVE</span>
-  <span id="system-id">SPATIAL-TEMPORAL ANOMALY INTERCEPT CONSOLE</span>
+  <span id="system-id">SPATIAL-TEMPORAL ANOMALY INTERCEPTS</span>
   <span id="timer">T-MINUS: 45</span>
 </div>
 
@@ -842,7 +842,7 @@
 </svg>
 </div>
 
-<div id="log-display">&gt; AWAITING SIGNAL LOCK... SWEEP TUNER OR ENABLE AUTO-SCAN.</div>
+<div id="log-display">&gt; AWAITING SIGNAL LOCK... DRAG SLIDER OR PRESS AUTOSCAN/SIG 1/SIG 2.</div>
 
 <div id="control-panel">
   <div class="tuner-group">
@@ -855,10 +855,10 @@
     <div id="tuner-hint">◄ DRAG / SLIDE TO TUNE ►</div>
   </div>
   <div class="btn-group">
-    <button id="audioBtn">AUDIO: OFF</button>
-    <button id="autoScanBtn">AUTO-SCAN</button>
-    <button id="contactJohnBtn">SIGNAL 1</button>
-    <button id="decodePrimeBtn">SIGNAL 2 </button>
+    <button id="audioBtn">AUDIO:OFF</button>
+    <button id="autoScanBtn">AUTOSCAN</button>
+    <button id="contactJohnBtn">SIG. 1</button>
+    <button id="decodePrimeBtn">SIG. 2 </button>
   </div>
 </div>
 
@@ -2141,9 +2141,9 @@ function updateAudio(freqLock, contactLock) {
     autoPhaseTime = 0;
     autoMsgIndex = -1;
 
-    if (phase === 'freq-sweep')          setGreenLog('> AUTO-SCAN: SWEEPING SUB-70MM TO 160M+ BANDS...');
+    if (phase === 'freq-sweep')          setGreenLog('> AUTOSCAN: SWEEPING SUB-70MM TO 160M+ BANDS...');
     else if (phase === 'freq-wobble')    setGreenLog('> TEMPORAL-AURORAL X46 SOLAR STORM SIGNAL DETECTED // ACQUIRING SIGNAL LOCK...');
-    else if (phase === 'contact-sweep')  setGreenLog('> AUTO-SCAN: SWEEPING 1–50+ GHz AND SUBSPACE BANDS...');
+    else if (phase === 'contact-sweep')  setGreenLog('> AUTOSCAN: SWEEPING 1–50+ GHz AND SUBSPACE BANDS...');
     else if (phase === 'contact-wobble') setGreenLog('> ACQUIRING SIGNAL LOCK TO CONFIRM SIGNAL...');
   }
 
@@ -2193,7 +2193,7 @@ function updateAudio(freqLock, contactLock) {
     runMode = 'auto';
     autoScanBtn.classList.add('active');
     timeoutActive = false;
-    timerDisplay.textContent = 'AUTO-SCAN ACTIVE';
+    timerDisplay.textContent = 'AUTOSCAN ACTIVE';
 
     // Guarantee a full sweep up to the first target
     if (dialValue >= FREQ_TARGET) dialValue = 0;
@@ -2377,7 +2377,7 @@ function updateAudio(freqLock, contactLock) {
 
     logDisplay.classList.remove('locked');
     logDisplay.removeAttribute('style');
-    logDisplay.textContent = '> AWAITING CARRIER LOCK... SWEEP TUNER OR ENABLE AUTO-SCAN.';
+    logDisplay.textContent = '> AWAITING CARRIER LOCK... SWEEP TUNER OR ENABLE AUTOSCAN.';
   }
 
     function updateAuroraAudio(auroraIntensity, isDropping) {
@@ -2548,7 +2548,7 @@ function updateAudio(freqLock, contactLock) {
   // style recalculation even when the string is identical.
   function _setText(el, s) { if (el && el.textContent !== s) el.textContent = s; }
 
-  const IDLE_MSG = '> AWAITING SIGNAL LOCK... PRESS AUTO-SCAN OR MANUALLY DRAG SLIDER TO TUNE TO BOTH SIGNALS.';
+  const IDLE_MSG = '> AWAITING SIGNAL LOCK... PRESS AUTOSCAN OR MANUALLY DRAG SLIDER TO TUNE TO SIGNALS.';
   const ACQ_MSG  = '> SIGNAL ACQUIRED // HOLD IN GREEN DIAL ZONE TO DECODE.';
 
   let lastRender = 0;
