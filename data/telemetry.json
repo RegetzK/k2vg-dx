@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-26T16:24:27Z",
+  "timestamp": "2026-12-26T16:34:27Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -103,19 +103,6 @@
         "dxcc": "Sardinia",
         "dxcc_code": "IS",
         "timestamp": 1798299541000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "F4IEX",
-        "grid": "IN94",
-        "band": null,
-        "freq": 18.101459,
-        "db": -16,
-        "dxcc": "France",
-        "dxcc_code": "F",
-        "timestamp": 1798299061000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
