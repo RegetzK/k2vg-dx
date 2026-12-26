@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-26T15:54:28Z",
+  "timestamp": "2026-12-26T16:04:27Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -194,32 +194,6 @@
         "dxcc": "Belgium",
         "dxcc_code": "ON",
         "timestamp": 1798297426000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "CT7AUT",
-        "grid": "IM67",
-        "band": null,
-        "freq": 18.101429,
-        "db": -14,
-        "dxcc": "Portugal",
-        "dxcc_code": "CT",
-        "timestamp": 1798297322000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "ON4IQ",
-        "grid": "JO20",
-        "band": null,
-        "freq": 18.102588,
-        "db": -7,
-        "dxcc": "Belgium",
-        "dxcc_code": "ON",
-        "timestamp": 1798297286000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
