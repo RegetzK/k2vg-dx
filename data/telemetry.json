@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-27T11:33:05Z",
+  "timestamp": "2026-12-27T11:43:09Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -69,19 +69,6 @@
         "lore": false
       },
       {
-        "call": "HC1MD/2",
-        "grid": "EI97",
-        "band": null,
-        "freq": 7.075784,
-        "db": -20,
-        "dxcc": "Ecuador",
-        "dxcc_code": "HC",
-        "timestamp": 1798368131000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "W0ARR",
         "grid": "EN21",
         "band": null,
@@ -108,11 +95,11 @@
         "lore": false
       },
       {
-        "call": "KPH",
-        "grid": "CM87",
+        "call": "K5EM",
+        "grid": "CN87",
         "band": null,
-        "freq": 7.075698,
-        "db": -12,
+        "freq": 7.075697,
+        "db": -17,
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1798368705000,
@@ -121,11 +108,11 @@
         "lore": false
       },
       {
-        "call": "K5EM",
-        "grid": "CN87",
+        "call": "KPH",
+        "grid": "CM87",
         "band": null,
-        "freq": 7.075697,
-        "db": -17,
+        "freq": 7.075698,
+        "db": -12,
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1798368705000,
@@ -303,6 +290,19 @@
         "lore": false
       },
       {
+        "call": "AC0G/B1B",
+        "grid": "EM38",
+        "band": null,
+        "freq": 7.075698,
+        "db": -12,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1798368645000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "N4LR",
         "grid": "EM50",
         "band": null,
@@ -412,19 +412,6 @@
         "band": null,
         "freq": 7.075697,
         "db": -2,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798368645000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "AC0G/B1B",
-        "grid": "EM38",
-        "band": null,
-        "freq": 7.075698,
-        "db": -12,
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1798368645000,
