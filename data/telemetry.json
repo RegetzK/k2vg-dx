@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-27T13:23:06Z",
+  "timestamp": "2026-12-27T13:33:07Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,32 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "YU1JW",
+        "grid": "JN93",
+        "band": null,
+        "freq": 14.075303,
+        "db": -17,
+        "dxcc": "Serbia",
+        "dxcc_code": "YU",
+        "timestamp": 1798378256000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "IK3ORD",
+        "grid": "JN55",
+        "band": null,
+        "freq": 14.075892,
+        "db": -18,
+        "dxcc": "Italy",
+        "dxcc_code": "I",
+        "timestamp": 1798377991000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "CT7BRV",
