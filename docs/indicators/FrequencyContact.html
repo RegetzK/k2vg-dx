@@ -890,8 +890,8 @@
 
 <!-- FREQUENCY PAYOFF OVERLAY (AMBER) -->
 <div id="freq-overlay">
-  <h1>AURORAL-TEMPORAL TIMELINE CONTAMINATION CORRECTED</h1>
-  <p>FIREFIGHTER FRANK SULLIVAN: SURVIVES BUXTON WAREHOUSE FIRE</p>
+  <h1>TIMELINE CONTAMINATION CORRECTED: NIGHTINGGALE KILLER SHOT DEAD  </h1>
+  <p>FIREFIGHTER FRANK SULLIVAN: SURVIVES BUXTON SEEDS WAREHOUSE FIRE</p>
   <p id="bridge-line">TWO ERAS. TWO FATHERS. ONE SKY.</p>
   <button id="freq-return-btn">[RETURN TO BETA FIVE COMM-STATION]</button>
   <div id="freq-overlay-timer">NAV IN: <span id="freq-overlay-countdown">10</span>s</div>
@@ -920,9 +920,9 @@
     "OCTOBER 1969 / 1999 // X-CLASS SOLAR STORM // FATHER & SON ON SAME RADIO TALKING 30 YEARS APART.",
     "FRANK SULLIVAN [1969]: CQ..CQ.., W2QYE HERE, WHO DO I GOT?",
     "JOHN SULLIVAN [1999]: NAME'S JOHN.\n > FRANK SULLIVAN [1969]: YOU LICENSED TO BROADCAST, BUDDY?",
-    "JOHN SULLIVAN [1999]: DAD, IT'S ME, JOHNNY.\n > FRANK SULLIVAN [1969]: LITTLE CHIEF?",
+    "JOHN SULLIVAN [1999]: DAD, IT'S ME, JOHNNY.\n > FRANK SULLIVAN [1969]: LITTLE CHIEF, IS THAT REALLY YOU?!",
     "FRANK SULLIVAN [1969]: TURN ON THE TV, SON // THE AMAZIN' METS TAKE THE SERIES!",
-    "JOHN SULLIVAN [1999]: BUT LISTEN DAD. SOMETHING HAPPENS AT THE WAREHOUSE.",
+    "JOHN SULLIVAN [1999]: DAD, LISTEN... SOMETHING BAD HAPPENS AT THE WAREHOUSE.",
     "JOHN SULLIVAN [1999]: DON'T TAKE THE WAREHOUSE WAY HOME. NOT TONIGHT. NOT EVER... {SIGNAL FADES}",
   ];
 
@@ -2566,6 +2566,456 @@ function updateAudio(freqLock, contactLock) {
       return ctx._auroraEngine;
     }
 
+// ╔═══════════════════════════════════════════════════════════╗
+// ║  FREQUENCY LEG SCENE — home run → warehouse fire          ║
+// ╚═══════════════════════════════════════════════════════════╝
+// Scene starts at 23 s. Fire starts 9.5 s into the scene.
+// The scene runs to 39 s, leaving several seconds for the fire
+// before the final fade.
+
+const FREQ_SCENE_START  = 23;
+const FREQ_SCENE_TOTAL  = 39;
+const FREQ_SCENE_HR     = 2.5;
+const FREQ_SCENE_HOUSE  = 6.0;
+const FREQ_SCENE_FIRE   = 9.5;
+const FREQ_SCENE_KNOCK  = 12.0;
+const FREQ_SCENE_AMBER  = '255, 153, 51';
+const FREQ_SCENE_GOLD   = '255, 204, 102';
+const FREQ_SCENE_BRIGHT = 2.0;
+
+let freqCrackDone = false;
+let fireCrackleTimer = null;
+
+// Bat crack — one-shot noise burst
+function playBatCrack() {
+  if (!audioEnabled || !audioCtx) return;
+
+  try {
+    const len = Math.floor(audioCtx.sampleRate * 0.09);
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const d = buf.getChannelData(0);
+
+    for (let i = 0; i < len; i++) {
+      const k = 1 - i / len;
+      d[i] = (Math.random() * 2 - 1) * k * k;
+    }
+
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+
+    const bp = audioCtx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 2200;
+    bp.Q.value = 1.1;
+
+    const g = audioCtx.createGain();
+    const t0 = audioCtx.currentTime;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.085);
+
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(audioCtx.destination);
+    src.start(t0);
+    src.stop(t0 + 0.1);
+  } catch (e) {}
+}
+
+// One short filtered noise burst for the fire-crackle loop
+function playFireCrackleBurst() {
+  if (!audioEnabled || !audioCtx) return;
+
+  try {
+    const len = Math.floor(audioCtx.sampleRate * 0.045);
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const d = buf.getChannelData(0);
+
+    for (let i = 0; i < len; i++) {
+      const k = 1 - i / len;
+      d[i] = (Math.random() * 2 - 1) * k;
+    }
+
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+
+    const bp = audioCtx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 1200 + Math.random() * 1800;
+    bp.Q.value = 0.8;
+
+    const g = audioCtx.createGain();
+    const t0 = audioCtx.currentTime;
+    const peak = 0.025 + Math.random() * 0.035;
+
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.045);
+
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(audioCtx.destination);
+    src.start(t0);
+    src.stop(t0 + 0.05);
+  } catch (e) {}
+}
+
+function startFireCrackle() {
+  if (fireCrackleTimer || !audioEnabled || !audioCtx) return;
+
+  // Irregular, quiet crackles; stopFireCrackle clears the interval.
+  fireCrackleTimer = setInterval(() => {
+    if (!audioEnabled || !audioCtx) {
+      stopFireCrackle();
+      return;
+    }
+
+    playFireCrackleBurst();
+
+    // Occasionally add a second, softer crackle.
+    if (Math.random() < 0.28) {
+      setTimeout(playFireCrackleBurst, 50 + Math.random() * 90);
+    }
+  }, 150 + Math.random() * 170);
+}
+
+function stopFireCrackle() {
+  if (fireCrackleTimer) {
+    clearInterval(fireCrackleTimer);
+    fireCrackleTimer = null;
+  }
+}
+
+function drawFrequencyScene(rawT) {
+  if (!width || !height) return;
+
+  const s = rawT - FREQ_SCENE_START;
+  const len = FREQ_SCENE_TOTAL - FREQ_SCENE_START;
+
+  if (s < FREQ_SCENE_HR) freqCrackDone = false;
+
+  // Keep audio limited to the fire section of the scene.
+  if (s >= FREQ_SCENE_FIRE && s < FREQ_SCENE_FIRE + 4) {
+    startFireCrackle();
+  } else {
+    stopFireCrackle();
+  }
+
+  if (s < 0 || s > len) {
+    stopFireCrackle();
+    return;
+  }
+
+  let life = 1;
+  if (s < 1.5) {
+    life = s / 1.5;
+  } else if (s > len - 1.5) {
+    life = Math.max(0, (len - s) / 1.5);
+  }
+  if (life <= 0.01) return;
+
+  const B = FREQ_SCENE_BRIGHT;
+
+  // Fade the diamond away as the warehouse rises, minimizing overlap.
+  const diamondA = Math.max(
+    0,
+    1 - Math.max(0, s - FREQ_SCENE_HOUSE) / 1.5
+  );
+  const houseA = Math.min(
+    1,
+    Math.max(0, (s - FREQ_SCENE_HOUSE) / 3.5)
+  );
+  const knock = Math.max(
+    0,
+    Math.min(1, (s - FREQ_SCENE_KNOCK) / 3)
+  );
+
+  const cx = width * 0.5;
+  const cy = height * 0.5;
+  const R = Math.min(width, height) * 0.19;
+  const a = R * 0.62;
+  const Rout = a * 2.4 * 1.25; // larger outfield
+
+  const homeX = cx;
+  const homeY = cy + a;
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // ── DIAMOND ──
+  if (diamondA > 0.01) {
+    const al = diamondA * life * 0.30 * B;
+
+    ctx.strokeStyle = `rgba(${FREQ_SCENE_AMBER}, ${al.toFixed(3)})`;
+    ctx.lineWidth = 1.6;
+
+    // Infield
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + a);
+    ctx.lineTo(cx + a, cy);
+    ctx.lineTo(cx, cy - a);
+    ctx.lineTo(cx - a, cy);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Foul lines to the fence
+    ctx.beginPath();
+    ctx.moveTo(homeX, homeY);
+    ctx.lineTo(
+      homeX + Rout * 0.7071,
+      homeY - Rout * 0.7071
+    );
+    ctx.moveTo(homeX, homeY);
+    ctx.lineTo(
+      homeX - Rout * 0.7071,
+      homeY - Rout * 0.7071
+    );
+    ctx.stroke();
+
+    // Rounded outfield fence
+    ctx.beginPath();
+    ctx.arc(homeX, homeY, Rout, -Math.PI * 0.75, -Math.PI * 0.25);
+    ctx.stroke();
+
+    // Bases
+    ctx.fillStyle = `rgba(${FREQ_SCENE_GOLD}, ${Math.min(1, al * 1.5).toFixed(3)})`;
+    [[cx + a, cy], [cx, cy - a], [cx - a, cy]].forEach(p => {
+      ctx.beginPath();
+      ctx.moveTo(p[0], p[1] - 5.5);
+      ctx.lineTo(p[0] + 5.5, p[1]);
+      ctx.lineTo(p[0], p[1] + 5.5);
+      ctx.lineTo(p[0] - 5.5, p[1]);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Home plate
+    ctx.beginPath();
+    ctx.moveTo(homeX - 8, homeY - 7);
+    ctx.lineTo(homeX + 8, homeY - 7);
+    ctx.lineTo(homeX + 8, homeY + 1);
+    ctx.lineTo(homeX, homeY + 9);
+    ctx.lineTo(homeX - 8, homeY + 1);
+    ctx.closePath();
+    ctx.fill();
+
+    // Home run, up the middle
+    if (s > FREQ_SCENE_HR) {
+      const p = Math.min(1, (s - FREQ_SCENE_HR) / 1.7);
+
+      if (p < 1) {
+        const dist = Rout * 1.45;
+        const bx = homeX + a * 0.16 * p;
+        const by = homeY - dist * Math.pow(p, 0.82);
+
+        ctx.strokeStyle = `rgba(${FREQ_SCENE_GOLD}, ${(al * 0.85).toFixed(3)})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(homeX, homeY);
+        ctx.quadraticCurveTo(
+          homeX - a * 0.08,
+          homeY - dist * 0.5,
+          bx,
+          by
+        );
+        ctx.stroke();
+
+        ctx.fillStyle = `rgba(255, 236, 200, ${Math.min(1, al * 2.2).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(bx, by, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    if (s > FREQ_SCENE_HR && !freqCrackDone) {
+      freqCrackDone = true;
+      playBatCrack();
+    }
+  }
+
+  // ── WAREHOUSE ──
+  if (houseA > 0.01) {
+    const al = houseA * life * 0.30 * B;
+    const bw = a * 2.9;
+    const bh = a * 2.7;
+    const bx0 = cx - bw / 2;
+    const by0 = cy + a;
+    const by1 = by0 - bh;
+
+    // Building outline
+    ctx.strokeStyle = `rgba(${FREQ_SCENE_AMBER}, ${al.toFixed(3)})`;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.rect(bx0, by1, bw, bh);
+    ctx.stroke();
+
+    // Parapet lip
+    ctx.beginPath();
+    ctx.moveTo(bx0 - 5, by1);
+    ctx.lineTo(bx0 - 5, by1 - 5);
+    ctx.lineTo(bx0 + bw + 5, by1 - 5);
+    ctx.lineTo(bx0 + bw + 5, by1);
+    ctx.stroke();
+
+    // Brickwork
+    const courseH = Math.max(5, bh / 12);
+    const brickW = Math.max(11, bw / 8);
+
+    ctx.strokeStyle = `rgba(${FREQ_SCENE_AMBER}, ${(al * 0.55).toFixed(3)})`;
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+
+    let brickRow = 0;
+    for (let y = by1 + courseH; y < by0; y += courseH) {
+      ctx.moveTo(bx0, y);
+      ctx.lineTo(bx0 + bw, y);
+
+      const off = (brickRow % 2) ? brickW / 2 : 0;
+      for (let x = bx0 + off; x < bx0 + bw; x += brickW) {
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y + courseH);
+      }
+      brickRow++;
+    }
+    ctx.stroke();
+
+    // Sign band and three-story window layout
+    const cols = 4;
+    const rows = 3;
+    const signBandH = bh * 0.18;
+    const windowTop = by1 + signBandH;
+    const windowAreaH = bh - signBandH;
+    const cellW = bw / cols;
+    const cellH = windowAreaH / rows;
+    const winW = cellW * 0.46;
+    const winH = cellH * 0.72;
+    const archH = winW * 0.35;
+
+    // BUXTON SEEDS sign
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = `rgba(${FREQ_SCENE_GOLD}, ${al.toFixed(3)})`;
+    ctx.font = `bold ${Math.max(10, signBandH * 0.42)}px Georgia, serif`;
+    ctx.fillText('BUXTON SEEDS', cx, by1 + signBandH * 0.40);
+
+    // SINCE 1889, with rules above and below
+    const sinceY = by1 + signBandH * 0.76;
+    ctx.font = `${Math.max(7, signBandH * 0.22)}px Georgia, serif`;
+    ctx.fillText('SINCE 1889', cx, sinceY);
+
+    const ruleW = cellW * 1.25;
+    ctx.strokeStyle = `rgba(${FREQ_SCENE_GOLD}, ${al.toFixed(3)})`;
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(cx - ruleW / 2, sinceY - signBandH * 0.15);
+    ctx.lineTo(cx + ruleW / 2, sinceY - signBandH * 0.15);
+    ctx.moveTo(cx - ruleW / 2, sinceY + signBandH * 0.15);
+    ctx.lineTo(cx + ruleW / 2, sinceY + signBandH * 0.15);
+    ctx.stroke();
+
+    // Rounded-top windows with 4×4 pane divisions
+    ctx.strokeStyle = `rgba(${FREQ_SCENE_GOLD}, ${(al * 0.85).toFixed(3)})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const wx = bx0 + cellW * (c + 0.5) - winW / 2;
+        const wy = windowTop + cellH * (r + 0.5) - winH / 2;
+
+        // Window outline with rounded top
+        ctx.moveTo(wx, wy + winH);
+        ctx.lineTo(wx, wy + archH);
+        ctx.quadraticCurveTo(wx, wy, wx + winW / 2, wy);
+        ctx.quadraticCurveTo(wx + winW, wy, wx + winW, wy + archH);
+        ctx.lineTo(wx + winW, wy + winH);
+        ctx.closePath();
+
+        // Three vertical dividers; start below the arch
+        for (let i = 1; i < 4; i++) {
+          const x = wx + winW * i / 4;
+          ctx.moveTo(x, wy + archH);
+          ctx.lineTo(x, wy + winH);
+        }
+
+        // Three horizontal dividers
+        for (let i = 1; i < 4; i++) {
+          const y = wy + archH + (winH - archH) * i / 4;
+          ctx.moveTo(wx, y);
+          ctx.lineTo(wx + winW, y);
+        }
+      }
+    }
+    ctx.stroke();
+
+    // Smoke lifts and thins as the fire is knocked down
+    if (s > FREQ_SCENE_FIRE) {
+      const smokeA = (1 - knock) * life * 0.16 * B;
+
+      if (smokeA > 0.01) {
+        ctx.fillStyle = `rgba(180, 150, 120, ${smokeA.toFixed(3)})`;
+        const lift = knock * bh * 0.9;
+
+        for (let k = 0; k < 5; k++) {
+          const sx =
+            bx0 + bw * (0.18 + k * 0.16) + Math.sin(s * 0.9 + k) * 6;
+          const sy = by1 - 8 - lift * (0.4 + k * 0.13);
+
+          ctx.beginPath();
+          ctx.ellipse(sx, sy, 9 + k * 2, 12 + k * 2.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // Flames in selected windows
+    const flame =
+      Math.max(0, Math.min(1, (s - FREQ_SCENE_FIRE) / 1.5)) * (1 - knock);
+    const burning = [[0, 1], [1, 2], [1, 1], [2, 2], [2, 0], [2, 1]];
+
+    if (flame > 0.01) {
+      ctx.fillStyle = `rgba(255, 140, 40, ${Math.min(0.6, flame * life * 0.34 * B).toFixed(3)})`;
+
+      for (let k = 0; k < burning.length; k++) {
+        const r = burning[k][0];
+        const c = burning[k][1];
+        const fcx = bx0 + cellW * (c + 0.5);
+        const fy = windowTop + cellH * (r + 1) - 2;
+        const flick = 0.78 + 0.22 * Math.sin(s * 7.3 + k * 2.1);
+        const fh = cellH * 0.85 * flame * flick;
+        const fw = winW * 0.52;
+
+        ctx.beginPath();
+        ctx.moveTo(fcx - fw, fy);
+        ctx.quadraticCurveTo(fcx - fw * 0.75, fy - fh * 0.55, fcx, fy - fh);
+        ctx.quadraticCurveTo(fcx + fw * 0.75, fy - fh * 0.55, fcx + fw, fy);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    // Embers left behind
+    if (s > FREQ_SCENE_KNOCK && knock < 1) {
+      ctx.fillStyle = `rgba(255, 170, 80, ${(0.28 * (1 - knock) * life * B).toFixed(3)})`;
+
+      for (let k = 0; k < burning.length; k++) {
+        const r = burning[k][0];
+        const c = burning[k][1];
+        const fcx = bx0 + cellW * (c + 0.5);
+        const fy = windowTop + cellH * (r + 1) - 2;
+        const flick = 0.6 + 0.4 * Math.sin(s * 3 + k * 1.7);
+
+        ctx.beginPath();
+        ctx.arc(fcx, fy, 1.8 + flick, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  ctx.restore();
+}
+
 
   // ╔═══════════════════════════════════════════════════════════╗
   // ║  MAIN ANIMATION LOOP ─────────────────────────────────── ║
@@ -2718,7 +3168,15 @@ function updateAudio(freqLock, contactLock) {
 
     drawBackground(drawFreqLock, drawContactLock);
     drawContactRings(contactPayoffUp ? contactRingsHold : drawContactLock);
+
     drawWaveforms(drawFreqLock, drawContactLock, frequencyFade, signalFade);
+
+    // Frequency leg ghost scene — runs in both the auto hold and a manual leg
+    let freqSceneT = -1;
+    if (autoScan && autoPhase === 'freq-hold') freqSceneT = autoPhaseTime;
+    else if (!autoScan && manualLegs.freq.index >= 0) freqSceneT = manualLegs.freq.elapsed;
+    if (!payoffUp && freqSceneT >= 0) drawFrequencyScene(freqSceneT);
+
     drawAnalogDial();
 
     // 1. Update the Contact Grind (throttled to ~24Hz)
