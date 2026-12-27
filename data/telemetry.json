@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-27T18:03:03Z",
+  "timestamp": "2026-12-27T18:13:02Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,58 +54,6 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
-      },
-      {
-        "call": "MW3FLI",
-        "grid": "IO83",
-        "band": null,
-        "freq": 18.101881,
-        "db": -17,
-        "dxcc": "Wales",
-        "dxcc_code": "GW",
-        "timestamp": 1798391446000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "EA3O",
-        "grid": "JN11",
-        "band": null,
-        "freq": 18.1022,
-        "db": -16,
-        "dxcc": "Spain",
-        "dxcc_code": "EA",
-        "timestamp": 1798391371000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "OT7K",
-        "grid": "JO21",
-        "band": null,
-        "freq": 18.101282,
-        "db": -18,
-        "dxcc": "Belgium",
-        "dxcc_code": "ON",
-        "timestamp": 1798391371000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "ON4MDW",
-        "grid": "JO10",
-        "band": null,
-        "freq": 18.101496,
-        "db": -17,
-        "dxcc": "Belgium",
-        "dxcc_code": "ON",
-        "timestamp": 1798391101000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
       }
     ]
   }
