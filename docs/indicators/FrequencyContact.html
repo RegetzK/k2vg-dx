@@ -653,6 +653,8 @@
   <!-- chassis (wrinkle paint) + border drawn on top -->
   <rect x="8" y="8" width="984" height="404" rx="30" fill="url(#sbPanel)" filter="url(#sbWrinkle)"/>
   <rect x="8" y="8" width="984" height="404" rx="30" fill="none" stroke="#a9b6b2" stroke-width="3"/>
+  <use href="#sbScrew" x="27" y="26"/>
+  <use href="#sbScrew" x="973" y="26"/>
 
   <!-- ══ DECIBELS METER (outer-left, top) ══ -->
   <g>
@@ -722,7 +724,7 @@
 
   <!-- ══ CENTER BEZEL ══ -->
   <!-- outer frame: slightly lighter black, rounded top, subtle taper (narrower at top) -->
-  <path d="M 410 22 H 590 Q 604 22 608 36 L 620 226 Q 621 236 613 243 L 594 268 H 406 L 387 243 Q 379 236 380 226 L 392 36 Q 396 22 410 22 Z"
+  <path d="M 404 29 Q 500 13 596 29 Q 606 31 609 40 L 620 226 Q 621 236 613 243 L 594 268 H 406 L 387 243 Q 379 236 380 226 L 391 40 Q 394 31 404 29 Z"
         fill="#24292c" stroke="#000" stroke-width="2"/>
 
   <!-- upper window: bandspread 0..5 (arched recess) -->
@@ -770,9 +772,12 @@
     <path d="M 0 -8 L 2.2 -3 L -2.2 -3 Z" fill="#0b0e10"/>
   </g>
 
-  <!-- SB-301 plate (tighter) -->
-  <rect x="463" y="186" width="74" height="24" rx="2" fill="#eef2f0"/>
-  <text class="sb-plate" x="500" y="204" text-anchor="middle">SB-301</text>
+  <!-- SB-301 plate — normal weight serif to match HEATHKIT's engraved look -->
+  <rect x="461" y="180" width="78" height="26" rx="2" fill="#eef2f0"/>
+  <text x="500.6" y="198.6" text-anchor="middle"
+        style="font-family:Georgia,'Times New Roman',serif;font-size:15px;font-weight:normal;letter-spacing:2px;fill:#ffffff;opacity:0.45">SB-301</text>
+  <text x="500" y="198" text-anchor="middle"
+        style="font-family:Georgia,'Times New Roman',serif;font-size:15px;font-weight:normal;letter-spacing:2px;fill:#1b2320">SB-301</text>
 
   <!-- HEATHKIT badge — serif, wide-tracked, engraved; sits clear of the big knob -->
   <path d="M 404 212 H 596 L 582 246 H 418 Z" fill="url(#sbBadge)" stroke="#6d7a75" stroke-width="1"/>
@@ -807,7 +812,7 @@
   <path d="M 649.7 108.8 A 62 62 0 0 1 766.3 108.8" fill="none" stroke="#e2ece7" stroke-width="6" stroke-dasharray="1.6 12" opacity="0.5"/>
   <use href="#sbKnobSmall" x="708" y="130"/>
   <path d="M 708 90 L 715 112 L 701 112 Z" fill="#0b0e10" transform="rotate(-18 708 130)"/>
-  <text class="sb-lbl" x="708" y="56" text-anchor="middle">A.F. GAIN</text>
+  <text class="sb-lbl" x="708" y="24" text-anchor="middle">A.F. GAIN</text>
 
   <!-- ══ PRESELECTOR (outer-right, mid) ══ -->
   <text class="sb-lbl" x="882" y="138" text-anchor="middle">PRESELECTOR</text>
@@ -842,7 +847,7 @@
 </svg>
 </div>
 
-<div id="log-display">&gt; AWAITING SIGNAL LOCK... DRAG SLIDER OR PRESS AUTOSCAN/SIG1/SIG2.</div>
+<div id="log-display">&gt; TURN ON AUDIO, DRAG SLIDER OR PRESS AUTOSCAN / SIG1 / SIG2 BUTTONS BELOW.</div>
 
 <div id="control-panel">
   <div class="tuner-group">
@@ -905,12 +910,12 @@
   const PRIMES = [2, 3, 5, 7, 11, 13];
 
   const PUBLIC_MESSAGES = [
-    "OCTOBER 1969/1999 // X46 SOLAR STORM // AURORAL BAND OPEN // [SAME RADIO/30 YEARS WIDE].",
+    "OCTOBER 1969 / 1999 // X-CLASS SOLAR STORM // FATHER & SON ON SAME RADIO TALKING 30 YEARS APART.",
     "FRANK SULLIVAN [1969]: CQ..CQ.., W2QYE HERE, WHO DO I GOT?",
     "JOHN SULLIVAN [1999]: NAME'S JOHN.\n > FRANK SULLIVAN [1969]: YOU LICENSED TO BROADCAST, BUDDY?",
     "JOHN SULLIVAN [1999]: DAD, IT'S ME, JOHNNY.\n > FRANK SULLIVAN [1969]: LITTLE CHIEF?",
-    "FRANK SULLIVAN [1969]: TURN ON THE TV // THE AMAZIN' METS TAKE THE SERIES!",
-    "JOHN SULLIVAN [1999]: BUT LISTEN. SOMETHING HAPPENS AT THE WAREHOUSE.",
+    "FRANK SULLIVAN [1969]: TURN ON THE TV, SON // THE AMAZIN' METS TAKE THE SERIES!",
+    "JOHN SULLIVAN [1999]: BUT LISTEN DAD. SOMETHING HAPPENS AT THE WAREHOUSE.",
     "JOHN SULLIVAN [1999]: DON'T TAKE THE WAREHOUSE WAY HOME. NOT TONIGHT. NOT EVER... {SIGNAL FADES}",
   ];
 
@@ -926,14 +931,14 @@
   ];
 
   // ── Auto-Scan phase timing ──
-  const AUTO_ADVANCE_SPEED = 55;        // dial units per second (original sweep speed)
-  const AUTO_WOBBLE_SECONDS = 5;        // wobble dwell before locking (original timing)
-  const AUTO_WOBBLE_AMP = 30;           // wobble amplitude (original — pending Commander ruling on 25/38/50)
-  const AUTO_MSG_INTERVAL = 5;          // seconds per message swap (5s window)
-  const AUTO_FREQ_HOLD_SECONDS = AUTO_MSG_INTERVAL * PUBLIC_MESSAGES.length;           // ≈ 21 s
-  const AUTO_CONTACT_HOLD_SECONDS = AUTO_MSG_INTERVAL * CONTACT_PUBLIC_MESSAGES.length; // ≈ 21 s
-  const AUTO_FREQ_OVERLAY_SECONDS = 10;   // amber payoff (doubled), RETURN hidden, then continue
-  const AUTO_CONTACT_OVERLAY_SECONDS = 10; // blue payoff, then endgame
+  const AUTO_ADVANCE_SPEED = 45;        // dial units per second (original sweep speed)
+  const AUTO_WOBBLE_SECONDS = 4;        // wobble dwell before locking (original timing)
+  const AUTO_WOBBLE_AMP = 12; 
+  const AUTO_MSG_INTERVAL = 6;          // seconds per message swap (5s window)
+  const AUTO_FREQ_HOLD_SECONDS = AUTO_MSG_INTERVAL * PUBLIC_MESSAGES.length;           // ≈ 22 s
+  const AUTO_CONTACT_HOLD_SECONDS = AUTO_MSG_INTERVAL * CONTACT_PUBLIC_MESSAGES.length; // ≈ 22 s
+  const AUTO_FREQ_OVERLAY_SECONDS = 11;   // amber payoff (doubled), RETURN hidden, then continue
+  const AUTO_CONTACT_OVERLAY_SECONDS = 11; // blue payoff, then endgame
 
   // ╔═══════════════════════════════════════════════════════════╗
   // ║  DOM ELEMENTS ────────────────────────────────────────── ║
@@ -988,6 +993,7 @@
   let dragStartX = 0, dragStartDial = 0;
   let timeoutRemaining = TIMEOUT_SECONDS;
   let timeoutActive = true;
+  let contactAmpSmooth = 0;
 
   let sequenceComplete = false;
   let frequencySequenceComplete = false;
@@ -1410,10 +1416,16 @@ function drawContactRings(contactLock) {
     contactElapsed = manualLegs.contact.elapsed;
   }
 
-  // Switch back to spinning rings when beat "9" approaches pulse 7
-  // groupStarts[4] = 21, pulse 7 = 21 + 7 = 28, switch at 27
-  const cyclePos = contactElapsed % 35;
-  const showTelescope = cyclePos < 27;
+  // Switch to spinning rings when beat "9" approaches pulse 7 (elapsed 27).
+  // Never wrap back — elapsed can run past 35 before the payoff opens, and a
+  // modulo there flips the telescope back on mid-handover. Once elapsed >= 27
+  // the rings hold for the rest of the leg and through the payoff.
+  const legFinished =
+    payoffOverlay.classList.contains('visible') ||
+    manualLegs.contact.done ||
+    autoPhase === 'contact-overlay';
+
+  const showTelescope = !legFinished && contactElapsed < 27;
 
   if (showTelescope) {
     drawRadioTelescope(contactLock, time, contactElapsed);
@@ -1713,7 +1725,7 @@ function drawRadioTelescope(contactLock, t, contactElapsed) {
     const noiseAmp = Math.max(3, (1 - maxLock) * 35);
 
     ctx.beginPath();
-    ctx.strokeStyle = contactLock > 0.5 ? 'rgba(77, 166, 255, 0.5)'
+    ctx.strokeStyle = contactLock > 0.5 ? 'rgba(77, 166, 255, 0.375)'
                      : freqLock > 0.5 ? '#00ff41' : '#ff9933';
     ctx.lineWidth = 2.5;
 
@@ -1725,8 +1737,9 @@ function drawRadioTelescope(contactLock, t, contactElapsed) {
       }
 
       if (contactLock > 0.1) {
-        // Constant amplitude across the band — no centre-weighted envelope
-        y += Math.sin(x * 0.2 - time * 20) * (80 * signalFade);
+        // 25% lower amplitude, and ramped in with lock instead of snapping on
+        const rampIn = Math.min(1, contactLock * 1.15);
+        y += Math.sin(x * 0.2 - time * 20) * (60 * rampIn * signalFade);
       }
 
       if (x === 0) ctx.moveTo(x, y);
@@ -1787,7 +1800,7 @@ function drawRadioTelescope(contactLock, t, contactElapsed) {
     }
   }
 
-  function drawAnalogDial() {
+function drawAnalogDial() {
     const dialY = height - 50;
     ctx.fillStyle = 'rgba(10, 14, 22, 0.9)';
     ctx.fillRect(0, dialY - 10, width, 60);
@@ -1801,8 +1814,15 @@ function drawRadioTelescope(contactLock, t, contactElapsed) {
       const x = center + (tickVal * 10 - dialValue) * 5;
       if (x < 0 || x > width) continue;
 
-      const isTarget = Math.abs(tickVal * 10 - FREQ_TARGET) < 15 ||
-                       Math.abs(tickVal * 10 - CONTACT_TARGET) < 15;
+      // Snap targets to nearest 10Hz tick boundary
+      const freqTick = Math.round(FREQ_TARGET / 10);
+      const contactTick = Math.round(CONTACT_TARGET / 10);
+      const currentTick = tickVal;
+      
+      // Target check - matches exactly 5 ticks centered on snapped target
+      const isTarget = Math.abs(currentTick - freqTick) <= 2 || 
+                       Math.abs(currentTick - contactTick) <= 2;
+      
       ctx.strokeStyle = isTarget ? '#00ff41' : 'rgba(255, 153, 51, 0.5)';
       ctx.lineWidth = tickVal % 5 === 0 ? 2 : 1;
       ctx.beginPath();
@@ -2377,7 +2397,7 @@ function updateAudio(freqLock, contactLock) {
 
     logDisplay.classList.remove('locked');
     logDisplay.removeAttribute('style');
-    logDisplay.textContent = '> AWAITING SIGNAL LOCK... DRAG SLIDER OR PRESS AUTOSCAN/SIG1/SIG2.';
+    logDisplay.textContent = '> TURN ON AUDIO, DRAG SLIDER OR PRESS AUTOSCAN / SIG1 / SIG2 BUTTONS BELOW.';
   }
 
     function updateAuroraAudio(auroraIntensity, isDropping) {
@@ -2548,7 +2568,7 @@ function updateAudio(freqLock, contactLock) {
   // style recalculation even when the string is identical.
   function _setText(el, s) { if (el && el.textContent !== s) el.textContent = s; }
 
-  const IDLE_MSG = '> AWAITING SIGNAL LOCK... DRAG SLIDER OR PRESS AUTOSCAN/SIG1/SIG2.';
+  const IDLE_MSG = '> TURN ON AUDIO, DRAG SLIDER OR PRESS AUTOSCAN / SIG1 / SIG2 BUTTONS BELOW.';
   const ACQ_MSG  = '> SIGNAL ACQUIRED // HOLD IN GREEN DIAL ZONE TO DECODE.';
 
   let lastRender = 0;
@@ -2671,15 +2691,30 @@ function updateAudio(freqLock, contactLock) {
     }
 
     // ── Render Canvas Layers ──
-    drawBackground(freqLock, contactLock);
-    drawContactRings(contactLock);
-    drawWaveforms(freqLock, contactLock, frequencyFade, signalFade);
+    // Payoff overlay: wave and telescope go quiet, but the rings stay lit so
+    // the translucent payoff shows rings behind it instead of empty canvas.
+    const payoffUp =
+      payoffOverlay.classList.contains('visible') ||
+      freqOverlay.classList.contains('visible');
+    const drawFreqLock = payoffUp ? 0 : freqLock;
+    const drawContactLock = payoffUp ? 0 : contactLock;
+
+    if (payoffUp) {
+      if (contactRingsHold < 0.55) contactRingsHold = 0.55;   // no dip on the handover
+      contactRingsHold += (0.85 - contactRingsHold) * Math.min(1, dt * 3);
+    } else {
+      contactRingsHold = 0;
+    }
+
+    drawBackground(drawFreqLock, drawContactLock);
+    drawContactRings(payoffUp ? contactRingsHold : drawContactLock);
+    drawWaveforms(drawFreqLock, drawContactLock, frequencyFade, signalFade);
     drawAnalogDial();
 
     // 1. Update the Contact Grind (throttled to ~24Hz)
     if (audioEnabled && audioCtx && time >= audioTargetTime) {
       window._betaFiveAudioThrottle = time;
-      updateAudio(freqLock, contactLock);
+      updateAudio(drawFreqLock, drawContactLock);
 
       // 2. Update the Spectral Aurora
       const auroraIntensity = freqLock;
