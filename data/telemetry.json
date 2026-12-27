@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-27T13:53:04Z",
+  "timestamp": "2026-12-27T14:03:03Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,19 @@
         "lore": true
       },
       {
+        "call": "YU1JW",
+        "grid": "JN93",
+        "band": null,
+        "freq": 14.075303,
+        "db": -20,
+        "dxcc": "Serbia",
+        "dxcc_code": "YU",
+        "timestamp": 1798379791000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "IK3ORD",
         "grid": "JN55",
         "band": null,
@@ -95,32 +108,6 @@
         "lore": false
       },
       {
-        "call": "YU1JW",
-        "grid": "JN93",
-        "band": null,
-        "freq": 14.075303,
-        "db": -17,
-        "dxcc": "Serbia",
-        "dxcc_code": "YU",
-        "timestamp": 1798378256000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "CT7BRV",
-        "grid": "IM58",
-        "band": null,
-        "freq": 18.102201,
-        "db": -18,
-        "dxcc": "Portugal",
-        "dxcc_code": "CT",
-        "timestamp": 1798377356000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "HB9CXZ",
         "grid": "JN46",
         "band": null,
@@ -134,14 +121,14 @@
         "lore": false
       },
       {
-        "call": "SP5AA",
-        "grid": "JO92",
+        "call": "CT7BRV",
+        "grid": "IM58",
         "band": null,
-        "freq": 10.137689,
-        "db": -19,
-        "dxcc": "Poland",
-        "dxcc_code": "SP",
-        "timestamp": 1798376296000,
+        "freq": 18.102201,
+        "db": -18,
+        "dxcc": "Portugal",
+        "dxcc_code": "CT",
+        "timestamp": 1798377356000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
