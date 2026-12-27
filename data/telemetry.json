@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-27T13:13:03Z",
+  "timestamp": "2026-12-27T13:23:06Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,32 @@
         "lore": true
       },
       {
+        "call": "CT7BRV",
+        "grid": "IM58",
+        "band": null,
+        "freq": 18.102201,
+        "db": -18,
+        "dxcc": "Portugal",
+        "dxcc_code": "CT",
+        "timestamp": 1798377356000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "HB9CXZ",
+        "grid": "JN46",
+        "band": null,
+        "freq": 18.10217,
+        "db": -16,
+        "dxcc": "Switzerland",
+        "dxcc_code": "HB",
+        "timestamp": 1798377356000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "SP5AA",
         "grid": "JO92",
         "band": null,
@@ -69,15 +95,41 @@
         "lore": false
       },
       {
-        "call": "HC1DAZ",
-        "grid": "FI09",
+        "call": "GM0MAK",
+        "grid": "IO87",
         "band": null,
-        "freq": 10.13689,
-        "db": -20,
-        "dxcc": "Ecuador",
-        "dxcc_code": "HC",
-        "timestamp": 1798373726000,
-        "direction": "rx",
+        "freq": 18.101693,
+        "db": -18,
+        "dxcc": "Scotland",
+        "dxcc_code": "GM",
+        "timestamp": 1798377480000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "EA8/DF4UE",
+        "grid": "IL38",
+        "band": null,
+        "freq": 18.101689,
+        "db": -16,
+        "dxcc": "Canary Islands",
+        "dxcc_code": "EA8",
+        "timestamp": 1798377420000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "UO3YWG",
+        "grid": "????",
+        "band": null,
+        "freq": 18.101673,
+        "db": -16,
+        "dxcc": "Kazakhstan",
+        "dxcc_code": "UN",
+        "timestamp": 1798377390000,
+        "direction": "tx",
         "status": "SPOTTED",
         "lore": false
       }
