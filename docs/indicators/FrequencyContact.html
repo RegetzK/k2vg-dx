@@ -821,7 +821,7 @@
   <path d="M 882 170 L 889 192 L 875 192 Z" fill="#0b0e10" transform="rotate(22 882 210)"/>
 
   <!-- ══ BAND (inner-right, bottom) ══ -->
-  <text class="sb-lbl" x="708" y="254" text-anchor="middle">BAND</text>
+  <text class="sb-lbl" x="708" y="244" text-anchor="middle">BAND</text>
   <path d="M 648.1 328 A 62 62 0 0 1 767.9 328" fill="none" stroke="#e2ece7" stroke-width="6" stroke-dasharray="1.6 12" opacity="0.5"/>
   <use href="#sbKnobSmall" x="708" y="344"/>
   <path d="M 708 304 L 715 326 L 701 326 Z" fill="#0b0e10"/>
@@ -2696,18 +2696,21 @@ function updateAudio(freqLock, contactLock) {
     const payoffUp =
       payoffOverlay.classList.contains('visible') ||
       freqOverlay.classList.contains('visible');
+    const contactPayoffUp = payoffOverlay.classList.contains('visible');
     const drawFreqLock = payoffUp ? 0 : freqLock;
     const drawContactLock = payoffUp ? 0 : contactLock;
 
-    if (payoffUp) {
-      if (contactRingsHold < 0.55) contactRingsHold = 0.55;   // no dip on the handover
+    // Ring hold belongs to the Contact (blue) payoff only — the amber Frequency
+    // payoff must not light the telescope/rings behind it.
+    if (contactPayoffUp) {
+      if (contactRingsHold < 0.55) contactRingsHold = 0.55;
       contactRingsHold += (0.85 - contactRingsHold) * Math.min(1, dt * 3);
     } else {
       contactRingsHold = 0;
     }
 
     drawBackground(drawFreqLock, drawContactLock);
-    drawContactRings(payoffUp ? contactRingsHold : drawContactLock);
+    drawContactRings(contactPayoffUp ? contactRingsHold : drawContactLock);
     drawWaveforms(drawFreqLock, drawContactLock, frequencyFade, signalFade);
     drawAnalogDial();
 
