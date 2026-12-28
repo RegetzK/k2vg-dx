@@ -1763,14 +1763,21 @@ function drawRadioTelescope(contactLock, t, contactElapsed) {
     const noiseAmp = Math.max(3, (1 - maxLock) * 35);
 
     // Contact payoff tail: hold the amber carrier back 5 s (matches audio mute)
-    if (maxLock <= 0.5 && time < contactWaveHoldUntil) return;
+    // Amber wave: held while the payoff is up, ramps back in ~0.75 s after it closes
+    let amberRamp = 1;
+    if (maxLock <= 0.5) {
+      if (contactWaveHoldUntil < 0) return;
+      amberRamp = Math.min(1, Math.max(0, (time - contactWaveHoldUntil) / 0.75));
+      if (amberRamp <= 0) return;
+    }
 
     ctx.save();
     ctx.globalAlpha *= 0.75; // make the sine wave 25% dimmer
 
     ctx.beginPath();
     ctx.strokeStyle = contactLock > 0.5 ? 'rgba(77, 166, 255, 0.375)'
-                     : freqLock > 0.5 ? '#00ff41' : '#ff9933';
+                     : freqLock > 0.5 ? '#00ff41'
+                     : `rgba(255, 153, 51, ${amberRamp.toFixed(3)})`;
     ctx.lineWidth = 2.5;
 
     for (let x = 0; x < width; x += 5) {
@@ -3523,7 +3530,8 @@ function drawFrequencyScene(rawT) {
       payoffOverlay.classList.contains('visible') ||
       freqOverlay.classList.contains('visible');
     const contactPayoffUp = payoffOverlay.classList.contains('visible');
-    if (contactPayoffWasUp && !contactPayoffUp) contactWaveHoldUntil = time + 8;
+    if (contactPayoffUp) contactWaveHoldUntil = -1;          // payoff up: amber fully held
+    else if (contactPayoffWasUp) contactWaveHoldUntil = time; // just closed: ramp starts now
     contactPayoffWasUp = contactPayoffUp;
     const drawFreqLock = payoffUp ? 0 : freqLock;
     const drawContactLock = payoffUp ? 0 : contactLock;
@@ -3557,7 +3565,7 @@ function drawFrequencyScene(rawT) {
 
     // Blue payoff: capsule drop plays behind the overlay while the rings hold
     if (contactPayoffUp) {
-      if (contactDropStart === null) { contactDropStart = time; contactWaveHoldUntil = time + 8; }
+      if (contactDropStart === null) contactDropStart = time;
       drawContactDrop(time - contactDropStart);
     } else {
       contactDropStart = null;
