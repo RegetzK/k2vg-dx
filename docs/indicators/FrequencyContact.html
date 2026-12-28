@@ -1029,6 +1029,7 @@
   // Prime decode state (progressive dot lighting during the scripted Vega run)
   let decodedPrimes = new Set();
 
+  let amberMutedUntil = 0; // timestamp (ms) until which the amber carrier stays silent
   // Auto-scan phase machine
   let autoPhase = 'idle';   // idle | freq-sweep | freq-wobble | freq-hold | freq-overlay
                             //      | contact-sweep | contact-wobble | contact-hold | contact-overlay
@@ -1454,7 +1455,7 @@ function drawContactRings(contactLock) {
   // (drawn by the explosion scene) until the payoff, where the 2nd machine's
   // rings return for the drop.
   const ringsBlown =
-    contactElapsed >= CONTACT_BOOM && contactElapsed < AUTO_CONTACT_HOLD_SECONDS + 1;
+    contactElapsed >= CONTACT_BOOM && contactElapsed < AUTO_CONTACT_HOLD_SECONDS + 6;
 
   if (showTelescope) {
     drawRadioTelescope(contactLock, time, contactElapsed);
@@ -1984,6 +1985,17 @@ function updateAudio(freqLock, contactLock) {
   if (!audioEnabled || !audioCtx) return;
 
   const now = audioCtx.currentTime;
+
+  // ── Overlay gate: silence all tones during payoffs to let the scene breathe ──
+  const payoffUp = payoffOverlay.classList.contains('visible') ||
+                   freqOverlay.classList.contains('visible');
+  if (payoffUp) {
+    noiseGain.gain.setTargetAtTime(0, now, 0.08);
+    carrierGain.gain.setTargetAtTime(0, now, 0.08);
+    contactGrindGain.gain.setTargetAtTime(0, now, 0.08);
+    return;
+  }
+
   const maxLock = Math.max(freqLock, contactLock);
   noiseGain.gain.setTargetAtTime(0.05 * (1 - maxLock * 0.85), now, 0.05);
 
@@ -2057,7 +2069,7 @@ function updateAudio(freqLock, contactLock) {
 
     if (freqLock > 0.5) {
       carrierOsc.frequency.setTargetAtTime(432 + Math.sin(time * 6) * 15, now, 0.05);
-      carrierGain.gain.setTargetAtTime(0.05 * freqLock, now, 0.05);
+      carrierGain.gain.setTargetAtTime(performance.now() < amberMutedUntil ? 0 : 0.05 * freqLock, now, 0.05);
     } else {
       carrierGain.gain.setTargetAtTime(0, now, 0.05);
     }
@@ -2371,7 +2383,7 @@ function updateAudio(freqLock, contactLock) {
         for (let i = 0; i <= primeIndex && i < 5; i++) {
           decodedPrimes.add(i);
         }
-        if (autoPhaseTime >= AUTO_CONTACT_HOLD_SECONDS + 1) {
+        if (autoPhaseTime >= AUTO_CONTACT_HOLD_SECONDS + 6) {
           finishContactLeg();
           setAutoPhase('contact-overlay');
           showContactOverlayForAuto();
@@ -2398,8 +2410,8 @@ function updateAudio(freqLock, contactLock) {
   // ║  RESET FUNCTION ──────────────────────────────────────── ║
   // ╚═══════════════════════════════════════════════════════════╝
 
-  function resetToInitialState() {
-    stopAutoScan();
+function resetToInitialState() {
+  stopAutoScan();
 
     if (manualOverlayTimer) {
       clearTimeout(manualOverlayTimer);
@@ -3205,7 +3217,7 @@ function drawFrequencyScene(rawT) {
     if (boomT < 0) contactBoomDone = false;
 
     const rigA = Math.min(1, Math.max(0, (elapsed - CONTACT_MACHINE_IN) / 1.5));
-    const life = Math.min(1, Math.max(0, (AUTO_CONTACT_HOLD_SECONDS + 1 - elapsed) / 1.5));
+    const life = Math.min(1, Math.max(0, (AUTO_CONTACT_HOLD_SECONDS + 6 - elapsed) / 1.5));
 
     ctx.save();
     ctx.lineCap = 'round';
