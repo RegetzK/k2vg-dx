@@ -900,7 +900,7 @@
 
 <!-- FREQUENCY PAYOFF OVERLAY (AMBER) -->
 <div id="freq-overlay">
-  <h1>TIMELINE CONTAMINATION CORRECTED: NIGHTINGGALE KILLER SHOT DEAD  </h1>
+  <h1>TIMELINE CONTAMINATION CORRECTED: NIGHTINGGALE KILLER STOPPED - FOR GOOD</h1>
   <p>FIREFIGHTER FRANK SULLIVAN: SURVIVES BUXTON SEEDS WAREHOUSE FIRE</p>
   <p id="bridge-line">TWO ERAS. TWO FATHERS. ONE SKY.</p>
   <button id="freq-return-btn">[RETURN TO BETA FIVE COMM-STATION]</button>
@@ -933,7 +933,7 @@
     "JOHN SULLIVAN [1999]: DAD, IT'S ME, JOHNNY.\n > FRANK SULLIVAN [1969]: LITTLE CHIEF, IS THAT REALLY YOU?!",
     "FRANK SULLIVAN [1969]: TURN ON THE TV, SON // THE AMAZIN' METS TAKE THE SERIES!",
     "JOHN SULLIVAN [1999]: DAD, LISTEN... SOMETHING BAD HAPPENS AT THE WAREHOUSE.",
-    "JOHN SULLIVAN [1999]: DON'T TAKE THE WAREHOUSE WAY HOME. NOT TONIGHT. NOT EVER... {SIGNAL FADES}",
+    "JOHN SULLIVAN [1999]: DON'T GO TO THE WAREHOUSE. NOT TONIGHT. NOT EVER... {SIGNAL FADES}",
   ];
 
   // Beats for the Contact (Vega / H-line) leg of the auto-scan cycle
@@ -942,9 +942,9 @@
     "FLASHFORWARD 27 YEARS / 7 MONTHS / 19 DAYS: VERY LARGE ARRAY, SOCORRO, NM.",
     "SIGNAL CONFIRMED // HYDROGEN LINE π × 1420.405751 MHz (≈21 cm) ≈4.4623 GHz.",
     "SOURCE TRIANGULATED // ORIGIN: VEGA SYSTEM // SIGNAL DECODED: PRIME NUMBERS BETWEEN 2 AND 101.",
-    "SUBHARMONIC DETECTED ≈8.924 GHz // 63,123 PAGES OF BLUEPRINTS DECRYPTED // CONSTRUCTION UNDERWAY.",
-    "CONSTRUCTION COMPLETE // FULL SYSTEM TEST UNDERWAY // WARNING: SABOTAGE DETECTED...",
-    "S.R. HADDEN TO ELLIE: THERE'S A SECOND MACHINE // REMEMBER, CONSCIOUSNESS DOESN'T TRAVEL THROUGH SPACE, SPACE TRAVELS THROUGH CONSCIOUSNESS.",
+    "SUBHARMONIC DETECTED ≈8.924 GHz // 63,123 PAGES OF BLUEPRINTS DECRYPTED // CONSTRUCTION UNDERWAY...",
+    "CONSTRUCTION COMPLETE // SYSTEM TEST UNDERWAY // WARNING: SABOTAGE DETECTED...",
+    "HADDEN TO ELLIE: THERE'S A 2nd MACHINE // REMEMBER, CONSCIOUSNESS DOESN'T TRAVEL THROUGH SPACE, SPACE TRAVELS THROUGH CONSCIOUSNESS.",
   ];
 
   // ── Auto-Scan phase timing ──
@@ -1168,6 +1168,7 @@ function showManualPayoff(mode) {
   let freqCrackDone = false;
   let contactBoomDone = false;
   let contactDropStart = null;
+  let contactWaveHoldUntil = 0; // 'time' (s) until which the amber noise wave stays hidden
 
 function scheduleDrakeReveal(delayMs) {
     if (drakeRevealTimeout) clearTimeout(drakeRevealTimeout);
@@ -1760,6 +1761,9 @@ function drawRadioTelescope(contactLock, t, contactElapsed) {
     const midY = height * 0.55;
     const maxLock = Math.max(freqLock, contactLock);
     const noiseAmp = Math.max(3, (1 - maxLock) * 35);
+
+    // Contact payoff tail: hold the amber carrier back 5 s (matches audio mute)
+    if (maxLock <= 0.5 && time < contactWaveHoldUntil) return;
 
     ctx.save();
     ctx.globalAlpha *= 0.75; // make the sine wave 25% dimmer
@@ -2438,6 +2442,7 @@ function resetToInitialState() {
     freqCrackDone = false;
     contactBoomDone = false;
     contactDropStart = null;
+    contactWaveHoldUntil = 0;
     contactJohnBtn.disabled = false;
     decodePrimeBtn.disabled = false;
 
@@ -3393,6 +3398,7 @@ function drawFrequencyScene(rawT) {
 
   let lastRender = 0;
   let lastSbGlow = -1;
+  let contactPayoffWasUp = false;
 
   function animate(now) {
     // ── 60 Hz cap: ProMotion phones otherwise run rAF at 120 Hz ──
@@ -3517,6 +3523,8 @@ function drawFrequencyScene(rawT) {
       payoffOverlay.classList.contains('visible') ||
       freqOverlay.classList.contains('visible');
     const contactPayoffUp = payoffOverlay.classList.contains('visible');
+    if (contactPayoffWasUp && !contactPayoffUp) contactWaveHoldUntil = time + 8;
+    contactPayoffWasUp = contactPayoffUp;
     const drawFreqLock = payoffUp ? 0 : freqLock;
     const drawContactLock = payoffUp ? 0 : contactLock;
 
@@ -3549,7 +3557,7 @@ function drawFrequencyScene(rawT) {
 
     // Blue payoff: capsule drop plays behind the overlay while the rings hold
     if (contactPayoffUp) {
-      if (contactDropStart === null) contactDropStart = time;
+      if (contactDropStart === null) { contactDropStart = time; contactWaveHoldUntil = time + 8; }
       drawContactDrop(time - contactDropStart);
     } else {
       contactDropStart = null;
