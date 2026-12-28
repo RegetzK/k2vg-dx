@@ -456,6 +456,16 @@
     height: auto;
   }
 
+#payoff-overlay {
+  background: linear-gradient(
+    to bottom,
+    rgba(2, 6, 12, 0.40) 0%,
+    rgba(2, 6, 12, 0.30) 40%,
+    rgba(2, 6, 12, 0.15) 75%,
+    rgba(2, 6, 12, 0.05) 100%
+  );
+}
+
   #sb301-faceplate text {
     font-family: 'Arial Black', Arial, sans-serif;
     fill: #d6e4de;
@@ -881,8 +891,8 @@
       <span class="dg" style="--d:0s">N</span><span class="dg" style="--d:.22s">&nbsp;=&nbsp;</span><span class="dg" style="--d:.44s">R<sub>*</sub></span><span class="dg" style="--d:.66s">&nbsp;×&nbsp;</span><span class="dg" style="--d:.88s">f<sub>p</sub></span><span class="dg" style="--d:1.1s">&nbsp;×&nbsp;</span><span class="dg" style="--d:1.32s">n<sub>e</sub></span><span class="dg" style="--d:1.54s">&nbsp;×&nbsp;</span><span class="dg" style="--d:1.76s">f<sub>l</sub></span><span class="dg" style="--d:1.98s">&nbsp;×&nbsp;</span><span class="dg" style="--d:2.2s">f<sub>i</sub></span><span class="dg" style="--d:2.42s">&nbsp;×&nbsp;</span><span class="dg" style="--d:2.64s">f<sub>c</sub></span><span class="dg" style="--d:2.86s">&nbsp;×&nbsp;</span><span class="dg dg-last" style="--d:3.08s">L</span>
     </div>
   </div>
-  <h1>2ND MACHINE CONSTRUCTION COMPLETE // POWERING UP // FULL ROTATION ACHIEVED</h1>
-  <p>DR. ARROWAY GOOD-TO-GO // DROP SEQUENCE INITIATED // CAPSULE PASSED THROUGH: ZERO EFFECT DETECTED</p>
+  <h1>MACHINE // POWERING UP // FULL ROTATION ACHIEVED</h1>
+  <p>ELLIE IS GOOD-TO-GO // DROP SEQUENCE INITIATED // CAPSULE PASSED THROUGH: ZERO EFFECT DETECTED</p>
   <p id="bridge-line">TWO ERAS. TWO FATHERS. ONE SKY.</p>
   <button id="return-btn">[RETURN TO BETA FIVE COMM-STATION]</button>
   <div id="overlay-timer">NAV IN: <span id="overlay-countdown">15</span>s</div>
@@ -890,7 +900,7 @@
 
 <!-- FREQUENCY PAYOFF OVERLAY (AMBER) -->
 <div id="freq-overlay">
-  <h1>TIMELINE CONTAMINATION CORRECTED: NIGHTINGALE KILLER SHOT DEAD  </h1>
+  <h1>TIMELINE CONTAMINATION CORRECTED: NIGHTINGGALE KILLER SHOT DEAD  </h1>
   <p>FIREFIGHTER FRANK SULLIVAN: SURVIVES BUXTON SEEDS WAREHOUSE FIRE</p>
   <p id="bridge-line">TWO ERAS. TWO FATHERS. ONE SKY.</p>
   <button id="freq-return-btn">[RETURN TO BETA FIVE COMM-STATION]</button>
@@ -928,13 +938,13 @@
 
   // Beats for the Contact (Vega / H-line) leg of the auto-scan cycle
   const CONTACT_PUBLIC_MESSAGES = [
-    "CQ..CQ.. THIS IS W9GFO, IS THERE ANYBODY OUT THERE?\nFLASHFORWARD 27 YEARS/7 MONTHS/19 DAYS: VLA, SOCORRO, NM.",
-    "EXTRA-SOLAR SIGNAL CONFIRMED // HYDROGEN LINE π × 1420.405751 MHz (≈21 cm wavelength) ≈4.4623 GHz.",
-    "SOURCE TRIANGULATED // ORIGIN: VEGA SYSTEM // SIGNAL DECODED: PRIME NUMBERS BETWEEN 2 AND 101. REPEATING.",
-    "SEQUENCE CONFIRMED: 2-3-5-7-11-13-17-19-23-29-31-37-41-43-47-53-59-61-67-71-73-79-83-89-97-101.",
-    "SECONDARY SIDEBAND HARMONIC DETECTED ≈8.924 GHz WITH VIDEO & OFFSET AUDIO // 1936 BERLIN OLYMPICS BROADCAST.",
-    "PRIMER DISCOVERED // HARMONIC DECODED // 63,123 DIGITAL SCHEMATIC PAGES DECRYPTED.",
-    "MACHINE BLUEPRINTS // CONSTRUCTION COMPLETE // FULL SYSTEM TEST UNDERWAY // WARNING: SABOTAGE DETECTED",
+    "ELLIE: CQ..CQ.. THIS IS W9GFO, IS THERE ANYBODY OUT THERE?",
+    "FLASHFORWARD 27 YEARS / 7 MONTHS / 19 DAYS: VERY LARGE ARRAY, SOCORRO, NM.",
+    "SIGNAL CONFIRMED // HYDROGEN LINE π × 1420.405751 MHz (≈21 cm) ≈4.4623 GHz.",
+    "SOURCE TRIANGULATED // ORIGIN: VEGA SYSTEM // SIGNAL DECODED: PRIME NUMBERS BETWEEN 2 AND 101.",
+    "SUBHARMONIC DETECTED ≈8.924 GHz // 63,123 PAGES OF BLUEPRINTS DECRYPTED // CONSTRUCTION UNDERWAY.",
+    "CONSTRUCTION COMPLETE // FULL SYSTEM TEST UNDERWAY // WARNING: SABOTAGE DETECTED...",
+    "S.R. HADDEN TO ELLIE: THERE'S A SECOND MACHINE // REMEMBER, CONSCIOUSNESS DOESN'T TRAVEL THROUGH SPACE, SPACE TRAVELS THROUGH CONSCIOUSNESS.",
   ];
 
   // ── Auto-Scan phase timing ──
@@ -1061,7 +1071,7 @@ function showManualPayoff(mode) {
 
   if (isContact && drakeGhost) {
     clearDrakeReveal();
-    scheduleDrakeReveal(2500);
+    scheduleDrakeReveal(4500);
   }
 
   syncManualReturnButtons();
@@ -1110,6 +1120,7 @@ function showManualPayoff(mode) {
         styleBlue();
       }
       showLogMessage(messages[index]);
+      if (mode === 'contact') highlightSabotage();
     }
 
     if (mode === 'contact') {
@@ -1151,6 +1162,11 @@ function showManualPayoff(mode) {
 
   // Drake ghost — reveal at the halfway mark of overlay screentime
   let drakeRevealTimeout = null;
+
+  // Frequency / Contact ghost scenes — one-shot audio flags + drop clock
+  let freqCrackDone = false;
+  let contactBoomDone = false;
+  let contactDropStart = null;
 
 function scheduleDrakeReveal(delayMs) {
     if (drakeRevealTimeout) clearTimeout(drakeRevealTimeout);
@@ -1434,9 +1450,15 @@ function drawContactRings(contactLock) {
 
   const showTelescope = !legFinished && contactElapsed < 27;
 
+  // First machine blows at CONTACT_BOOM during the hold: the rings scatter
+  // (drawn by the explosion scene) until the payoff, where the 2nd machine's
+  // rings return for the drop.
+  const ringsBlown =
+    contactElapsed >= CONTACT_BOOM && contactElapsed < AUTO_CONTACT_HOLD_SECONDS + 1;
+
   if (showTelescope) {
     drawRadioTelescope(contactLock, time, contactElapsed);
-  } else {
+  } else if (!ringsBlown) {
     drawSpinningRings(contactLock, time);
   }
 }
@@ -1768,10 +1790,6 @@ function drawRadioTelescope(contactLock, t, contactElapsed) {
 
     if (contactLock > 0.6) {
       const startY = height * 0.78;
-      ctx.font = '13px Courier New';
-      ctx.fillStyle = '#4da6ff';
-      ctx.textAlign = 'center';
-      ctx.fillText('VEGA PRIME SEQUENCE DETECTED', width * 0.5, startY - 40);
 
       // 5 dots: 2, 3, 5, 7, 9 — reveal in sync with audio prime beats
       const visiblePrimes = [2, 3, 5, 7, 9];
@@ -1817,7 +1835,6 @@ function drawRadioTelescope(contactLock, t, contactElapsed) {
         ctx.textBaseline = 'middle';
         ctx.fillText(String(visiblePrimes[i]), px, startY + 1);
       }
-      ctx.textAlign = 'left';
     }
   }
 
@@ -2195,6 +2212,7 @@ function updateAudio(freqLock, contactLock) {
       setGreenLog('');
       showLogMessage(list[idx]);
       if (styleFn) styleFn();
+      highlightSabotage();
     }
   }
 
@@ -2218,7 +2236,7 @@ function updateAudio(freqLock, contactLock) {
     returnBtn.style.opacity = '0';
     returnBtn.style.pointerEvents = 'none';
     payoffOverlay.classList.add('visible');
-    if (drakeGhost) scheduleDrakeReveal(2500);
+    if (drakeGhost) scheduleDrakeReveal(4500);
     // Fade the RETURN button in once the overlay has settled
     setTimeout(() => {
       returnBtn.style.opacity = '';
@@ -2353,7 +2371,7 @@ function updateAudio(freqLock, contactLock) {
         for (let i = 0; i <= primeIndex && i < 5; i++) {
           decodedPrimes.add(i);
         }
-        if (autoPhaseTime >= AUTO_CONTACT_HOLD_SECONDS) {
+        if (autoPhaseTime >= AUTO_CONTACT_HOLD_SECONDS + 1) {
           finishContactLeg();
           setAutoPhase('contact-overlay');
           showContactOverlayForAuto();
@@ -2405,6 +2423,9 @@ function updateAudio(freqLock, contactLock) {
 
     decodedPrimes.clear();
     clearDrakeReveal();
+    freqCrackDone = false;
+    contactBoomDone = false;
+    contactDropStart = null;
     contactJohnBtn.disabled = false;
     decodePrimeBtn.disabled = false;
 
@@ -2597,7 +2618,6 @@ const FREQ_SCENE_AMBER  = '255, 153, 51';
 const FREQ_SCENE_GOLD   = '255, 204, 102';
 const FREQ_SCENE_BRIGHT = 2.0;
 
-let freqCrackDone = false;
 let fireCrackleTimer = null;
 
 // Bat crack — one-shot noise burst
@@ -3030,7 +3050,324 @@ function drawFrequencyScene(rawT) {
   ctx.restore();
 }
 
+  // ╔═══════════════════════════════════════════════════════════╗
+  // ║  CONTACT LEG SCENE — sabotage blast → capsule drop       ║
+  // ╚═══════════════════════════════════════════════════════════╝
+  // Hold (35 s):    26.5     gantry + platform + pod fade in beside rings
+  //                 31.5     saboteur blast AT THE RING CENTRE —
+  //                          rings scatter as flying fragments; the
+  //                          gantry, platform and pod survive
+  // Blue payoff:    rings spin again (2nd machine), pod detaches from
+  //                 the platform and drops through the rings, splash.
 
+    const CONTACT_MACHINE_IN = 26.5;   // rig fades in
+  const CONTACT_BOOM       = 32.5;   // detonation at ring centre
+  const CONTACT_BLUE       = '100, 185, 255';
+  const CONTACT_ICE        = '180, 225, 255';
+  // Ring geometry — MATCH to drawSpinningRings: centre + radius as
+  // fractions of width / min(w,h). Nudge these if the rig sits off.
+  const CONTACT_RING_CX = 0.50;
+  const CONTACT_RING_CY = 0.42;
+  const CONTACT_RING_R  = 0.17;
+  const CONTACT_B       = 1.5;
+
+  const _frac = (v) => v - Math.floor(v);
+
+  function contactGeom() {
+    const rcx = width * CONTACT_RING_CX;
+    const rcy = height * CONTACT_RING_CY;
+    const rr  = Math.min(width, height) * CONTACT_RING_R;
+    return {
+      rcx, rcy, rr,
+      platY:  rcy - rr * 1.15,   // platform over the top of the rings
+      groundY: rcy + rr * 1.70,  // ground / waterline
+      podY:   rcy - rr * 0.62    // pod hangs here, attached under platform
+    };
+  }
+
+  // Bold-red sabotage flag inside the log line
+  function highlightSabotage() {
+    if (logDisplay && logDisplay.textContent.indexOf('WARNING: SABOTAGE DETECTED') !== -1) {
+      logDisplay.innerHTML = logDisplay.textContent.replace(
+        'WARNING: SABOTAGE DETECTED',
+        '<strong style="color:#ff5252;letter-spacing:0.5px">WARNING: SABOTAGE DETECTED</strong>'
+      );
+    }
+  }
+
+  // Detonation — low rumble, ~1.1 s decay (silent if AUDIO is off)
+  function playSabotageBoom() {
+    if (!audioEnabled || !audioCtx) return;
+    try {
+      const sr = audioCtx.sampleRate;
+      const buf = ctx.createBuffer(1, Math.floor(sr * 1.1), sr);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) {
+        const t = i / sr;
+        d[i] = (Math.random() * 2 - 1) * Math.exp(-t * 4.5) * (0.6 + 0.4 * Math.sin(t * 40));
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      const lp = audioCtx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 320;
+      const g = audioCtx.createGain();
+      g.gain.value = 0.7;
+      src.connect(lp); lp.connect(g); g.connect(audioCtx.destination);
+      src.start();
+    } catch (e) {}
+  }
+
+  // Gantry tower beside the rings + platform arm reaching to ring centre.
+  // withPod: draw the capsule hanging on its cable under the platform.
+  function drawContactGantry(a, withPod) {
+    if (a <= 0.01) return;
+    const g = contactGeom();
+    const legT = g.rr * 0.26;      // half-width of tower feet
+    const legT2 = g.rr * 0.15;     // half-width at top
+
+    ctx.strokeStyle = `rgba(${CONTACT_BLUE}, ${Math.min(0.95, a * 1.15).toFixed(3)})`;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+
+    // tower legs (taper inward)
+    ctx.moveTo(g.rcx + g.rr * 1.9 - legT, g.groundY);
+    ctx.lineTo(g.rcx + g.rr * 1.9 - legT2, g.platY);
+    ctx.moveTo(g.rcx + g.rr * 1.9 + legT, g.groundY);
+    ctx.lineTo(g.rcx + g.rr * 1.9 + legT2, g.platY);
+
+    // cross-braces
+    for (let i = 1; i <= 4; i++) {
+      const yTop = g.groundY + (g.platY - g.groundY) * (i / 5);
+      const yBot = g.groundY + (g.platY - g.groundY) * ((i - 1) / 5);
+      const wT = legT + (legT2 - legT) * (i / 5);
+      const wB = legT + (legT2 - legT) * ((i - 1) / 5);
+      ctx.moveTo(g.rcx + g.rr * 1.9 - wB, yBot);
+      ctx.lineTo(g.rcx + g.rr * 1.9 + wT, yTop);
+      ctx.moveTo(g.rcx + g.rr * 1.9 + wB, yBot);
+      ctx.lineTo(g.rcx + g.rr * 1.9 - wT, yTop);
+    }
+
+    // platform arm: tower top → over the rings → ring centre
+    ctx.moveTo(g.rcx + g.rr * 1.9 - legT2, g.platY);
+    ctx.lineTo(g.rcx, g.platY);
+    // underside rail + support strut
+    ctx.moveTo(g.rcx, g.platY + 4);
+    ctx.lineTo(g.rcx + g.rr * 1.9 + legT2, g.platY + 4);
+    ctx.moveTo(g.rcx + g.rr * 1.9, g.platY + 4);
+    ctx.lineTo(g.rcx + g.rr * 1.9, g.platY + g.rr * 0.5);
+    ctx.stroke();
+
+    // water / ground line
+    ctx.strokeStyle = `rgba(${CONTACT_BLUE}, ${Math.min(0.6, a * 0.7).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.moveTo(g.rcx - g.rr * 2.1, g.groundY);
+    ctx.lineTo(g.rcx + g.rr * 2.7, g.groundY);
+    ctx.stroke();
+
+    // pod on its cable
+    if (withPod) {
+      ctx.strokeStyle = `rgba(${CONTACT_ICE}, ${Math.min(0.8, a).toFixed(3)})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(g.rcx, g.platY + 4);
+      ctx.lineTo(g.rcx, g.podY - g.rr * 0.16);
+      ctx.stroke();
+
+      drawCapsule(g.rcx, g.podY, g.rr, a);
+    }
+  }
+
+  // Capsule hull + viewport + Dr. Arroway
+  function drawCapsule(cx, py, rr, a) {
+    ctx.strokeStyle = `rgba(${CONTACT_ICE}, ${Math.min(1, a * 2.0).toFixed(3)})`;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(cx, py, rr * 0.16, rr * 0.22, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    // Arroway
+    ctx.fillStyle = `rgba(${CONTACT_ICE}, ${Math.min(1, a * 1.8).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(cx, py - rr * 0.05, rr * 0.05, 0, Math.PI * 2);
+    ctx.fill();
+    // seat shadow
+    ctx.fillStyle = `rgba(${CONTACT_BLUE}, ${(a * 0.5).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(cx, py + rr * 0.09, rr * 0.035, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawContactExplosion(elapsed) {
+    if (!width || !height) return;
+
+    const g = contactGeom();
+    const boomT = elapsed - CONTACT_BOOM;
+    if (boomT < 0) contactBoomDone = false;
+
+    const rigA = Math.min(1, Math.max(0, (elapsed - CONTACT_MACHINE_IN) / 1.5));
+    const life = Math.min(1, Math.max(0, (AUTO_CONTACT_HOLD_SECONDS + 1 - elapsed) / 1.5));
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // gantry, platform and pod — they survive the blast
+    drawContactGantry(rigA * life * 0.42 * CONTACT_B, true);
+
+    if (boomT >= 0) {
+      const fx = g.rcx;
+      const fy = g.rcy;
+
+      // core flash
+      const flashA = Math.max(0, 1 - boomT / 0.5);
+      if (flashA > 0.01) {
+        const fr = g.rr * (0.3 + 1.5 * Math.min(1, boomT / 0.5));
+        const gF = ctx.createRadialGradient(fx, fy, 0, fx, fy, fr);
+        gF.addColorStop(0, `rgba(255, 255, 255, ${(flashA * 0.9).toFixed(3)})`);
+        gF.addColorStop(0.4, `rgba(${CONTACT_ICE}, ${(flashA * 0.5).toFixed(3)})`);
+        gF.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = gF;
+        ctx.beginPath();
+        ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // shockwave
+      const swT = boomT / 1.1;
+      if (swT < 1) {
+        const sr = g.rr * (0.2 + 1.8 * swT);
+        ctx.strokeStyle = `rgba(${CONTACT_BLUE}, ${((1 - swT) * 0.55 * life).toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(fx, fy, sr, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // ring fragments — the machine itself flies apart
+      const fragT = boomT / 1.8;
+      if (fragT < 1) {
+        const ea = 1 - fragT;
+        for (let k = 0; k < 7; k++) {
+          const ang = (k / 7) * Math.PI * 2 + 0.35;
+          const spd = g.rr * (0.9 + 1.5 * _frac(k * 3.71));
+          const dx = Math.cos(ang) * spd * fragT;
+          const dy = Math.sin(ang) * spd * fragT * 0.8 + 30 * fragT * fragT;
+          const rad = g.rr * (0.34 + 0.12 * _frac(k * 7.13)) * (1 - fragT * 0.25);
+
+          ctx.save();
+          ctx.translate(fx + dx, fy + dy);
+          ctx.rotate(fragT * (0.7 + _frac(k * 5.3) * 1.4) * (k % 2 ? 1 : -1));
+          ctx.strokeStyle = `rgba(${CONTACT_ICE}, ${(ea * 0.70 * life).toFixed(3)})`;
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rad, rad * 0.38, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // debris sparks
+      if (boomT < 2.2) {
+        ctx.fillStyle = `rgba(${CONTACT_ICE}, ${(Math.max(0, 1 - boomT / 2.2) * 1.0 * life).toFixed(3)})`;
+        for (let k = 0; k < 12; k++) {
+          const ang = (k / 12) * Math.PI * 2 + 0.4;
+          const spd = 0.5 + 0.5 * _frac(k * 7.13);
+          const px = fx + Math.cos(ang) * spd * boomT * 95;
+          const py = fy + Math.sin(ang) * spd * boomT * 70 + 55 * boomT * boomT;
+          ctx.beginPath();
+          ctx.arc(px, py, 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // smoke lingering at the wreck centre
+      const smokeA = 0.18 * CONTACT_B * life;
+      if (smokeA > 0.01) {
+        ctx.fillStyle = `rgba(140, 150, 170, ${smokeA.toFixed(3)})`;
+        for (let k = 0; k < 4; k++) {
+          const sx = fx + Math.sin(boomT * 0.8 + k * 1.9) * 8 + (k - 1.5) * 10;
+          const sy = fy + g.rr * 0.4 - boomT * 9 - k * 12;
+          ctx.beginPath();
+          ctx.ellipse(sx, sy, 8 + k * 3, 11 + k * 3, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      if (boomT >= 0 && !contactBoomDone) {
+        contactBoomDone = true;
+        playSabotageBoom();
+      }
+    }
+
+    ctx.restore();
+  }
+
+    // Blue payoff: pod releases from the platform, drops through the rings,
+  // splashes into the water — gantry stays standing the whole time.
+  function drawContactDrop(t) {
+    if (!width || !height) return;
+    const g = contactGeom();
+
+    // gantry fades in quickly; pod is NOT drawn attached (it's dropping)
+    drawContactGantry(Math.min(1, t / 0.8) * 0.75, false);
+
+    const startY = g.podY;
+    const endY   = g.groundY - 5;
+    const dropT  = (t - 0.6) / 2.0;
+    const splashT = t - 2.6;
+
+    if (dropT >= 0 && dropT < 1) {
+      const py = startY + (endY - startY) * dropT;
+      const a = Math.min(1, 4 * dropT + 0.2) * 0.95;
+
+      // descent streak
+      ctx.strokeStyle = `rgba(${CONTACT_ICE}, ${(a * 0.55).toFixed(3)})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(g.rcx, py - g.rr * 0.5);
+      ctx.lineTo(g.rcx, py);
+      ctx.stroke();
+
+      // halo so the pod reads through the payoff veil
+      const haloR = g.rr * 0.75;
+      const hg = ctx.createRadialGradient(g.rcx, py, 0, g.rcx, py, haloR);
+      hg.addColorStop(0, `rgba(${CONTACT_ICE}, ${(0.60 * a).toFixed(3)})`);
+      hg.addColorStop(0.45, `rgba(${CONTACT_BLUE}, ${(0.35 * a).toFixed(3)})`);
+      hg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = hg;
+      ctx.beginPath();
+      ctx.arc(g.rcx, py, haloR, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawCapsule(g.rcx, py, g.rr, a);
+
+    }
+
+    // splash + rolling ripples
+    if (splashT >= 0) {
+      const crownA = Math.max(0, 1 - splashT / 0.35);
+      if (crownA > 0.01) {
+        ctx.strokeStyle = `rgba(${CONTACT_ICE}, ${(crownA * 1.0).toFixed(3)})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (let k = -2; k <= 2; k++) {
+          ctx.moveTo(g.rcx + k * g.rr * 0.14, g.groundY);
+          ctx.lineTo(g.rcx + k * g.rr * 0.19, g.groundY - g.rr * 0.16 * crownA);
+        }
+        ctx.stroke();
+      }
+      for (let i = 0; i < 4; i++) {
+        const ph = ((splashT + i * 0.5) % 1.7) / 1.7;
+        const rad = g.rr * (0.12 + 0.9 * ph);
+        ctx.strokeStyle = `rgba(${CONTACT_BLUE}, ${((1 - ph) * 0.60).toFixed(3)})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(g.rcx, g.groundY, rad, rad * 0.2, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+  }
+ 
   // ╔═══════════════════════════════════════════════════════════╗
   // ║  MAIN ANIMATION LOOP ─────────────────────────────────── ║
   // ╚═══════════════════════════════════════════════════════════╝
@@ -3189,7 +3526,22 @@ function drawFrequencyScene(rawT) {
     let freqSceneT = -1;
     if (autoScan && autoPhase === 'freq-hold') freqSceneT = autoPhaseTime;
     else if (!autoScan && manualLegs.freq.index >= 0) freqSceneT = manualLegs.freq.elapsed;
+
     if (!payoffUp && freqSceneT >= 0) drawFrequencyScene(freqSceneT);
+
+    // Contact leg ghost scene — first-machine sabotage during the hold
+    let contactSceneT = -1;
+    if (autoScan && autoPhase === 'contact-hold') contactSceneT = autoPhaseTime;
+    else if (!autoScan && manualLegs.contact.index >= 0 && !manualLegs.contact.done) contactSceneT = manualLegs.contact.elapsed;
+    if (!payoffUp && contactSceneT >= CONTACT_MACHINE_IN) drawContactExplosion(contactSceneT);
+
+    // Blue payoff: capsule drop plays behind the overlay while the rings hold
+    if (contactPayoffUp) {
+      if (contactDropStart === null) contactDropStart = time;
+      drawContactDrop(time - contactDropStart);
+    } else {
+      contactDropStart = null;
+    }
 
     drawAnalogDial();
 
@@ -3340,7 +3692,6 @@ function drawFrequencyScene(rawT) {
       const w = wc.getContext('2d');
       w.font = 'bold 22px Courier New'; w.fillText('2 3 5 7 9', 10, 40);
       w.font = 'bold 14px Courier New'; w.fillText('VEGA', 10, 70);
-      w.font = '13px Courier New'; w.fillText('VEGA PRIME SEQUENCE DETECTED', 10, 100);
       w.beginPath(); w.arc(40, 140, 22, 0, Math.PI * 2); w.stroke();
       w.beginPath(); w.moveTo(0, 200); w.quadraticCurveTo(40, 160, 80, 200); w.stroke();
       w.beginPath(); w.arc(20, 20, 60, 0, Math.PI * 2); w.stroke();
