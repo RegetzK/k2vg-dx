@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-29T11:44:27Z",
+  "timestamp": "2026-12-29T11:54:27Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,19 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "CT8/DM9EE",
+        "grid": "JO41",
+        "band": null,
+        "freq": 10.136495,
+        "db": -22,
+        "dxcc": "Fed. Rep. of Germany",
+        "dxcc_code": "DL",
+        "timestamp": 1798544810000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "VK6JX",
