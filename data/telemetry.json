@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-29T22:13:03Z",
+  "timestamp": "2026-12-29T22:23:03Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,84 +54,6 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
-      },
-      {
-        "call": "W0XC",
-        "grid": "DM68",
-        "band": null,
-        "freq": 18.101697,
-        "db": -5,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798578855000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "NT6Q",
-        "grid": "DM13",
-        "band": null,
-        "freq": 18.101873,
-        "db": 0,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798578855000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "KD7HGL",
-        "grid": "CN87",
-        "band": null,
-        "freq": 18.1017,
-        "db": -6,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798578825000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "VA4RAM",
-        "grid": "EN19",
-        "band": null,
-        "freq": 18.101694,
-        "db": -13,
-        "dxcc": "Canada",
-        "dxcc_code": "VE",
-        "timestamp": 1798578810000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "WT8P",
-        "grid": "CN87",
-        "band": null,
-        "freq": 18.101696,
-        "db": -19,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798578810000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "K1RA-4",
-        "grid": "FM18",
-        "band": null,
-        "freq": 18.101692,
-        "db": -18,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798578810000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
       }
     ]
   }
