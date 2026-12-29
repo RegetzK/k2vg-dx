@@ -347,7 +347,16 @@
   #freq-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(5, 7, 10, 0.82);
+    /* Frequency's signature 0.82 wash up top; opaque band hides the
+       SB-301 at the bottom, matching the Contact payoff treatment. */
+    --veil-sb: calc(min(100vw, 620px) * 0.42 + 12px);
+    background: linear-gradient(
+      to bottom,
+      rgba(5, 7, 10, 0.82) 0,
+      rgba(5, 7, 10, 0.82) calc(100% - var(--veil-sb) - 90px),
+      rgba(5, 7, 10, 1) calc(100% - var(--veil-sb)),
+      rgba(5, 7, 10, 1) 100%
+    );
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -457,12 +466,13 @@
   }
 
 #payoff-overlay {
+  --veil-sb: calc(min(100vw, 620px) * 0.42 + 12px);
   background: linear-gradient(
     to bottom,
-    rgba(2, 6, 12, 0.40) 0%,
-    rgba(2, 6, 12, 0.30) 40%,
-    rgba(2, 6, 12, 0.15) 75%,
-    rgba(2, 6, 12, 0.05) 100%
+    rgba(5, 7, 10, 0) 0,
+    rgba(5, 7, 10, 0) calc(100% - var(--veil-sb) - 90px),
+    rgba(5, 7, 10, 1) calc(100% - var(--veil-sb)),
+    rgba(5, 7, 10, 1) 100%
   );
 }
 
@@ -1483,14 +1493,14 @@ function drawRadioTelescope(contactLock, t, contactElapsed) {
   const vegaX = width * 0.82;
   const vegaY = height * 0.18;
   const telX = width * 0.5;
-  const baseY = height * 0.90;
+  const baseY = height * .74;
 
   const baseW = 220;
   const blockH = 28;
-  const pillarH = Math.min(105, height * 0.16);
+  const pillarH = Math.min(105, height * 0.40);
   const footW = 10;
   const footH = 22;
-  const trussHalfW = 35;
+  const trussHalfW = 25;
 
   const dishAngle = 0.65;
   const dishW = Math.min(180, width * 0.48);
