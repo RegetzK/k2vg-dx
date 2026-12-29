@@ -937,7 +937,7 @@
   const PRIMES = [2, 3, 5, 7, 11, 13];
 
   const PUBLIC_MESSAGES = [
-    "OCTOBER 1969 / 1999 // X-CLASS SOLAR STORM // FATHER & SON ON SAME RADIO TALKING 30 YEARS APART.",
+    "OCTOBER 1969-1999 // X-CLASS SOLAR STORM // FATHER & SON ON SAME RADIO TALKING 30 YEARS APART.",
     "FRANK SULLIVAN [1969]: CQ..CQ.., W2QYE HERE, WHO DO I GOT?",
     "JOHN SULLIVAN [1999]: NAME'S JOHN.\n > FRANK SULLIVAN [1969]: YOU LICENSED TO BROADCAST, BUDDY?",
     "JOHN SULLIVAN [1999]: DAD, IT'S ME, JOHNNY.\n > FRANK SULLIVAN [1969]: LITTLE CHIEF, IS THAT REALLY YOU?!",
@@ -1186,6 +1186,7 @@ function showManualPayoff(mode) {
   let freqCrackDone = false;
   let contactBoomDone = false;
   let contactDropStart = null;
+  let contactSplashDone = false;
   let contactWaveHoldUntil = 0; // 'time' (s) until which the amber noise wave stays hidden
 
 function scheduleDrakeReveal(delayMs) {
@@ -2660,6 +2661,7 @@ const FREQ_SCENE_KNOCK  = 12.0;
 const FREQ_SCENE_AMBER  = '255, 153, 51';
 const FREQ_SCENE_GOLD   = '255, 204, 102';
 const FREQ_SCENE_BRIGHT = 2.0;
+const FREQ_SCENE_HR_FLIGHT = 1.7;  // seconds the ball is in the air
 
 let fireCrackleTimer = null;
 
@@ -2696,6 +2698,44 @@ function playBatCrack() {
     g.connect(audioCtx.destination);
     src.start(t0);
     src.stop(t0 + 0.1);
+  } catch (e) {}
+}
+
+// Crowd cheer — bandpassed noise swell for the home run
+function playCrowdCheer() {
+  if (!audioEnabled || !audioCtx) return;
+
+  try {
+    const sr = audioCtx.sampleRate;
+    const len = Math.floor(sr * 3.4);
+    const buf = audioCtx.createBuffer(1, len, sr);
+    const d = buf.getChannelData(0);
+
+    for (let i = 0; i < len; i++) {
+      const t = i / sr;
+      const swell = Math.min(1, t / 0.35) * Math.exp(-t * 0.85);
+      const flutter = 0.75 + 0.25 * Math.sin(t * 5.3 + Math.sin(t * 1.7) * 2);
+      d[i] = (Math.random() * 2 - 1) * swell * flutter;
+    }
+
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+
+    // two bandpassed voices = a rough "many throats" spectrum
+    const voice = (freq, q, gain) => {
+      const f = audioCtx.createBiquadFilter();
+      f.type = 'bandpass';
+      f.frequency.value = freq;
+      f.Q.value = q;
+      const g = audioCtx.createGain();
+      g.gain.value = gain;
+      src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+    };
+
+    voice(760, 0.7, 0.16);
+    voice(1750, 0.9, 0.10);
+
+    src.start(audioCtx.currentTime);
   } catch (e) {}
 }
 
@@ -2772,7 +2812,7 @@ function drawFrequencyScene(rawT) {
   if (s < FREQ_SCENE_HR) freqCrackDone = false;
 
   // Keep audio limited to the fire section of the scene.
-  if (s >= FREQ_SCENE_FIRE && s < FREQ_SCENE_FIRE + 4) {
+  if (s >= FREQ_SCENE_FIRE && s < FREQ_SCENE_FIRE + 6) {
     startFireCrackle();
   } else {
     stopFireCrackle();
@@ -2804,7 +2844,7 @@ function drawFrequencyScene(rawT) {
   );
   const knock = Math.max(
     0,
-    Math.min(1, (s - FREQ_SCENE_KNOCK) / 3)
+    Math.min(1, (s - FREQ_SCENE_KNOCK) / 4)
   );
 
   const cx = width * 0.5;
@@ -2855,9 +2895,25 @@ function drawFrequencyScene(rawT) {
     ctx.arc(homeX, homeY, Rout, -Math.PI * 0.75, -Math.PI * 0.25);
     ctx.stroke();
 
-    // Bases
-    ctx.fillStyle = `rgba(${FREQ_SCENE_GOLD}, ${Math.min(1, al * 1.5).toFixed(3)})`;
-    [[cx + a, cy], [cx, cy - a], [cx - a, cy]].forEach(p => {
+    // Bases — after the ball lands, 1st → 2nd → 3rd → home blink in turn
+    const hrLandT = s - (FREQ_SCENE_HR + FREQ_SCENE_HR_FLIGHT);
+    let blinkIdx = -1;
+    let blinkGlow = 0;
+
+    const baseA = (i) => Math.min(
+      1,
+      al * 1.5 + (i === blinkIdx ? blinkGlow * 1.1 : 0)
+    );
+    if (hrLandT > 0) {
+      const step = hrLandT / 0.55;   // one pass: 1st, 2nd, 3rd, home
+      if (step < 4) {
+        blinkIdx = Math.floor(step);
+        blinkGlow = Math.max(0, Math.sin((step % 1) * Math.PI));
+      }
+    }
+    // 1st, 2nd, 3rd
+    [[cx + a, cy], [cx, cy - a], [cx - a, cy]].forEach((p, i) => {
+      ctx.fillStyle = `rgba(${FREQ_SCENE_GOLD}, ${baseA(i).toFixed(3)})`;
       ctx.beginPath();
       ctx.moveTo(p[0], p[1] - 5.5);
       ctx.lineTo(p[0] + 5.5, p[1]);
@@ -2865,9 +2921,18 @@ function drawFrequencyScene(rawT) {
       ctx.lineTo(p[0] - 5.5, p[1]);
       ctx.closePath();
       ctx.fill();
+
+      if (i === blinkIdx && blinkGlow > 0.02) {
+        ctx.strokeStyle = `rgba(${FREQ_SCENE_GOLD}, ${(blinkGlow * 0.55).toFixed(3)})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], 9 + blinkGlow * 3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     });
 
     // Home plate
+    ctx.fillStyle = `rgba(${FREQ_SCENE_GOLD}, ${baseA(3).toFixed(3)})`;
     ctx.beginPath();
     ctx.moveTo(homeX - 8, homeY - 7);
     ctx.lineTo(homeX + 8, homeY - 7);
@@ -2877,12 +2942,20 @@ function drawFrequencyScene(rawT) {
     ctx.closePath();
     ctx.fill();
 
+    if (blinkIdx === 3 && blinkGlow > 0.02) {
+      ctx.strokeStyle = `rgba(${FREQ_SCENE_GOLD}, ${(blinkGlow * 0.55).toFixed(3)})`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(homeX, homeY + 1, 12 + blinkGlow * 3, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
     // Home run, up the middle
     if (s > FREQ_SCENE_HR) {
-      const p = Math.min(1, (s - FREQ_SCENE_HR) / 1.7);
+      const p = Math.min(1, (s - FREQ_SCENE_HR) / FREQ_SCENE_HR_FLIGHT);
 
       if (p < 1) {
-        const dist = Rout * 1.45;
+        const dist = Rout * 1.06;   // just clears the outfield fence
         const bx = homeX + a * 0.16 * p;
         const by = homeY - dist * Math.pow(p, 0.82);
 
@@ -3052,23 +3125,43 @@ function drawFrequencyScene(rawT) {
     const burning = [[0, 1], [1, 2], [1, 1], [2, 2], [2, 0], [2, 1]];
 
     if (flame > 0.01) {
-      ctx.fillStyle = `rgba(255, 140, 40, ${Math.min(0.6, flame * life * 0.34 * B).toFixed(3)})`;
+      const baseA = Math.min(0.75, flame * life * 0.34 * B);
+
+      // outer → mid → core: w-scale, h-scale, sway-scale, colour, alpha-scale
+      const layers = [
+        [1.00, 1.00, 1.00, '255, 118, 28', 0.62],
+        [0.66, 0.74, 0.60, '255, 176, 56', 0.72],
+        [0.34, 0.44, 0.30, '255, 233, 172', 0.88]
+      ];
 
       for (let k = 0; k < burning.length; k++) {
         const r = burning[k][0];
         const c = burning[k][1];
         const fcx = bx0 + cellW * (c + 0.5);
         const fy = windowTop + cellH * (r + 1) - 2;
-        const flick = 0.78 + 0.22 * Math.sin(s * 7.3 + k * 2.1);
-        const fh = cellH * 0.85 * flame * flick;
         const fw = winW * 0.52;
 
-        ctx.beginPath();
-        ctx.moveTo(fcx - fw, fy);
-        ctx.quadraticCurveTo(fcx - fw * 0.75, fy - fh * 0.55, fcx, fy - fh);
-        ctx.quadraticCurveTo(fcx + fw * 0.75, fy - fh * 0.55, fcx + fw, fy);
-        ctx.closePath();
-        ctx.fill();
+        // two out-of-phase sines: height flicker + side-to-side tip sway
+        const f1 = Math.sin(s * 7.3 + k * 2.1);
+        const f2 = Math.sin(s * 11.7 + k * 1.3 + 1.4);
+        const flick = 0.76 + 0.17 * f1 + 0.07 * f2;
+        const sway = fw * 0.20 * f2;
+        const fh = cellH * 1.05 * flame * flick;
+
+        for (let L = 0; L < layers.length; L++) {
+          const w  = fw * layers[L][0];
+          const h  = fh * layers[L][1];
+          const dx = sway * layers[L][2];
+          const a  = Math.min(0.9, baseA * layers[L][4]);
+
+          ctx.fillStyle = `rgba(${layers[L][3]}, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(fcx - w, fy);
+          ctx.quadraticCurveTo(fcx - w * 0.85, fy - h * 0.5, fcx + dx, fy - h);
+          ctx.quadraticCurveTo(fcx + w * 0.85, fy - h * 0.5, fcx + w, fy);
+          ctx.closePath();
+          ctx.fill();
+        }
       }
     }
 
@@ -3138,26 +3231,135 @@ function drawFrequencyScene(rawT) {
     }
   }
 
-  // Detonation — low rumble, ~1.1 s decay (silent if AUDIO is off)
+  // Detonation — sub-bass sweep + long low rumble + attack crack
   function playSabotageBoom() {
     if (!audioEnabled || !audioCtx) return;
     try {
       const sr = audioCtx.sampleRate;
-      const buf = ctx.createBuffer(1, Math.floor(sr * 1.1), sr);
+      const t0 = audioCtx.currentTime;
+
+      // ── Layer 1: sub-bass thump, 95 → 26 Hz ──
+      const sub = audioCtx.createOscillator();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(95, t0);
+      sub.frequency.exponentialRampToValueAtTime(26, t0 + 0.9);
+      const subG = audioCtx.createGain();
+      subG.gain.setValueAtTime(0.0001, t0);
+      subG.gain.exponentialRampToValueAtTime(0.85, t0 + 0.03);
+      subG.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.9);
+      sub.connect(subG); subG.connect(audioCtx.destination);
+      sub.start(t0); sub.stop(t0 + 2.0);
+
+      // ── Layer 2: long low rumble, filter sweeping shut ──
+      const rumLen = Math.floor(sr * 2.6);
+      const buf = audioCtx.createBuffer(1, rumLen, sr);
       const d = buf.getChannelData(0);
-      for (let i = 0; i < d.length; i++) {
+      for (let i = 0; i < rumLen; i++) {
         const t = i / sr;
-        d[i] = (Math.random() * 2 - 1) * Math.exp(-t * 4.5) * (0.6 + 0.4 * Math.sin(t * 40));
+        const env = Math.exp(-t * 1.9) * (0.55 + 0.45 * Math.sin(t * 33));
+        d[i] = (Math.random() * 2 - 1) * env;
       }
       const src = audioCtx.createBufferSource();
       src.buffer = buf;
       const lp = audioCtx.createBiquadFilter();
       lp.type = 'lowpass';
-      lp.frequency.value = 320;
+      lp.frequency.setValueAtTime(420, t0);
+      lp.frequency.exponentialRampToValueAtTime(90, t0 + 2.0);
       const g = audioCtx.createGain();
-      g.gain.value = 0.7;
+      g.gain.value = 0.75;
       src.connect(lp); lp.connect(g); g.connect(audioCtx.destination);
-      src.start();
+      src.start(t0);
+
+      // ── Layer 3: attack crack ──
+      const crackLen = Math.floor(sr * 0.14);
+      const cbuf = audioCtx.createBuffer(1, crackLen, sr);
+      const cd = cbuf.getChannelData(0);
+      for (let i = 0; i < crackLen; i++) {
+        const k = 1 - i / crackLen;
+        cd[i] = (Math.random() * 2 - 1) * k * k * k;
+      }
+      const csrc = audioCtx.createBufferSource();
+      csrc.buffer = cbuf;
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 900;
+      const cg = audioCtx.createGain();
+      cg.gain.value = 0.35;
+      csrc.connect(hp); hp.connect(cg); cg.connect(audioCtx.destination);
+      csrc.start(t0);
+    } catch (e) {}
+  }
+
+   // Splash — spray burst sweeping down + low plunk as the pod goes under.
+  // Held in splashNodes so the payoff can be dismissed mid-tail cleanly.
+  let splashNodes = null;
+
+  function stopSplashSound() {
+    if (!splashNodes || !audioCtx) { splashNodes = null; return; }
+    try {
+      const t = audioCtx.currentTime;
+      const out = splashNodes.out;
+      out.gain.cancelScheduledValues(t);
+      out.gain.setTargetAtTime(0.0001, t, 0.05);  // ~150 ms click-free fade
+      splashNodes.src.stop(t + 0.25);
+      splashNodes.plunk.stop(t + 0.25);
+    } catch (e) {}
+    splashNodes = null;
+  }
+
+  function playSplashSound() {
+    if (!audioEnabled || !audioCtx) return;
+    stopSplashSound();   // silence any tail still ringing from a previous run
+
+    try {
+      const sr = audioCtx.sampleRate;
+      const t0 = audioCtx.currentTime;
+
+      // master output for this splash — the stop handle fades this one node
+      const out = audioCtx.createGain();
+      out.gain.value = 1;
+      out.connect(audioCtx.destination);
+
+      // ── spray: noise burst, gentle attack, long hush ──
+      const len = Math.floor(sr * 2.4);
+      const buf = audioCtx.createBuffer(1, len, sr);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        d[i] = (Math.random() * 2 - 1) * Math.exp(-t * 1.45) * (1 - t / 2.4);
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = 0.9;
+      bp.frequency.setValueAtTime(2400, t0);
+      bp.frequency.exponentialRampToValueAtTime(420, t0 + 1.9);
+
+      const hg = audioCtx.createGain();
+      hg.gain.setValueAtTime(0.0001, t0);
+      hg.gain.exponentialRampToValueAtTime(0.12, t0 + 0.06);
+      hg.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.2);
+      src.connect(bp); bp.connect(hg); hg.connect(out);
+      src.start(t0);
+
+      // ── plunk: capsule body going under ──
+      const plunk = audioCtx.createOscillator();
+      plunk.type = 'sine';
+      plunk.frequency.setValueAtTime(260, t0);
+      plunk.frequency.exponentialRampToValueAtTime(72, t0 + 0.45);
+      const pg = audioCtx.createGain();
+      pg.gain.setValueAtTime(0.0001, t0);
+      pg.gain.exponentialRampToValueAtTime(0.15, t0 + 0.04);
+      pg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.9);
+      plunk.connect(pg); pg.connect(out);
+      plunk.start(t0); plunk.stop(t0 + 1.0);
+
+      splashNodes = { src, plunk, out };
+
+      // tidy up if it runs to its natural end
+      src.onended = () => { if (splashNodes && splashNodes.src === src) splashNodes = null; };
     } catch (e) {}
   }
 
@@ -3275,12 +3477,14 @@ function drawFrequencyScene(rawT) {
         ctx.fill();
       }
 
-      // shockwave
-      const swT = boomT / 1.1;
-      if (swT < 1) {
-        const sr = g.rr * (0.2 + 1.8 * swT);
-        ctx.strokeStyle = `rgba(${CONTACT_BLUE}, ${((1 - swT) * 0.55 * life).toFixed(3)})`;
-        ctx.lineWidth = 1.6;
+      // shockwaves — three staggered rings racing outward
+      for (let w = 0; w < 3; w++) {
+        const swT = (boomT - w * 0.16) / 1.5;
+        if (swT <= 0 || swT >= 1) continue;
+        const sr = g.rr * (0.25 + 2.35 * swT);
+        const sa = (1 - swT) * 0.55 * life / (1 + w * 0.55);
+        ctx.strokeStyle = `rgba(${CONTACT_BLUE}, ${sa.toFixed(3)})`;
+        ctx.lineWidth = 1.8 - w * 0.35;
         ctx.beginPath();
         ctx.arc(fx, fy, sr, 0, Math.PI * 2);
         ctx.stroke();
@@ -3351,6 +3555,9 @@ function drawFrequencyScene(rawT) {
     if (!width || !height) return;
     const g = contactGeom();
 
+    // one-shot splash audio, re-armed while the pod is still in the air
+    if (t < 2.6) contactSplashDone = false;
+
     // gantry fades in quickly; pod is NOT drawn attached (it's dropping)
     drawContactGantry(Math.min(1, t / 0.8) * 0.75, false);
 
@@ -3388,6 +3595,10 @@ function drawFrequencyScene(rawT) {
 
     // splash + rolling ripples
     if (splashT >= 0) {
+      if (!contactSplashDone) {
+        contactSplashDone = true;
+        playSplashSound();
+      }
       const crownA = Math.max(0, 1 - splashT / 0.35);
       if (crownA > 0.01) {
         ctx.strokeStyle = `rgba(${CONTACT_ICE}, ${(crownA * 1.0).toFixed(3)})`;
@@ -3559,7 +3770,7 @@ function drawFrequencyScene(rawT) {
       freqOverlay.classList.contains('visible');
     const contactPayoffUp = payoffOverlay.classList.contains('visible');
     if (contactPayoffUp) contactWaveHoldUntil = -1;          // payoff up: amber fully held
-    else if (contactPayoffWasUp) contactWaveHoldUntil = time; // just closed: ramp starts now
+    else if (contactPayoffWasUp) { contactWaveHoldUntil = time; stopSplashSound(); }
     contactPayoffWasUp = contactPayoffUp;
     const drawFreqLock = payoffUp ? 0 : freqLock;
     const drawContactLock = payoffUp ? 0 : contactLock;
