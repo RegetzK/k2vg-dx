@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-29T12:04:29Z",
+  "timestamp": "2026-12-29T12:14:30Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -64,19 +64,6 @@
         "dxcc": "Fed. Rep. of Germany",
         "dxcc_code": "DL",
         "timestamp": 1798544810000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "VK6JX",
-        "grid": "OF77",
-        "band": null,
-        "freq": 10.137642,
-        "db": -12,
-        "dxcc": "Australia",
-        "dxcc_code": "VK",
-        "timestamp": 1798542791000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
