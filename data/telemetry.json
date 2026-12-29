@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-29T15:53:10Z",
+  "timestamp": "2026-12-29T16:03:03Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -13,7 +13,7 @@
     "flare_risk": "N/A"
   },
   "telemetry": {
-    "status": "DEGRADED",
+    "status": "ONLINE",
     "dx_tracks": [
       {
         "call": "NCC-1701",
@@ -54,6 +54,32 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "RU3FM",
+        "grid": "KO94",
+        "band": null,
+        "freq": 10.137613,
+        "db": -18,
+        "dxcc": "European Russia",
+        "dxcc_code": "UA",
+        "timestamp": 1798560027000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "PP7LL",
+        "grid": "HI20",
+        "band": null,
+        "freq": 10.137728,
+        "db": -17,
+        "dxcc": "Brazil",
+        "dxcc_code": "PY",
+        "timestamp": 1798558168000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       }
     ]
   }
