@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-29T20:43:07Z",
+  "timestamp": "2026-12-29T20:53:06Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -303,45 +303,6 @@
         "lore": false
       },
       {
-        "call": "KPH",
-        "grid": "CM87",
-        "band": null,
-        "freq": 21.075691,
-        "db": -5,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798576425000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "N1VF/R",
-        "grid": "CM97",
-        "band": null,
-        "freq": 21.075691,
-        "db": -14,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798576425000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "WT8P",
-        "grid": "CN87",
-        "band": null,
-        "freq": 21.075697,
-        "db": -15,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798576425000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "N6TV",
         "grid": "CM97",
         "band": null,
@@ -516,6 +477,45 @@
         "band": null,
         "freq": 21.075691,
         "db": -11,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1798576425000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "KPH",
+        "grid": "CM87",
+        "band": null,
+        "freq": 21.075691,
+        "db": -5,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1798576425000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "N1VF/R",
+        "grid": "CM97",
+        "band": null,
+        "freq": 21.075691,
+        "db": -14,
+        "dxcc": "United States",
+        "dxcc_code": "K",
+        "timestamp": 1798576425000,
+        "direction": "tx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "WT8P",
+        "grid": "CN87",
+        "band": null,
+        "freq": 21.075697,
+        "db": -15,
         "dxcc": "United States",
         "dxcc_code": "K",
         "timestamp": 1798576425000,
