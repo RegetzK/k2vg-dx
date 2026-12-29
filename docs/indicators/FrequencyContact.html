@@ -941,10 +941,10 @@
     "ELLIE: CQ..CQ.. THIS IS W9GFO, IS THERE ANYBODY OUT THERE?",
     "FLASHFORWARD 27 YEARS / 7 MONTHS / 19 DAYS: VERY LARGE ARRAY, SOCORRO, NM.",
     "SIGNAL CONFIRMED // HYDROGEN LINE π × 1420.405751 MHz (≈21 cm) ≈4.4623 GHz.",
-    "SOURCE DETERMINED // ORIGIN: VEGA SYSTEM // PATTERN: PRIME NUMBERS BETWEEN 2 AND 101.",
-    "SUBHARMONIC DETECTED ≈8.924 GHz // 63,123 PAGES OF BLUEPRINTS DECRYPTED // CONSTRUCTION UNDERWAY.",
+    "SOURCE CONFIRMED // ORIGIN: VEGA SYSTEM // PRIME NUMBERS BETWEEN 2 AND 101.",
+    "SUBHARMONIC DETECTED ≈8.924 GHz // 63,123 PAGES OF BLUEPRINTS // CONSTRUCTION UNDERWAY.",
     "CONSTRUCTION COMPLETE // SYSTEM TEST UNDERWAY // WARNING: SABOTAGE DETECTED...",
-    "HADDEN TO ELLIE: THERE'S A 2nd MACHINE // WHY ONLY BUILD ONE? // WANT TO TAKE A RIDE?",
+    "HADDEN TO ELLIE: THERE'S A 2nd MACHINE // WANT TO TAKE A RIDE?",
   ];
 
   // ── Auto-Scan phase timing ──
@@ -1809,7 +1809,7 @@ function drawRadioTelescope(contactLock, t, contactElapsed) {
 
 
     if (contactLock > 0.6) {
-      const startY = height * 0.87;
+      const startY = Math.min(height * 0.87, height - 64);
 
       // 5 dots: 2, 3, 5, 7, 9 — reveal in sync with audio prime beats
       const visiblePrimes = [2, 3, 5, 7, 9];
