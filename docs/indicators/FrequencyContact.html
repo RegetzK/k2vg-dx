@@ -107,12 +107,12 @@
     top: 34px;  /* padding height */
     left: 50%;
     transform: translateX(-50%);
-    width: 90%;
+    width: 95%;
     max-width: 700px;
     background: rgba(5, 7, 10, 0.65);
     border: 1px solid var(--beta-dim);
     border-left: 4px solid var(--beta-green);
-    padding: 12px 16px;
+    padding: 8px 14px;
     font-size: 15px;
     color: var(--beta-green);
     z-index: 90;
@@ -941,10 +941,10 @@
     "ELLIE: CQ..CQ.. THIS IS W9GFO, IS THERE ANYBODY OUT THERE?",
     "FLASHFORWARD 27 YEARS / 7 MONTHS / 19 DAYS: VERY LARGE ARRAY, SOCORRO, NM.",
     "SIGNAL CONFIRMED // HYDROGEN LINE π × 1420.405751 MHz (≈21 cm) ≈4.4623 GHz.",
-    "SOURCE TRIANGULATED // ORIGIN: VEGA SYSTEM // SIGNAL DECODED: PRIME NUMBERS BETWEEN 2 AND 101.",
-    "SUBHARMONIC DETECTED ≈8.924 GHz // 63,123 PAGES OF BLUEPRINTS DECRYPTED // CONSTRUCTION UNDERWAY...",
+    "SOURCE DETERMINED // ORIGIN: VEGA SYSTEM // PATTERN: PRIME NUMBERS BETWEEN 2 AND 101.",
+    "SUBHARMONIC DETECTED ≈8.924 GHz // 63,123 PAGES OF BLUEPRINTS DECRYPTED // CONSTRUCTION UNDERWAY.",
     "CONSTRUCTION COMPLETE // SYSTEM TEST UNDERWAY // WARNING: SABOTAGE DETECTED...",
-    "HADDEN TO ELLIE: THERE'S A 2nd MACHINE // REMEMBER, CONSCIOUSNESS DOESN'T TRAVEL THROUGH SPACE, SPACE TRAVELS THROUGH CONSCIOUSNESS.",
+    "HADDEN TO ELLIE: THERE'S A 2nd MACHINE // WHY ONLY BUILD ONE? // WANT TO TAKE A RIDE?",
   ];
 
   // ── Auto-Scan phase timing ──
@@ -1809,11 +1809,11 @@ function drawRadioTelescope(contactLock, t, contactElapsed) {
 
 
     if (contactLock > 0.6) {
-      const startY = height * 0.78;
+      const startY = height * 0.87;
 
       // 5 dots: 2, 3, 5, 7, 9 — reveal in sync with audio prime beats
       const visiblePrimes = [2, 3, 5, 7, 9];
-      const dotRadius = 22;
+      const dotRadius = 17;
       const spacing = dotRadius * 2 + 20;
       const totalWidth = visiblePrimes.length * spacing;
       const startX = width * 0.5 - totalWidth / 2 + spacing / 2;
