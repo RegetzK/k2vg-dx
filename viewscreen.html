@@ -31,60 +31,10 @@ body { margin:0; padding:0; background:#b0a89e; }
 }
 .blinkA{animation:blinkA 2s infinite ease-in-out}
 .blinkB{animation:blinkB 2s infinite ease-in-out}
-
 .lit-orange {
   color: #ff9030;
   box-shadow: 0 0 3px #ff9030;
 }
-
-/* ===== LCARS Pill: BRIDGE AUDIO ===== */
-:root { --lcars-carrot: #ff9900; }
-.lcars-pill {
-    background: var(--lcars-carrot);
-    color: #000;
-    font-family: 'Arial Black', 'Arial', sans-serif;
-    font-weight: 900;
-    font-size: 10px;
-    padding: 4px 10px;
-    border-radius: 14px;
-    letter-spacing: 1.2px;
-    cursor: pointer;
-    user-select: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    border: none;
-    outline: none;
-    white-space: nowrap;
-    transition: background 0.25s, box-shadow 0.25s;
-}
-.lcars-pill:hover { filter: brightness(1.12); }
-.lcars-pill:active { filter: brightness(0.95); }
-.lcars-pill .pill-label { pointer-events: none; }
-.lcars-pill .pill-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 9px;
-    letter-spacing: 0.8px;
-}
-.lcars-pill .pill-dot {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #888;
-    transition: background 0.25s, box-shadow 0.25s;
-}
-.lcars-pill.is-on .pill-dot {
-    background: #00ff44;
-    box-shadow: 0 0 5px #00ff44, 0 0 10px rgba(0,255,68,0.4);
-}
-.lcars-pill.is-on {
-    background: #ffaa22;
-    box-shadow: 0 0 8px rgba(255,170,34,0.35);
-}
-
 </style>
 </head>
 <body>
@@ -286,66 +236,6 @@ body { margin:0; padding:0; background:#b0a89e; }
 </tbody>
 </table>
 </div>
-
-<!-- LCARS BRIDGE AUDIO PILL -->
-<div style="text-align:center;margin-top:8px;">
-<button class="lcars-pill" id="bridgeAudioBtn">
-    <span class="pill-label">BRIDGE AUDIO</span>
-    <span class="pill-status">
-        <span class="pill-dot"></span>
-        <span class="pill-text">OFF</span>
-    </span>
-</button>
-</div>
-
-<script>
-(function(){
-    var btn=document.getElementById('bridgeAudioBtn');
-    var pillText=btn.querySelector('.pill-text');
-    var pillDot=btn.querySelector('.pill-dot');
-    var audioCtx=null;
-    var isPlaying=false;
-    var loopTimeout=null;
-
-    function scheduleLoop(){
-        if(!isPlaying||!audioCtx)return;
-        var p={wf:2770,of:1920,wd:500,od:800,gw:100,gr:250,wv:50/100,ov:50/100,tin:5/100,wh:5/100,at:30,rl:80,rep:1,st:1.9};
-        function tone(f,d,v,off){
-            var o=audioCtx.createOscillator(),g=audioCtx.createGain();
-            o.frequency.value=f;var t0=audioCtx.currentTime+off;
-            g.gain.setValueAtTime(0,t0);
-            g.gain.linearRampToValueAtTime(v,t0+p.at/1000);
-            g.gain.setValueAtTime(v,t0+d/1000-p.rl/1000);
-            g.gain.linearRampToValueAtTime(0,t0+d/1000);
-            o.connect(g);g.connect(audioCtx.destination);
-            o.start(t0);o.stop(t0+d/1000+0.02);
-            if(p.tin>0){var h=audioCtx.createOscillator(),hg=audioCtx.createGain();h.frequency.value=f*2;hg.gain.value=v*p.tin;h.connect(hg);hg.connect(g);h.start(t0);h.stop(t0+d/1000+0.02);}
-            if(p.wh>0){var h2=audioCtx.createOscillator(),h2g=audioCtx.createGain();h2.frequency.value=f*3;h2g.gain.value=v*p.wh;h2.connect(h2g);h2g.connect(g);h2.start(t0);h2.stop(t0+d/1000+0.02);}
-        }
-        var t=0;
-        for(var r=0;r<p.rep;r++){tone(p.wf,p.wd,p.wv,t/1000);t+=p.wd+p.gw;var s=r===p.rep-1?p.st:1;tone(p.of,p.od*s,p.ov,t/1000);t+=p.od*s;if(r<p.rep-1)t+=p.gr;}
-        loopTimeout=setTimeout(scheduleLoop,2000);
-    }
-
-    btn.addEventListener('click',function(){
-        if(!audioCtx){audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();}
-        if(isPlaying){
-            isPlaying=false;
-            if(loopTimeout){clearTimeout(loopTimeout);loopTimeout=null;}
-            btn.classList.remove('is-on');
-            pillText.textContent='OFF';
-            pillDot.style.background='#888';pillDot.style.boxShadow='none';
-        }else{
-            isPlaying=true;
-            btn.classList.add('is-on');
-            pillText.textContent='ON';
-            pillDot.style.background='#00ff44';pillDot.style.boxShadow='0 0 5px #00ff44,0 0 10px rgba(0,255,68,0.4)';
-            scheduleLoop();
-        }
-    });
-})();
-</script>
-
 </body>
 </html>
 
