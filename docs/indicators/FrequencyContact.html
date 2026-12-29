@@ -1859,9 +1859,9 @@ function drawRadioTelescope(contactLock, t, contactElapsed) {
   }
 
 function drawAnalogDial() {
-    const dialY = height - 50;
+    const dialY = height - 35;
     ctx.fillStyle = 'rgba(10, 14, 22, 0.9)';
-    ctx.fillRect(0, dialY - 10, width, 60);
+    ctx.fillRect(0, dialY - 10, width, 45);
     ctx.strokeStyle = 'rgba(255, 153, 51, 0.4)';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(0, dialY - 10); ctx.lineTo(width, dialY - 10); ctx.stroke();
@@ -1885,14 +1885,14 @@ function drawAnalogDial() {
       ctx.lineWidth = tickVal % 5 === 0 ? 2 : 1;
       ctx.beginPath();
       ctx.moveTo(x, dialY);
-      ctx.lineTo(x, dialY + (tickVal % 5 === 0 ? 18 : 10));
+      ctx.lineTo(x, dialY + (tickVal % 5 === 0 ? 13 : 8));
       ctx.stroke();
     }
 
     ctx.strokeStyle = '#ff4d4d';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(center, dialY - 15);
+    ctx.moveTo(center, dialY - 12);
     ctx.lineTo(center, dialY + 25);
     ctx.stroke();
   }
