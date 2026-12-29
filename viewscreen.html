@@ -3,7 +3,41 @@
 <head>
 <meta charset="utf-8">
 <style>
-body { margin:0; padding:0; background:#b0a89e; }
+/* ===== K2VG Starfield — outer frame only ===== */
+body, html {
+    background-color: #020208 !important;
+    background-image:
+        radial-gradient(circle at 20% 30%, rgba(0,102,204,0.15) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(139,0,139,0.15) 0%, transparent 40%),
+        radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
+        radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px),
+        radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 40px);
+    background-repeat: no-repeat, no-repeat, repeat, repeat, repeat;
+    background-size: 100% 100%, 100% 100%, 550px 550px, 350px 350px, 250px 250px;
+    background-position: 0 0, 0 0, 0 0, 40px 60px, 130px 270px;
+    margin: 0;
+    padding: 0;
+}
+
+/* ===== Outer frame — the dark area behind the orange border ===== */
+.bodydiv, #csbody, #wrapper, .viewscreen-frame {
+    background: transparent !important;
+}
+
+/* ===== Inner elements — keep these solid, no starfield ===== */
+/* The blue screen area */
+.screen-container, #main-screen, .screen {
+    background-color: #001830 !important;
+    background-image: none !important;
+}
+
+/* Control panels */
+.panel-container, .control-panel, .panel {
+    background-color: #1a1a2e !important;
+    background-image: none !important;
+}
+
+/* ===== Original animations, untouched ===== */
 @keyframes redAlertFlash{0%,100%{background-color:#d8261e;box-shadow:inset 0 0 4px rgba(255,255,255,0.3)}50%{background-color:#f2382c;box-shadow:0 0 8px #f2382c,inset 0 0 6px rgba(255,255,255,0.5)}}
 .red-alert-panel{animation:redAlertFlash 1s infinite ease-in-out}
 @keyframes litPulse{0%,100%{opacity:1;filter:brightness(1)}50%{opacity:.85;filter:brightness(1.5)}}
@@ -21,28 +55,83 @@ body { margin:0; padding:0; background:#b0a89e; }
 @keyframes c10{0%,8.33%{background:#ffee00;box-shadow:0 0 6px #ffee00}8.34%,100%{background:#888;box-shadow:none}}
 @keyframes c11{0%,8.33%{background:#ffee00;box-shadow:0 0 6px #ffee00}8.34%,100%{background:#888;box-shadow:none}}
 @keyframes c12{0%,8.33%{background:#ffee00;box-shadow:0 0 6px #ffee00}8.34%,100%{background:#888;box-shadow:none}}
-@keyframes blinkA{
-  0%,49.99%{opacity:1;filter:brightness(1.3)}
-  50%,100%{opacity:.15;filter:brightness(.3)}
-}
-@keyframes blinkB{
-  0%,49.99%{opacity:.15;filter:brightness(.3)}
-  50%,100%{opacity:1;filter:brightness(1.3)}
-}
+@keyframes blinkA{0%,49.99%{opacity:1;filter:brightness(1.3)}50%,100%{opacity:.15;filter:brightness(.3)}}
+@keyframes blinkB{0%,49.99%{opacity:.15;filter:brightness(.3)}50%,100%{opacity:1;filter:brightness(1.3)}}
 .blinkA{animation:blinkA 2s infinite ease-in-out}
 .blinkB{animation:blinkB 2s infinite ease-in-out}
-.lit-orange {
-  color: #ff9030;
-  box-shadow: 0 0 3px #ff9030;
+.lit-orange { color:#ff9030; box-shadow:0 0 3px #ff9030; }
+
+/* ===== LCARS Pill: BRIDGE AUDIO ===== */
+:root {
+    --lcars-carrot: #ff9900;
 }
+
+.lcars-pill-wrapper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+}
+
+.lcars-pill {
+    background: var(--lcars-carrot);
+    color: #000;
+    font-family: 'Arial Black', 'Arial', sans-serif;
+    font-weight: 900;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 14px;
+    letter-spacing: 1.2px;
+    cursor: pointer;
+    user-select: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    outline: none;
+    white-space: nowrap;
+    transition: background 0.25s, box-shadow 0.25s;
+}
+
+.lcars-pill:hover { filter: brightness(1.12); }
+.lcars-pill:active { filter: brightness(0.95); }
+
+.lcars-pill .pill-label { pointer-events: none; }
+
+.lcars-pill .pill-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 9px;
+    letter-spacing: 0.8px;
+}
+
+.lcars-pill .pill-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #888;
+    transition: background 0.25s, box-shadow 0.25s;
+}
+
+.lcars-pill.is-on .pill-dot {
+    background: #00ff44;
+    box-shadow: 0 0 5px #00ff44, 0 0 10px rgba(0,255,68,0.4);
+}
+
+.lcars-pill.is-on {
+    background: #ffaa22;
+    box-shadow: 0 0 8px rgba(255,170,34,0.35);
+}
+
 </style>
 </head>
 <body>
-<div style="margin-bottom:35px;margin-left:auto;margin-right:auto;margin-top:25px;max-width:920px;width:100%">
-<table align="center" border="0" cellpadding="0" cellspacing="0" style="background-color:#b5ada3;border-left:4px solid #2a2a2a;border-radius:8px;border-right:4px solid #2a2a2a;border-top:4px solid #2a2a2a;box-shadow:inset 0 18px 30px rgba(0,0,0,0.55),inset 0 -14px 24px rgba(0,0,0,0.45),inset 0 0 25px rgba(0,0,0,0.95),0 8px 25px rgba(0,0,0,0.75),0 0 40px rgba(0,229,255,0.08);box-sizing:border-box;margin:0 auto;max-width:920px;width:100%">
-<tbody>
+<!-- Your existing viewscreen markup goes here -->
+</body>
+</html>
 <tr>
-
 <!-- COL 1: RED ALERT LEFT -->
 <td style="padding:0 3px 8px 3px;text-align:center;vertical-align:top;width:70px">
 <div class="red-alert-panel" style="box-sizing:border-box;border:2.7px solid #999;border-radius:1px;height:65px;margin:0 auto;width:25px;position:relative;background:transparent;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06), inset 0 -1px 0 rgba(0,0,0,0.2)">
@@ -236,6 +325,93 @@ body { margin:0; padding:0; background:#b0a89e; }
 </tbody>
 </table>
 </div>
+
+<!-- LCARS BRIDGE AUDIO PILL -->
+<div style="text-align:center;margin-top:6px;">
+<div class="lcars-pill-wrapper">
+<button class="lcars-pill" id="bridgeAudioBtn">
+    <span class="pill-label">BRIDGE AUDIO</span>
+    <span class="pill-status">
+        <span class="pill-dot"></span>
+        <span class="pill-text">OFF</span>
+    </span>
+</button>
+</div>
+</div>
+
+<script>
+(function() {
+    const btn = document.getElementById('bridgeAudioBtn');
+    const pillText = btn.querySelector('.pill-text');
+    const pillDot = btn.querySelector('.pill-dot');
+    let audioCtx = null;
+    let isPlaying = false;
+    let loopTimeout = null;
+
+    function scheduleLoop() {
+        if (!isPlaying || !audioCtx) return;
+        const p = {wf:2770,of:1920,wd:500,od:800,
+            gw:100,gr:250,wv:50/100,ov:50/100,
+            tin:5/100,wh:5/100,at:30,rl:80,
+            rep:1,st:1.9};
+        function tone(f,d,v,off){
+            const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+            o.frequency.value=f;const t0=audioCtx.currentTime+off;
+            g.gain.setValueAtTime(0,t0);
+            g.gain.linearRampToValueAtTime(v,t0+p.at/1000);
+            g.gain.setValueAtTime(v,t0+d/1000-p.rl/1000);
+            g.gain.linearRampToValueAtTime(0,t0+d/1000);
+            o.connect(g);g.connect(audioCtx.destination);
+            o.start(t0);o.stop(t0+d/1000+0.02);
+            if(p.tin>0){
+                const h=audioCtx.createOscillator(),hg=audioCtx.createGain();
+                h.frequency.value=f*2;hg.gain.value=v*p.tin;
+                h.connect(hg);hg.connect(g);h.start(t0);h.stop(t0+d/1000+0.02);
+            }
+            if(p.wh>0){
+                const h2=audioCtx.createOscillator(),h2g=audioCtx.createGain();
+                h2.frequency.value=f*3;h2g.gain.value=v*p.wh;
+                h2.connect(h2g);h2g.connect(g);h2.start(t0);h2.stop(t0+d/1000+0.02);
+            }
+        }
+        let t=0;
+        for(let r=0;r<p.rep;r++){
+            tone(p.wf,p.wd,p.wv,t/1000);t+=p.wd+p.gw;
+            const s=r===p.rep-1?p.st:1;
+            tone(p.of,p.od*s,p.ov,t/1000);t+=p.od*s;
+            if(r<p.rep-1)t+=p.gr;
+        }
+        // ~2 seconds gap before next loop
+        loopTimeout = setTimeout(scheduleLoop, 2000);
+    }
+
+    btn.addEventListener('click', function() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        if (isPlaying) {
+            // STOP: kill loop, reset state
+            isPlaying = false;
+            if (loopTimeout) { clearTimeout(loopTimeout); loopTimeout = null; }
+            btn.classList.remove('is-on');
+            pillText.textContent = 'OFF';
+            pillDot.style.background = '#888';
+            pillDot.style.boxShadow = 'none';
+        } else {
+            // START: play once, then loop
+            isPlaying = true;
+            btn.classList.add('is-on');
+            pillText.textContent = 'ON';
+            pillDot.style.background = '#00ff44';
+            pillDot.style.boxShadow = '0 0 5px #00ff44, 0 0 10px rgba(0,255,68,0.4)';
+            scheduleLoop();
+        }
+    });
+})();
+</script>
+
 </body>
 </html>
 
