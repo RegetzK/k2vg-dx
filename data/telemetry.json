@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-29T12:44:28Z",
+  "timestamp": "2026-12-29T12:54:29Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,19 @@
         "lore": true
       },
       {
+        "call": "CT8/DM9EE",
+        "grid": "JO41",
+        "band": null,
+        "freq": 10.136495,
+        "db": -19,
+        "dxcc": "Fed. Rep. of Germany",
+        "dxcc_code": "DL",
+        "timestamp": 1798548408000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "ZS5HV",
         "grid": "KF59",
         "band": null,
@@ -64,19 +77,6 @@
         "dxcc": "South Africa",
         "dxcc_code": "ZS",
         "timestamp": 1798547262000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "CT8/DM9EE",
-        "grid": "JO41",
-        "band": null,
-        "freq": 10.136494,
-        "db": -20,
-        "dxcc": "Fed. Rep. of Germany",
-        "dxcc_code": "DL",
-        "timestamp": 1798546602000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
