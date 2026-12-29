@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-29T13:44:29Z",
+  "timestamp": "2026-12-29T13:54:29Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,19 @@
         "lore": true
       },
       {
+        "call": "G6OPV",
+        "grid": "IO83",
+        "band": null,
+        "freq": 10.138412,
+        "db": -18,
+        "dxcc": "England",
+        "dxcc_code": "G",
+        "timestamp": 1798552197000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "UC8U",
         "grid": "NO35",
         "band": null,
@@ -77,19 +90,6 @@
         "dxcc": "Venezuela",
         "dxcc_code": "YV",
         "timestamp": 1798549355000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "CT8/DM9EE",
-        "grid": "JO41",
-        "band": null,
-        "freq": 10.136495,
-        "db": -19,
-        "dxcc": "Fed. Rep. of Germany",
-        "dxcc_code": "DL",
-        "timestamp": 1798548408000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
