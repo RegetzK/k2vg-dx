@@ -52,7 +52,7 @@
   @keyframes drift { from { transform: translateY(0); } to { transform: translateY(4px); } }
 
   #top-bar {
-    height: 48px;
+    height: 24px; /* header bar height */
     display: flex;
     align-items: center;
     padding: 0 16px;
@@ -104,16 +104,16 @@
   /* Log dialog — pinned under the LCARS bar, above the wave band */
   #log-display {
     position: absolute;
-    top: 58px;
+    top: 34px;  /* padding height */
     left: 50%;
     transform: translateX(-50%);
-    width: 80%;
+    width: 90%;
     max-width: 700px;
     background: rgba(5, 7, 10, 0.65);
     border: 1px solid var(--beta-dim);
     border-left: 4px solid var(--beta-green);
     padding: 12px 16px;
-    font-size: 16px;
+    font-size: 15px;
     color: var(--beta-green);
     z-index: 90;
     transition: all 0.5s;
@@ -131,7 +131,7 @@
     z-index: 100;
     background: rgba(10, 14, 22, 0.95);
     border-top: 2px solid var(--lcars-anakiwa);
-    padding: 16px 24px;
+    padding: 8px 24px; /* footer bar padding height */
     display: flex;
     flex-wrap: wrap;
     gap: 20px;
@@ -430,7 +430,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 8px 10px 10px;
+    padding: 4px 10px 5px;
     background: radial-gradient(ellipse at 50% 35%, #0b1317 0%, #05070a 78%);
     border-top: 2px solid #2b3a37;
     border-bottom: 1px solid #0d1513;
@@ -531,19 +531,19 @@
     #top-bar { padding: 0 10px; }
     .lcars-pill { font-size: 9px; padding: 3px 8px; }
     #system-id { font-size: 11px; }
-    #control-panel { padding: 12px; gap: 12px; }
-    #log-display { top: 54px; font-size: 14px; }
+    #control-panel { padding: 6px 12px; gap: 12px; }
+    #log-display { top: 28px; font-size: 13px; }
     #payoff-overlay h1 { font-size: 22px; }
     #freq-overlay h1 { font-size: 22px; }
     #return-btn { padding: 12px 24px; font-size: 14px; }
     #freq-return-btn { padding: 12px 24px; font-size: 14px; }
     #bridge-line { font-size: 12px; letter-spacing: 2px; }
     #tuner-hint { font-size: 9px; }
-    #sb301-faceplate { padding: 5px 4px 6px; }
+    #sb301-faceplate { padding: 2px 4px 3px; }
     #sb301-faceplate svg { width: 100%; }
   }
 
-  #top-bar { flex: 0 0 48px; }
+  #top-bar { flex: 0 0 24px; } /* header bar height */
   #control-panel { flex: 0 0 auto; }
 </style>
 </head>
@@ -1859,9 +1859,9 @@ function drawRadioTelescope(contactLock, t, contactElapsed) {
   }
 
 function drawAnalogDial() {
-    const dialY = height - 35;
+    const dialY = height - 24;
     ctx.fillStyle = 'rgba(10, 14, 22, 0.9)';
-    ctx.fillRect(0, dialY - 10, width, 45);
+    ctx.fillRect(0, dialY - 10, width, 34);
     ctx.strokeStyle = 'rgba(255, 153, 51, 0.4)';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(0, dialY - 10); ctx.lineTo(width, dialY - 10); ctx.stroke();
@@ -1885,15 +1885,15 @@ function drawAnalogDial() {
       ctx.lineWidth = tickVal % 5 === 0 ? 2 : 1;
       ctx.beginPath();
       ctx.moveTo(x, dialY);
-      ctx.lineTo(x, dialY + (tickVal % 5 === 0 ? 13 : 8));
+      ctx.lineTo(x, dialY + (tickVal % 5 === 0 ? 10 : 6));
       ctx.stroke();
     }
 
     ctx.strokeStyle = '#ff4d4d';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(center, dialY - 12);
-    ctx.lineTo(center, dialY + 25);
+    ctx.moveTo(center, dialY - 9);
+    ctx.lineTo(center, dialY + 20);
     ctx.stroke();
   }
 
