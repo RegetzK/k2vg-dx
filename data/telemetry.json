@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-29T13:54:29Z",
+  "timestamp": "2026-12-29T14:04:29Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -77,19 +77,6 @@
         "dxcc": "Asiatic Russia",
         "dxcc_code": "UA9",
         "timestamp": 1798551507000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "YV4BCD",
-        "grid": "FK60",
-        "band": null,
-        "freq": 10.138159,
-        "db": -21,
-        "dxcc": "Venezuela",
-        "dxcc_code": "YV",
-        "timestamp": 1798549355000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
