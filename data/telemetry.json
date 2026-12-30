@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-30T18:03:05Z",
+  "timestamp": "2026-12-30T18:13:14Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,58 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "ON4CT",
+        "grid": "JO10",
+        "band": null,
+        "freq": 10.137883,
+        "db": -17,
+        "dxcc": "Belgium",
+        "dxcc_code": "ON",
+        "timestamp": 1798653920000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "EA1EMO",
+        "grid": "IN52",
+        "band": null,
+        "freq": 10.136744,
+        "db": -20,
+        "dxcc": "Spain",
+        "dxcc_code": "EA",
+        "timestamp": 1798653913000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "M5LMG",
+        "grid": "IO82",
+        "band": null,
+        "freq": 10.137969,
+        "db": -21,
+        "dxcc": "England",
+        "dxcc_code": "G",
+        "timestamp": 1798653858000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "ZS5HV",
+        "grid": "KF59",
+        "band": null,
+        "freq": 10.13842,
+        "db": -14,
+        "dxcc": "South Africa",
+        "dxcc_code": "ZS",
+        "timestamp": 1798653732000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "G3YPP",
@@ -160,19 +212,6 @@
         "lore": false
       },
       {
-        "call": "EA1EMO",
-        "grid": "IN52",
-        "band": null,
-        "freq": 10.138271,
-        "db": -18,
-        "dxcc": "Spain",
-        "dxcc_code": "EA",
-        "timestamp": 1798651662000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
         "call": "IK2XDE",
         "grid": "JN45",
         "band": null,
@@ -194,19 +233,6 @@
         "dxcc": "Northern Ireland",
         "dxcc_code": "GI",
         "timestamp": 1798651250000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "IZ2ACM",
-        "grid": "JN45",
-        "band": null,
-        "freq": 10.137207,
-        "db": -18,
-        "dxcc": "Italy",
-        "dxcc_code": "I",
-        "timestamp": 1798650621000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
