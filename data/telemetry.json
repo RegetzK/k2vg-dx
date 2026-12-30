@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-30T16:43:04Z",
+  "timestamp": "2026-12-30T16:53:03Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,32 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "OE3GCU",
+        "grid": "JN88",
+        "band": null,
+        "freq": 10.137025,
+        "db": -18,
+        "dxcc": "Austria",
+        "dxcc_code": "OE",
+        "timestamp": 1798649165000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "HB9CXZ",
+        "grid": "JN46",
+        "band": null,
+        "freq": 10.13764,
+        "db": -21,
+        "dxcc": "Switzerland",
+        "dxcc_code": "HB",
+        "timestamp": 1798649037000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "ZS5HV",
