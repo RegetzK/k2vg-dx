@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-30T18:33:06Z",
+  "timestamp": "2026-12-30T18:43:05Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,19 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "IK2XDE",
+        "grid": "JN45",
+        "band": null,
+        "freq": 10.137167,
+        "db": -23,
+        "dxcc": "Italy",
+        "dxcc_code": "I",
+        "timestamp": 1798655706000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "EI4KF",
@@ -246,32 +259,6 @@
         "dxcc": "Poland",
         "dxcc_code": "SP",
         "timestamp": 1798652973000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "F5SXD",
-        "grid": "IN99",
-        "band": null,
-        "freq": 10.137482,
-        "db": -20,
-        "dxcc": "France",
-        "dxcc_code": "F",
-        "timestamp": 1798652582000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "EI2CN",
-        "grid": "IO63",
-        "band": null,
-        "freq": 10.136445,
-        "db": -11,
-        "dxcc": "Ireland",
-        "dxcc_code": "EI",
-        "timestamp": 1798652053000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
