@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-30T19:23:02Z",
+  "timestamp": "2026-12-30T19:33:02Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -77,71 +77,6 @@
         "dxcc": "Italy",
         "dxcc_code": "I",
         "timestamp": 1798655706000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "EI4KF",
-        "grid": "IO54",
-        "band": null,
-        "freq": 10.136504,
-        "db": -17,
-        "dxcc": "Ireland",
-        "dxcc_code": "EI",
-        "timestamp": 1798655481000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "EA1EMO",
-        "grid": "IN52",
-        "band": null,
-        "freq": 10.136891,
-        "db": -18,
-        "dxcc": "Spain",
-        "dxcc_code": "EA",
-        "timestamp": 1798655413000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "ZS5HV",
-        "grid": "KF59",
-        "band": null,
-        "freq": 10.13842,
-        "db": -19,
-        "dxcc": "South Africa",
-        "dxcc_code": "ZS",
-        "timestamp": 1798655241000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "HB9CXZ",
-        "grid": "JN46",
-        "band": null,
-        "freq": 10.137637,
-        "db": -23,
-        "dxcc": "Switzerland",
-        "dxcc_code": "HB",
-        "timestamp": 1798655136000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "EA1US",
-        "grid": "IN62",
-        "band": null,
-        "freq": 10.138373,
-        "db": -12,
-        "dxcc": "Spain",
-        "dxcc_code": "EA",
-        "timestamp": 1798655008000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
