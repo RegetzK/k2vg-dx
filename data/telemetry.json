@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-30T13:53:04Z",
+  "timestamp": "2026-12-30T14:03:05Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,32 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "M3JOS",
+        "grid": "IO92",
+        "band": null,
+        "freq": 7.075922,
+        "db": -15,
+        "dxcc": "England",
+        "dxcc_code": "G",
+        "timestamp": 1798639153000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "ZS6ZA",
+        "grid": "KG43",
+        "band": null,
+        "freq": 7.076305,
+        "db": -11,
+        "dxcc": "South Africa",
+        "dxcc_code": "ZS",
+        "timestamp": 1798639002000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       }
     ]
   }
