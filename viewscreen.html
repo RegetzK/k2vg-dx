@@ -35,10 +35,64 @@ body { margin:0; padding:0; background:#b0a89e; }
   color: #ff9030;
   box-shadow: 0 0 3px #ff9030;
 }
-</style>
+/* ===== LCARS Pill: BRIDGE AUDIO ===== */
+:root { --lcars-carrot: #ff9900; }
+.lcars-pill {
+    background: var(--lcars-carrot);
+    color: #000;
+    font-family: 'Arial Black', 'Arial', sans-serif;
+    font-weight: 900;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 14px;
+    letter-spacing: 1.2px;
+    cursor: pointer;
+    user-select: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    outline: none;
+    white-space: nowrap;
+    transition: background 0.25s, box-shadow 0.25s;
+}
+.lcars-pill:hover { filter: brightness(1.12); }
+.lcars-pill:active { filter: brightness(0.95); }
+.lcars-pill .pill-label { pointer-events: none; }
+.lcars-pill .pill-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 9px;
+    letter-spacing: 0.8px;
+}
+.lcars-pill .pill-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #888;
+    transition: background 0.25s, box-shadow 0.25s;
+}
+.lcars-pill.is-on .pill-dot {
+    background: #00ff44;
+    box-shadow: 0 0 5px #00ff44, 0 0 10px rgba(0,255,68,0.4);
+}
+.lcars-pill.is-on {
+    background: #ffaa22;
+    box-shadow: 0 0 8px rgba(255,170,34,0.35);
+}
+</style>   
 </head>
 <body>
 <div style="margin-bottom:35px;margin-left:auto;margin-right:auto;margin-top:25px;max-width:920px;width:100%">
+<div style="text-align:center;margin-bottom:12px">
+<button class="lcars-pill" id="bridgeAudioPill">
+<span class="pill-dot"></span>
+<span class="pill-label">BRIDGE AUDIO</span>
+<span class="pill-status" id="bridgeAudioStatus">OFF</span>
+</button>
+</div>
 <table align="center" border="0" cellpadding="0" cellspacing="0" style="background-color:#b5ada3;border-left:4px solid #2a2a2a;border-radius:8px;border-right:4px solid #2a2a2a;border-top:4px solid #2a2a2a;box-shadow:inset 0 18px 30px rgba(0,0,0,0.55),inset 0 -14px 24px rgba(0,0,0,0.45),inset 0 0 25px rgba(0,0,0,0.95),0 8px 25px rgba(0,0,0,0.75),0 0 40px rgba(0,229,255,0.08);box-sizing:border-box;margin:0 auto;max-width:920px;width:100%">
 <tbody>
 <tr>
@@ -236,6 +290,37 @@ body { margin:0; padding:0; background:#b0a89e; }
 </tbody>
 </table>
 </div>
-</body>
+<script>
+(function(){
+  var pill = document.getElementById('bridgeAudioPill');
+  var status = document.getElementById('bridgeAudioStatus');
+  var audio = new Audio('https://regetzk.github.io/k2vg-dx/Bridge.wav');
+  audio.loop = false;
+  var playing = false;
+
+  pill.addEventListener('click', function(){
+    if (playing) {
+      audio.pause();
+      audio.currentTime = 0;
+      playing = false;
+      pill.classList.remove('is-on');
+      status.textContent = 'OFF';
+    } else {
+      audio.currentTime = 0;
+      audio.play();
+      playing = true;
+      pill.classList.add('is-on');
+      status.textContent = 'ON';
+    }
+  });
+
+  audio.addEventListener('ended', function(){
+    playing = false;
+    pill.classList.remove('is-on');
+    status.textContent = 'OFF';
+  });
+})();
+</script>
+</body>   
 </html>
 
