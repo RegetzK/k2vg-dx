@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-30T19:33:02Z",
+  "timestamp": "2026-12-30T19:44:26Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -64,19 +64,6 @@
         "dxcc": "Portugal",
         "dxcc_code": "CT",
         "timestamp": 1798656336000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "IK2XDE",
-        "grid": "JN45",
-        "band": null,
-        "freq": 10.137167,
-        "db": -23,
-        "dxcc": "Italy",
-        "dxcc_code": "I",
-        "timestamp": 1798655706000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
