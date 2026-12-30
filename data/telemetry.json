@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-30T17:23:05Z",
+  "timestamp": "2026-12-30T17:33:05Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -56,6 +56,32 @@
         "lore": true
       },
       {
+        "call": "EA1EMO",
+        "grid": "IN52",
+        "band": null,
+        "freq": 10.138271,
+        "db": -18,
+        "dxcc": "Spain",
+        "dxcc_code": "EA",
+        "timestamp": 1798651662000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "IK2XDE",
+        "grid": "JN45",
+        "band": null,
+        "freq": 10.137175,
+        "db": -20,
+        "dxcc": "Italy",
+        "dxcc_code": "I",
+        "timestamp": 1798651625000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
         "call": "GI4SNA",
         "grid": "IO64",
         "band": null,
@@ -103,19 +129,6 @@
         "dxcc": "Switzerland",
         "dxcc_code": "HB",
         "timestamp": 1798649037000,
-        "direction": "rx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "ZS5HV",
-        "grid": "KF59",
-        "band": null,
-        "freq": 10.13842,
-        "db": -18,
-        "dxcc": "South Africa",
-        "dxcc_code": "ZS",
-        "timestamp": 1798648009000,
         "direction": "rx",
         "status": "SPOTTED",
         "lore": false
