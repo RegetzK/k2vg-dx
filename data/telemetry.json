@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-30T17:03:03Z",
+  "timestamp": "2026-12-30T17:13:03Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,19 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "IZ2ACM",
+        "grid": "JN45",
+        "band": null,
+        "freq": 10.137207,
+        "db": -18,
+        "dxcc": "Italy",
+        "dxcc_code": "I",
+        "timestamp": 1798650621000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "OE3GCU",
