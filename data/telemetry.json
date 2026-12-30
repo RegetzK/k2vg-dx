@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-30T17:53:05Z",
+  "timestamp": "2026-12-30T18:03:05Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -54,6 +54,71 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
+      },
+      {
+        "call": "G3YPP",
+        "grid": "JO02",
+        "band": null,
+        "freq": 10.13721,
+        "db": -20,
+        "dxcc": "England",
+        "dxcc_code": "G",
+        "timestamp": 1798653650000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "EA3IDY",
+        "grid": "JN01",
+        "band": null,
+        "freq": 10.137129,
+        "db": -19,
+        "dxcc": "Spain",
+        "dxcc_code": "EA",
+        "timestamp": 1798653613000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "OK1DTC",
+        "grid": "JO60",
+        "band": null,
+        "freq": 10.13735,
+        "db": -20,
+        "dxcc": "Czech Republic",
+        "dxcc_code": "OK",
+        "timestamp": 1798653545000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "F4HJO",
+        "grid": "JN09",
+        "band": null,
+        "freq": 10.138067,
+        "db": -19,
+        "dxcc": "France",
+        "dxcc_code": "F",
+        "timestamp": 1798653358000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
+      },
+      {
+        "call": "IZ0HQS",
+        "grid": "JN61",
+        "band": null,
+        "freq": 10.138134,
+        "db": -18,
+        "dxcc": "Italy",
+        "dxcc_code": "I",
+        "timestamp": 1798653334000,
+        "direction": "rx",
+        "status": "SPOTTED",
+        "lore": false
       },
       {
         "call": "SP6JZL",
