@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-31T11:23:02Z",
+  "timestamp": "2026-12-31T11:33:13Z",
   "station": {
     "callsign": "K2VG",
     "grid": "FM05",
@@ -13,7 +13,7 @@
     "flare_risk": "N/A"
   },
   "telemetry": {
-    "status": "ONLINE",
+    "status": "DEGRADED",
     "dx_tracks": [
       {
         "call": "NCC-1701",
@@ -54,84 +54,6 @@
         "dxcc": "EARTH",
         "status": "MONITORED",
         "lore": true
-      },
-      {
-        "call": "KR4CWL",
-        "grid": "FM05",
-        "band": null,
-        "freq": 7.075703,
-        "db": -15,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798713026000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "W1AW/0KS",
-        "grid": "EM28",
-        "band": null,
-        "freq": 7.075698,
-        "db": -25,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798712820000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "NT6Q",
-        "grid": "DM13",
-        "band": null,
-        "freq": 7.075768,
-        "db": -6,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798712700000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "NG7M",
-        "grid": "DN31",
-        "band": null,
-        "freq": 7.075698,
-        "db": -19,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798712685000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "NP4E",
-        "grid": "FK78",
-        "band": null,
-        "freq": 7.075705,
-        "db": -18,
-        "dxcc": "Puerto Rico",
-        "dxcc_code": "KP4",
-        "timestamp": 1798712655000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
-      },
-      {
-        "call": "NG7E",
-        "grid": "DM43",
-        "band": null,
-        "freq": 7.075713,
-        "db": -12,
-        "dxcc": "United States",
-        "dxcc_code": "K",
-        "timestamp": 1798712595000,
-        "direction": "tx",
-        "status": "SPOTTED",
-        "lore": false
       }
     ]
   }
